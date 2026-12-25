@@ -1,0 +1,68 @@
+{
+  "api": 1,
+  "package": "com.example.slop",
+  "activity": "com.example.slop.MainActivity",
+  "windowTitle": "生活服务",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.example.slop:id/root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": "缴费成功",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        120,
+        500,
+        220
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n0",
+      "text": "50 元电费已交好",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        260,
+        700,
+        340
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}

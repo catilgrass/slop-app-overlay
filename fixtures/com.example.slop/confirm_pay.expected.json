@@ -1,0 +1,95 @@
+{
+  "module": "com.example.slop",
+  "state": {
+    "flow": "pay_bill"
+  },
+  "render": {
+    "matched": "confirm_pay",
+    "view": {
+      "title": "电费 50 元",
+      "subtitle": "交了不能退",
+      "layout": "list",
+      "metrics": [],
+      "actions": [
+        {
+          "id": "do_pay",
+          "label": "确认交 50 元",
+          "icon": "confirm",
+          "style": "danger"
+        },
+        {
+          "id": "cancel_pay",
+          "label": "先不交",
+          "icon": "back",
+          "style": "normal"
+        }
+      ]
+    }
+  },
+  "acts": [
+    {
+      "action": "do_pay",
+      "result": {
+        "confirm": {
+          "title": "真的交吗？",
+          "body": "电费 50 元，交了不能退。",
+          "ok": "确认交",
+          "cancel": "先不交"
+        },
+        "steps": [
+          {
+            "op": "click",
+            "select": {
+              "text": "确认缴费"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "缴费成功"
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "flow": "done"
+        }
+      }
+    },
+    {
+      "action": "cancel_pay",
+      "result": {
+        "steps": [
+          {
+            "op": "back"
+          },
+          {
+            "op": "wait",
+            "ms": 300
+          },
+          {
+            "op": "back"
+          },
+          {
+            "op": "wait",
+            "ms": 300
+          },
+          {
+            "op": "back"
+          },
+          {
+            "op": "wait",
+            "ms": 300
+          }
+        ],
+        "state": {
+          "flow": "pay_bill"
+        }
+      }
+    }
+  ]
+}

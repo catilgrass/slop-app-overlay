@@ -1,0 +1,201 @@
+{
+  "api": 1,
+  "package": "com.example.slop",
+  "activity": "com.example.slop.MainActivity",
+  "windowTitle": "生活服务",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.example.slop:id/root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ScrollView",
+      "viewId": "com.example.slop:id/scroll",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2200
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n1",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.example.slop:id/content",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2200
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n3",
+      "parentId": "n2",
+      "text": "推荐",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.example.slop:id/tab_recommend",
+      "bounds": [
+        40,
+        80,
+        200,
+        140
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n4",
+      "parentId": "n2",
+      "text": "领福利",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/benefits",
+      "bounds": [
+        40,
+        200,
+        300,
+        300
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n5",
+      "parentId": "n2",
+      "text": "生活缴费",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/life_pay",
+      "bounds": [
+        40,
+        340,
+        500,
+        460
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n6",
+      "parentId": "n2",
+      "text": "打开通知",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.example.slop:id/notify_title",
+      "bounds": [
+        200,
+        2100,
+        700,
+        2180
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n7",
+      "parentId": "n2",
+      "text": "以后再说",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/notify_later",
+      "bounds": [
+        700,
+        2080,
+        1000,
+        2200
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n8",
+      "parentId": "n2",
+      "text": "家庭群",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/family",
+      "bounds": [
+        40,
+        520,
+        400,
+        620
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n9",
+      "parentId": "n2",
+      "text": "话费查询",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/dashboard",
+      "bounds": [
+        40,
+        660,
+        400,
+        760
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}

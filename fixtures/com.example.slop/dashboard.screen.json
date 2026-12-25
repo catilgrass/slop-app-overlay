@@ -1,0 +1,372 @@
+{
+  "api": 1,
+  "package": "com.example.slop",
+  "activity": "com.example.slop.MainActivity",
+  "windowTitle": "生活服务",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.example.slop:id/root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.example.slop:id/header",
+      "bounds": [
+        0,
+        0,
+        1080,
+        400
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n1",
+      "text": "中国移动",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        80,
+        400,
+        160
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n3",
+      "parentId": "n1",
+      "text": "135****7261",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        180,
+        500,
+        250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n4",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.example.slop:id/balance_card",
+      "bounds": [
+        0,
+        420,
+        1080,
+        620
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n5",
+      "parentId": "n4",
+      "text": "话费余额",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        440,
+        400,
+        510
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n6",
+      "parentId": "n4",
+      "text": "56.90 元",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        520,
+        500,
+        610
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n7",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.example.slop:id/data_card",
+      "bounds": [
+        0,
+        640,
+        1080,
+        840
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n8",
+      "parentId": "n7",
+      "text": "通用流量剩余",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        660,
+        500,
+        730
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n9",
+      "parentId": "n7",
+      "text": "59.06 GB",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        740,
+        500,
+        830
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n10",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.example.slop:id/voice_card",
+      "bounds": [
+        0,
+        860,
+        1080,
+        1060
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n11",
+      "parentId": "n10",
+      "text": "通用通话剩余",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        880,
+        500,
+        950
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n12",
+      "parentId": "n10",
+      "text": "272 分钟",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        960,
+        500,
+        1050
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n13",
+      "parentId": "n0",
+      "text": "30 元",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/topup_30",
+      "bounds": [
+        40,
+        1100,
+        340,
+        1240
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n14",
+      "parentId": "n0",
+      "text": "50 元",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/topup_50",
+      "bounds": [
+        400,
+        1100,
+        700,
+        1240
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n15",
+      "parentId": "n0",
+      "text": "100 元",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/topup_100",
+      "bounds": [
+        760,
+        1100,
+        1040,
+        1240
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n16",
+      "parentId": "n0",
+      "text": "200 元",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/topup_200",
+      "bounds": [
+        40,
+        1280,
+        340,
+        1420
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n17",
+      "parentId": "n0",
+      "text": "300 元",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/topup_300",
+      "bounds": [
+        400,
+        1280,
+        700,
+        1420
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n18",
+      "parentId": "n0",
+      "text": "500 元",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/topup_500",
+      "bounds": [
+        760,
+        1280,
+        1040,
+        1420
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}

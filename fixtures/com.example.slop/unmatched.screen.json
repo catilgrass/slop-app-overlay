@@ -1,0 +1,87 @@
+{
+  "api": 1,
+  "package": "com.example.slop",
+  "activity": "com.example.slop.MainActivity",
+  "windowTitle": "生活服务",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.example.slop:id/root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": "家庭群",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        80,
+        400,
+        160
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n0",
+      "text": "老大",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        240,
+        300,
+        320
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n3",
+      "parentId": "n0",
+      "text": "老二",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        360,
+        300,
+        440
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}

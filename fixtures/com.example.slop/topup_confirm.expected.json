@@ -1,0 +1,17 @@
+{
+  "module": "com.example.slop",
+  "state": {
+    "flow": "topup"
+  },
+  "render": {
+    "matched": "topup_confirm",
+    "view": {
+      "title": "已经到充值页",
+      "subtitle": "点看原页面，核对金额再充",
+      "layout": "list",
+      "metrics": [],
+      "actions": []
+    }
+  },
+  "acts": []
+}

@@ -1,0 +1,88 @@
+{
+  "module": "com.example.slop",
+  "state": {},
+  "render": {
+    "matched": "home",
+    "view": {
+      "title": "你想做什么？",
+      "subtitle": "这些乱七八糟的东西我先帮你收起来",
+      "layout": "list",
+      "metrics": [],
+      "actions": [
+        {
+          "id": "pay_bill",
+          "label": "交这个月的电费",
+          "icon": "bolt",
+          "style": "primary"
+        },
+        {
+          "id": "call_daughter",
+          "label": "给女儿打电话",
+          "icon": "phone",
+          "style": "normal"
+        }
+      ]
+    }
+  },
+  "acts": [
+    {
+      "action": "pay_bill",
+      "result": {
+        "steps": [
+          {
+            "op": "click",
+            "select": {
+              "text": "生活缴费"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "click",
+            "select": {
+              "text": "电费"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "click",
+            "select": {
+              "text": "本月电费"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "确认缴费"
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "flow": "pay_bill"
+        }
+      }
+    },
+    {
+      "action": "call_daughter",
+      "result": {
+        "steps": [
+          {
+            "op": "call",
+            "number": "13800000000"
+          }
+        ],
+        "state": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "module": "com.example.slop",
+  "state": {},
+  "render": {
+    "matched": "dashboard",
+    "view": {
+      "title": "中国移动",
+      "subtitle": "135****7261",
+      "layout": "grid",
+      "metrics": [
+        {
+          "id": "balance",
+          "label": "话费余额",
+          "value": "56.90",
+          "unit": "元",
+          "precision": 2,
+          "tone": "normal"
+        },
+        {
+          "id": "data",
+          "label": "通用流量剩余",
+          "value": "59.06",
+          "unit": "GB",
+          "precision": 2,
+          "tone": "normal",
+          "progress": {
+            "current": 59.06,
+            "total": 60.0
+          }
+        },
+        {
+          "id": "voice",
+          "label": "通用通话剩余",
+          "value": "272",
+          "unit": "分钟",
+          "precision": 0,
+          "tone": "normal",
+          "progress": {
+            "current": 272.0,
+            "total": 300.0
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "topup_30",
+          "label": "充 30 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_50",
+          "label": "充 50 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_100",
+          "label": "充 100 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_200",
+          "label": "充 200 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_300",
+          "label": "充 300 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_500",
+          "label": "充 500 元",
+          "icon": "bolt",
+          "style": "normal"
+        }
+      ]
+    }
+  },
+  "acts": [
+    {
+      "action": "topup_30",
+      "result": {
+        "steps": [
+          {
+            "op": "click",
+            "select": {
+              "text": "30 元"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "确认充值"
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "flow": "topup"
+        }
+      }
+    },
+    {
+      "action": "topup_500",
+      "result": {
+        "steps": [
+          {
+            "op": "click",
+            "select": {
+              "text": "500 元"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "确认充值"
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "flow": "topup"
+        }
+      }
+    }
+  ]
+}

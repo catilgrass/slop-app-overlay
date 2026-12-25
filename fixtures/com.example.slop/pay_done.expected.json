@@ -1,0 +1,17 @@
+{
+  "module": "com.example.slop",
+  "state": {
+    "flow": "done"
+  },
+  "render": {
+    "matched": "pay_done",
+    "view": {
+      "title": "电费交好了",
+      "subtitle": "已经交好 50 元",
+      "layout": "list",
+      "metrics": [],
+      "actions": []
+    }
+  },
+  "acts": []
+}

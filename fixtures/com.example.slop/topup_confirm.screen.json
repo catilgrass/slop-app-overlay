@@ -1,0 +1,106 @@
+{
+  "api": 1,
+  "package": "com.example.slop",
+  "activity": "com.example.slop.MainActivity",
+  "windowTitle": "生活服务",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.example.slop:id/root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": "充值确认",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        120,
+        400,
+        200
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n0",
+      "text": "30 元",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        260,
+        400,
+        340
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n3",
+      "parentId": "n0",
+      "text": "确认充值",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/confirm_topup",
+      "bounds": [
+        40,
+        800,
+        1040,
+        950
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n4",
+      "parentId": "n0",
+      "text": "先不充",
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.example.slop:id/cancel_topup",
+      "bounds": [
+        40,
+        980,
+        1040,
+        1130
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}
