@@ -1,0 +1,329 @@
+#![doc = include_str!("../README.md")]
+#![deny(missing_docs)]
+#![deny(warnings)]
+#![deny(rust_2018_idioms)]
+#![deny(clippy::pedantic)]
+#![deny(clippy::nursery)]
+
+use std::ffi::OsStr;
+use std::fs;
+use std::io::{Cursor, Write};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use arg_picker::UnmatchedArgs;
+use arg_picker::consts::UNMATCHED;
+use arg_picker::prelude::*;
+use slop_core::{ModuleSummary, parse_module, release_version};
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
+
+const USAGE: &str = "\
+Usage:
+  slop validate PATH
+  slop pack PATH
+  slop --version
+  slop --help
+
+Commands:
+  validate  validate one module file or module directory.
+  pack      validate one module and write a .slop archive.
+
+Options for pack:
+  --output FILE  write the archive to FILE. The default is ID.slop in the current directory.
+  -o FILE        the short form of --output.
+";
+
+fn main() -> ExitCode {
+    let mut arguments = std::env::args().skip(1);
+    let Some(command) = arguments.next() else {
+        eprint!("{USAGE}");
+        return ExitCode::from(2);
+    };
+    let rest: Vec<String> = arguments.collect();
+    match command.as_str() {
+        "validate" => run_validate(&rest),
+        "pack" => run_pack(&rest),
+        "help" | "-h" | "--help" => {
+            print!("{USAGE}");
+            ExitCode::SUCCESS
+        }
+        "-V" | "--version" => {
+            println!("slop {}", release_version());
+            ExitCode::SUCCESS
+        }
+        _ => usage_error(&format!("unknown command \"{command}\"")),
+    }
+}
+
+fn run_validate(args: &[String]) -> ExitCode {
+    let path = match parse_validate_args(args) {
+        Ok(path) => path,
+        Err(message) => return usage_error(&message),
+    };
+    let file = match resolve_validate_file(Path::new(&path)) {
+        Ok(file) => file,
+        Err(message) => return fail(&message),
+    };
+    let yaml = match read_module_file(&file) {
+        Ok(yaml) => yaml,
+        Err(message) => return fail(&message),
+    };
+    let result = parse_module(&yaml);
+    let mut stdout = std::io::stdout().lock();
+    if let Err(error) = write_diagnostics(&mut stdout, &result) {
+        return fail(&format!("cannot write output: {error}"));
+    }
+    if !result.is_valid() {
+        return ExitCode::from(1);
+    }
+    let Some(module) = &result.module else {
+        return ExitCode::from(1);
+    };
+    let summary = module.summary();
+    if let Err(error) = write_summary(&mut stdout, &summary) {
+        return fail(&format!("cannot write output: {error}"));
+    }
+    ExitCode::SUCCESS
+}
+
+fn run_pack(args: &[String]) -> ExitCode {
+    let (path, output) = match parse_pack_args(args) {
+        Ok(parsed) => parsed,
+        Err(message) => return usage_error(&message),
+    };
+    let (module_dir, module_file) = match resolve_pack_source(Path::new(&path)) {
+        Ok(source) => source,
+        Err(message) => return fail(&message),
+    };
+    let yaml = match read_module_file(&module_file) {
+        Ok(yaml) => yaml,
+        Err(message) => return fail(&message),
+    };
+    let result = parse_module(&yaml);
+    let write_result = {
+        let mut stderr = std::io::stderr().lock();
+        write_diagnostics(&mut stderr, &result)
+    };
+    if let Err(error) = write_result {
+        return fail(&format!("cannot write output: {error}"));
+    }
+    if !result.is_valid() {
+        return ExitCode::from(1);
+    }
+    let Some(module) = &result.module else {
+        return ExitCode::from(1);
+    };
+    let summary = module.summary();
+    let output = match output {
+        Some(path) if path.is_empty() => return usage_error("empty output path"),
+        Some(path) => PathBuf::from(path),
+        None => PathBuf::from(format!("{}.slop", summary.id)),
+    };
+    if let Err(message) = ensure_output_safe(&output, &module_file, &module_dir) {
+        return fail(&message);
+    }
+    let icon = match read_icon(&module_dir.join("icon.png")) {
+        Ok(icon) => icon,
+        Err(message) => return fail(&message),
+    };
+    let bytes = match build_archive(&yaml, icon.as_deref()) {
+        Ok(bytes) => bytes,
+        Err(message) => return fail(&message),
+    };
+    if let Err(error) = fs::write(&output, bytes) {
+        return fail(&format!("cannot write {}: {error}", output.display()));
+    }
+    if let Err(error) = write_stdout_line(&output.display().to_string()) {
+        return fail(&format!("cannot write output: {error}"));
+    }
+    ExitCode::SUCCESS
+}
+
+fn parse_validate_args(args: &[String]) -> Result<String, String> {
+    let raw: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (path, unmatched): (Option<String>, Option<UnmatchedArgs>) =
+        raw.to_picker().pick(arg![String]).pick(&UNMATCHED).unpack();
+    ensure_no_unmatched(unmatched)?;
+    let path = path.ok_or_else(|| "missing module path".to_string())?;
+    if path.is_empty() {
+        return Err("empty module path".to_string());
+    }
+    Ok(path)
+}
+
+fn parse_pack_args(args: &[String]) -> Result<(String, Option<String>), String> {
+    let raw: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (path, output, unmatched): (
+        Option<String>,
+        Option<Option<String>>,
+        Option<UnmatchedArgs>,
+    ) = raw
+        .to_picker()
+        .pick(arg![String])
+        .pick(arg![output: Option<String>, 'o'])
+        .or_default()
+        .pick(&UNMATCHED)
+        .unpack();
+    ensure_no_unmatched(unmatched)?;
+    let path = path.ok_or_else(|| "missing module path".to_string())?;
+    if path.is_empty() {
+        return Err("empty module path".to_string());
+    }
+    Ok((path, output.flatten()))
+}
+
+fn ensure_no_unmatched(unmatched: Option<UnmatchedArgs>) -> Result<(), String> {
+    let Some(unmatched) = unmatched else {
+        return Ok(());
+    };
+    if unmatched.is_empty() {
+        return Ok(());
+    }
+    let words = unmatched
+        .iter()
+        .map(|entry| format!("\"{}\"", entry.raw))
+        .collect::<Vec<_>>()
+        .join(", ");
+    Err(format!("unexpected arguments: {words}"))
+}
+
+fn resolve_validate_file(path: &Path) -> Result<PathBuf, String> {
+    if path.is_file() {
+        return Ok(path.to_path_buf());
+    }
+    if path.is_dir() {
+        let file = path.join("module.yaml");
+        if file.is_file() {
+            return Ok(file);
+        }
+        return Err(format!("{} has no module.yaml", path.display()));
+    }
+    Err(format!("{} does not exist", path.display()))
+}
+
+fn resolve_pack_source(path: &Path) -> Result<(PathBuf, PathBuf), String> {
+    if path.is_file() {
+        if path.file_name() != Some(OsStr::new("module.yaml")) {
+            return Err(format!("{} is not module.yaml", path.display()));
+        }
+        let parent = path
+            .parent()
+            .filter(|parent| !parent.as_os_str().is_empty())
+            .unwrap_or_else(|| Path::new("."));
+        return Ok((parent.to_path_buf(), path.to_path_buf()));
+    }
+    if path.is_dir() {
+        let file = path.join("module.yaml");
+        if file.is_file() {
+            return Ok((path.to_path_buf(), file));
+        }
+        return Err(format!("{} has no module.yaml", path.display()));
+    }
+    Err(format!("{} does not exist", path.display()))
+}
+
+fn read_module_file(file: &Path) -> Result<String, String> {
+    fs::read_to_string(file).map_err(|error| format!("cannot read {}: {error}", file.display()))
+}
+
+fn ensure_output_safe(output: &Path, module_file: &Path, module_dir: &Path) -> Result<(), String> {
+    if output.is_dir() {
+        return Err(format!("{} is a directory", output.display()));
+    }
+    if !output.exists() {
+        return Ok(());
+    }
+    let output_canonical = fs::canonicalize(output)
+        .map_err(|error| format!("cannot resolve {}: {error}", output.display()))?;
+    let module_canonical = fs::canonicalize(module_file)
+        .map_err(|error| format!("cannot resolve {}: {error}", module_file.display()))?;
+    if output_canonical == module_canonical {
+        return Err("refusing to overwrite module.yaml".to_string());
+    }
+    let icon = module_dir.join("icon.png");
+    if icon.is_file() {
+        let icon_canonical = fs::canonicalize(&icon)
+            .map_err(|error| format!("cannot resolve {}: {error}", icon.display()))?;
+        if output_canonical == icon_canonical {
+            return Err("refusing to overwrite icon.png".to_string());
+        }
+    }
+    Ok(())
+}
+
+fn read_icon(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    if !path.exists() {
+        return Ok(None);
+    }
+    if !path.is_file() {
+        return Err(format!("{} must be a file", path.display()));
+    }
+    fs::read(path)
+        .map(Some)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))
+}
+
+fn build_archive(yaml: &str, icon: Option<&[u8]>) -> Result<Vec<u8>, String> {
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    writer
+        .start_file("module.yaml", options)
+        .map_err(|error| format!("cannot write module.yaml into the archive: {error}"))?;
+    writer
+        .write_all(yaml.as_bytes())
+        .map_err(|error| format!("cannot write module.yaml into the archive: {error}"))?;
+    if let Some(icon) = icon {
+        writer
+            .start_file("icon.png", options)
+            .map_err(|error| format!("cannot write icon.png into the archive: {error}"))?;
+        writer
+            .write_all(icon)
+            .map_err(|error| format!("cannot write icon.png into the archive: {error}"))?;
+    }
+    writer
+        .finish()
+        .map(Cursor::into_inner)
+        .map_err(|error| format!("cannot finish the archive: {error}"))
+}
+
+fn write_diagnostics<W: Write>(
+    writer: &mut W,
+    result: &slop_core::ModuleParseResult,
+) -> std::io::Result<()> {
+    for diagnostic in &result.errors {
+        writeln!(writer, "error: {diagnostic}")?;
+    }
+    for diagnostic in &result.warnings {
+        writeln!(writer, "warning: {diagnostic}")?;
+    }
+    Ok(())
+}
+
+fn write_summary<W: Write>(writer: &mut W, summary: &ModuleSummary) -> std::io::Result<()> {
+    writeln!(writer, "module: {}", summary.id)?;
+    writeln!(writer, "name: {}", summary.name)?;
+    writeln!(writer, "version: {}", summary.version)?;
+    writeln!(writer, "api: {}", summary.api)?;
+    writeln!(writer, "packages: {}", summary.packages.join(", "))?;
+    writeln!(writer, "screens: {}", summary.screens.len())?;
+    writeln!(writer, "screen ids: {}", summary.screens.join(", "))?;
+    writeln!(writer, "actions: {}", summary.action_count)?;
+    Ok(())
+}
+
+fn write_stdout_line(text: &str) -> std::io::Result<()> {
+    let mut stdout = std::io::stdout().lock();
+    writeln!(stdout, "{text}")
+}
+
+fn usage_error(message: &str) -> ExitCode {
+    eprintln!("error: {message}");
+    eprint!("{USAGE}");
+    ExitCode::from(2)
+}
+
+fn fail(message: &str) -> ExitCode {
+    eprintln!("error: {message}");
+    ExitCode::from(1)
+}

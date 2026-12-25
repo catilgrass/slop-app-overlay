@@ -1,0 +1,17 @@
+[package]
+name = "slop-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "slop"
+path = "src/main.rs"
+
+[dependencies]
+arg-picker = { workspace = true }
+slop-core = { workspace = true }
+zip = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

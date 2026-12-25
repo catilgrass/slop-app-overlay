@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/core"]
+members = ["crates/cli", "crates/core"]
 resolver = "3"
 
 [workspace.package]
@@ -8,9 +8,13 @@ edition = "2024"
 authors = ["Weicao-CatilGrass <catil_grass@qq.com>"]
 
 [workspace.dependencies]
+slop-core = { path = "crates/core" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 serde_yaml = "0.9"
+arg-picker = "0.4"
+tempfile = "3"
+zip = { version = "9", default-features = false }
 
 [profile.release]
 opt-level = "z"
