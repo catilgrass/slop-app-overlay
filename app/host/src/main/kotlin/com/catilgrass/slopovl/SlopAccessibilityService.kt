@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
 import com.catilgrass.slopovl.engine.ActResult
 import com.catilgrass.slopovl.engine.ActionStyle
@@ -143,6 +144,9 @@ class SlopAccessibilityService : AccessibilityService() {
         }
         if (mode == Mode.OFF) return
         if (isWindowState) {
+            // System bars and input methods send window state changes without
+            // changing the foreground app.
+            if (!isApplicationWindow(event)) return
             foregroundPackage = packageName
             lastEventPackage = packageName
             lastEventClass = className
@@ -219,6 +223,18 @@ class SlopAccessibilityService : AccessibilityService() {
 
         if (mode == Mode.AUTO && (activePackage == null || packageName == activePackage)) {
             scheduleAutoRefresh(REFRESH_DELAY_MS)
+        }
+    }
+
+    private fun isApplicationWindow(event: AccessibilityEvent): Boolean {
+        val windowId = event.windowId
+        if (windowId < 0) return false
+        return try {
+            windows.any { window ->
+                window.id == windowId && window.type == AccessibilityWindowInfo.TYPE_APPLICATION
+            }
+        } catch (error: RuntimeException) {
+            false
         }
     }
 
