@@ -1,0 +1,31 @@
+# Local drafts and scratch
+__*
+
+# Temporary files
+tmp/
+
+# Changelog scratch
+docs/.tmp/*
+!docs/.tmp/.gitkeep
+
+# Android
+app/.gradle/
+app/local.properties
+app/**/build/
+app/.kotlin/
+*.apk
+*.aab
+
+# Rust
+editor/target/
+**/*.rs.bk
+*.pdb
+
+# Generated release artifacts
+dist/
+
+# Editors and operating systems
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
