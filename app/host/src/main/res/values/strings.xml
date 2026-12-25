@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">帮我</string>
+    <string name="service_label">帮我看屏幕</string>
+    <string name="accessibility_description">在屏幕上方显示大字按钮，替老人点几下。需要看屏幕和点按钮，不上网，也不保存屏幕内容。</string>
+</resources>
