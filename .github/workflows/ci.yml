@@ -64,17 +64,31 @@ jobs:
         run: |
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
-      - name: Run tests and build debug apps
+      - name: Run tests and build debug and release apps
         working-directory: app
-        run: ./gradlew --no-daemon test :host:assembleDebug :sample:assembleDebug
+        run: |
+          ./gradlew --no-daemon test \
+            :host:assembleDebug \
+            :sample:assembleDebug \
+            :host:assembleRelease \
+            :sample:assembleRelease
       - name: Check APK permissions
         run: |
           for apk in \
             app/host/build/outputs/apk/debug/host-debug.apk \
-            app/sample/build/outputs/apk/debug/sample-debug.apk; do
+            app/sample/build/outputs/apk/debug/sample-debug.apk \
+            app/host/build/outputs/apk/release/host-release-unsigned.apk \
+            app/sample/build/outputs/apk/release/sample-release-unsigned.apk; do
             permissions=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk")
             if grep -q "android.permission.INTERNET" <<<"$permissions"; then
               echo "$apk requests INTERNET" >&2
               exit 1
             fi
           done
+      - name: Check host APK size
+        run: |
+          size=$(stat -c %s app/host/build/outputs/apk/release/host-release-unsigned.apk)
+          if [ "$size" -ge 5242880 ]; then
+            echo "host release APK is $size bytes" >&2
+            exit 1
+          fi
