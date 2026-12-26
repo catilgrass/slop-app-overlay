@@ -9,13 +9,13 @@ All notable changes to this project will be documented in this file.
 - Add the declarative module toolchain: engine, host, editor, CLI, schema and fixtures
 - Add the China Mobile module with home metrics and fixed recharge amount selection
 - Add `notTextContains` to selectors and screen matching
-- Show automation progress and the current step while an action runs
+- Show automation progress, the current step and explicit action phases while an action runs
 
 ### Changed
 
-- Use Material Icons for Android host action controls
+- Style host action controls with Material Icons, color gradients, ripples and stronger press feedback
 - Move module interfaces into `ui.xml` and keep behavior in `module.yaml`; inline YAML views no longer load
-- Raise host text and touch targets, keep system bars visible and center short overlay pages
+- Raise host text and touch targets, keep system bars visible, require an explicit help tap, show a floating control panel with centered short content, recognizing and opening states, and back and home navigation
 
 ### Fixed
 
