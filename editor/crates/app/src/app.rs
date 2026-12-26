@@ -784,6 +784,16 @@ impl EditorView {
     }
 
     fn save_selected(&mut self, cx: &mut Context<'_, Self>) -> bool {
+        if self.mode == EditorMode::Visual
+            && self
+                .project
+                .modules
+                .get(self.selected)
+                .is_some_and(|module| !module.is_dirty())
+        {
+            // Visual mode serializes ui.xml; clean modules keep their original file.
+            return true;
+        }
         let source = self.editor.read(cx).value().to_string();
         let active_file = self.active_file;
         let visual_mode = self.mode == EditorMode::Visual;
