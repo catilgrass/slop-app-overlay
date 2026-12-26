@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Add the `slop-ovl` project CLI for setup, fixture runs, tests, builds and ADB installation
 - Add visual interface editing to the desktop editor, with fixture previews, visual mode by default and canonical `ui.xml` writes that drop comments
 - Add fixture-based fake runs with action traces to the desktop editor
+- Add YAML and XML syntax highlighting, keyboard shortcuts and an icon command bar to the desktop editor
 
 ### Changed
 
