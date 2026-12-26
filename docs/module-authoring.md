@@ -54,8 +54,8 @@ accepts HTTPS only.
 
 ## Metadata
 
-Every metadata field is required and must be a non-empty string except `api`
-and `packages`:
+Every metadata field is required and must be a non-empty string except `api`,
+`packages` and the optional `home`:
 
 ```yaml
 id: com.example.slop
@@ -66,6 +66,7 @@ packages: [com.example.slop]
 author: catilgrass
 license: MIT
 description: 为示例垃圾 App 提供简化覆盖
+home: home
 ```
 
 `id` is globally unique and uses letters, digits, underscores, hyphens and
@@ -73,6 +74,13 @@ single dots between segments. Reverse-domain names such as `com.example.slop`
 are the recommended style. `packages` lists the foreground Android packages
 that the module handles. A module can declare more than one package, although
 the usual pattern is one app per module.
+
+`home` names the YAML screen that represents the target app's home page. If it
+is omitted, the first screen is used. The host uses it to return to the app home
+and to decide when Back should close the overlay. When the host matches the
+home screen it clears flow state, so keep the home matchable with empty state.
+Entering a flow from home starts on its default selection even if the target app
+has a preselected value.
 
 The `license` field is required. State a real open-source license for the module
 and any bundled icon.
@@ -270,16 +278,23 @@ does not resolve is omitted; the host does not invent a default.
 
 ### Actions
 
-`<actions>` contains one to six `<action>` elements. `layout` is `list` or
-`grid`; the default is `list`. A list has at most three actions. A grid has at
-most six actions, intended for choices such as fixed top-up amounts. The host
-owns columns, sizing and colors. Grid actions render as compact label tiles;
-list actions show the icon.
+`<actions>` contains one to six `<action>` elements. `layout` is `list`, `grid`
+or `pager`; the default is `list`. A list and a pager have at most three
+actions; a grid has at most six. A grid is intended for choices such as fixed
+top-up amounts. A pager exposes each action as a horizontal function page that
+the person swipes between. The host owns columns, sizing and colors. Grid
+actions render as compact label tiles and pager actions as full-width label
+tiles; list actions show the icon.
 
 Each action requires `id`, `label` and `icon`. `label` is at most 12 characters.
 `icon` is one of `phone`, `chat`, `bolt`, `home`, `back`, `close`, `family`,
 `confirm` or `help`. `style` is `normal`, `primary` or `danger`; the default is
 `normal`. The XML action id must name an action behavior in the YAML screen.
+
+`hue` is optional and is an integer from 0 to 359. It changes only the color
+family of the button; the host chooses saturation, lightness and readable text
+contrast. Modules cannot set literal colors. `style` still controls emphasis
+and the confirmation rules.
 
 `<confirm>` is optional and has four non-empty attributes: `title`, `body`, `ok`
 and `cancel`. The host renders this dialog and cannot skip it. A `danger` action
@@ -515,4 +530,5 @@ formatting-neutral CLI validation before publishing.
 
 The shipped [example module](../modules/com.example.slop) and the
 [China Mobile module](../modules/com.greenpoint.android.mc10086.activity) are the
-working references for the whole format.
+working references for the whole format. The China Mobile module targets the
+latest app state as of 2026-12-26; later app updates are not adapted yet.

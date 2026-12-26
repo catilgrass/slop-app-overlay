@@ -89,6 +89,11 @@ Runtime text (anything a program prints or draws) uses only the sentence punctua
 - Fit module pages inside the phone viewport whenever possible. Use vertical scrolling only as a fallback for unusually long content.
 - Use icons to distinguish actions. Render a grid of homogeneous choices as compact label tiles without repeating the icon.
 
+## Flow state
+
+- The module home is the flow reset boundary. Re-entering a flow from home starts in its default state, even when the target app preselects a value.
+- While a flow is active, follow the target app's visible selection instead of keeping contradictory host state.
+
 ## Testing
 
 - JVM engine tests read `fixtures/` from the repository root; they never need a device.

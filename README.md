@@ -93,7 +93,8 @@ The [sample module](modules/com.example.slop) and
 [China Mobile module](modules/com.greenpoint.android.mc10086.activity) are the
 working references. The China Mobile module reads the home balance, data and
 voice values, and lets the person pick a recharge amount while leaving payment
-in the original app.
+in the original app. It targets the latest China Mobile app state as of
+2026-12-26; later app updates are not adapted yet.
 
 ## CLI and editor
 
