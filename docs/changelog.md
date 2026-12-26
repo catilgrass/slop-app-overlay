@@ -7,3 +7,4 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - Add the declarative module toolchain: engine, host, editor, CLI, schema and fixtures
+- Add the China Mobile module with home metrics and fixed recharge amount selection
