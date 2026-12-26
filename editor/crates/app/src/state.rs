@@ -146,7 +146,8 @@ fn state_path() -> Option<PathBuf> {
     home_dir().map(|home| home.join(".config").join("slop-editor").join(UI_STATE_FILE))
 }
 
-fn home_dir() -> Option<PathBuf> {
+/// Returns the configured home directory for editor preferences.
+pub fn home_dir() -> Option<PathBuf> {
     std::env::var_os("HOME")
         .or_else(|| std::env::var_os("USERPROFILE"))
         .map(PathBuf::from)

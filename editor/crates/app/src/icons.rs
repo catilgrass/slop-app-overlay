@@ -40,6 +40,8 @@ icon_set!(
     lightning => "lightning",
     house => "house",
     arrow_left => "arrow-left",
+    plus => "plus",
+    trash => "trash",
     x => "x",
     users_three => "users-three",
     question => "question",

@@ -164,6 +164,16 @@ impl FixtureState {
 }
 
 impl Project {
+    /// Builds a placeholder for when no project is open.
+    #[must_use]
+    pub const fn empty() -> Self {
+        Self {
+            root: PathBuf::new(),
+            modules: Vec::new(),
+            load_error: None,
+        }
+    }
+
     /// Loads every module under `root/modules`.
     #[must_use]
     pub fn load(root: PathBuf) -> Self {

@@ -1,7 +1,8 @@
 //! Main editor window: modules, visual and source editing, diagnostics, previews and project commands.
 
+mod projects;
+
 use std::fs;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -35,6 +36,7 @@ use crate::{
     BuildProject, EDITOR_CONTEXT, InstallProject, NextModule, PreviousModule, RunFixture, Save,
     ShowXml, ShowYaml, TestProject, ToggleMode, ToggleTheme, icons, theme, window,
 };
+use projects::{ProjectList, ProjectTask};
 
 const UI_STATE_SAVE_DEBOUNCE: Duration = Duration::from_millis(250);
 const SIDEBAR_WIDTH: f32 = 230.;
@@ -130,33 +132,19 @@ pub struct EditorView {
     window_state: UiState,
     ui_state_generation: u64,
     ui_state_save_running: bool,
+    project_open: bool,
+    project_list: ProjectList,
+    project_task: Option<ProjectTask>,
     _subscriptions: Vec<Subscription>,
 }
 
 impl EditorView {
-    /// Builds the editor for the given project root and persisted UI state.
-    pub fn new(
-        window: &mut Window,
-        root: PathBuf,
-        ui_state: UiState,
-        cx: &mut Context<'_, Self>,
-    ) -> Self {
-        let project = Project::load(root);
-        let initial_source = project.modules.first().map(|module| module.source.clone());
-        let fixtures = FixtureState::load(
-            &project.root,
-            project
-                .modules
-                .first()
-                .and_then(|module| module.summary.as_ref()),
-        );
+    /// Builds the project picker with persisted UI state.
+    pub fn new(window: &mut Window, ui_state: UiState, cx: &mut Context<'_, Self>) -> Self {
+        let project = Project::empty();
         let editor = cx.new(|cx| {
             let mut state = EditorState::new(window, cx);
             state.set_highlighter(EditorFile::Module.language(), cx);
-            if let Some(source) = initial_source {
-                state.set_value(source, window, cx);
-                state.focus(window, cx);
-            }
             state
         });
         let mut window_state = ui_state;
@@ -175,12 +163,12 @@ impl EditorView {
             this.persist_ui_state();
             async {}
         });
-        let mut view = Self {
+        Self {
             project,
             selected: 0,
             active_file: EditorFile::Module,
             editor,
-            fixtures,
+            fixtures: FixtureState::default(),
             cli_command: None,
             fake_run: None,
             mode: EditorMode::Source,
@@ -190,18 +178,16 @@ impl EditorView {
             window_state,
             ui_state_generation: 0,
             ui_state_save_running: false,
+            project_open: false,
+            project_list: ProjectList::load(),
+            project_task: None,
             _subscriptions: vec![
                 editor_subscription,
                 bounds_subscription,
                 appearance_subscription,
                 quit_subscription,
             ],
-        };
-        if view.load_visual_state(window, cx).is_ok() {
-            view.mode = EditorMode::Visual;
-            view.focus_visual_title(window, cx);
         }
-        view
     }
 
     fn create_visual_inputs(window: &mut Window, cx: &mut Context<'_, Self>) -> VisualInputs {
@@ -259,7 +245,7 @@ impl EditorView {
         event: &InputEvent,
         cx: &mut Context<'_, Self>,
     ) {
-        if !matches!(event, InputEvent::Change) {
+        if !self.project_open || !matches!(event, InputEvent::Change) {
             return;
         }
         let source = state.read(cx).value().to_string();
@@ -1561,7 +1547,10 @@ impl EditorView {
                             });
                 }
             }
-            CliAction::Test { .. } | CliAction::Build { .. } | CliAction::Install { .. } => {}
+            CliAction::Test { .. }
+            | CliAction::Build { .. }
+            | CliAction::Install { .. }
+            | CliAction::CreateProject { .. } => {}
         }
     }
 
@@ -1586,7 +1575,10 @@ impl EditorView {
                     run.trace = None;
                 }
             }
-            CliAction::Test { .. } | CliAction::Build { .. } | CliAction::Install { .. } => {}
+            CliAction::Test { .. }
+            | CliAction::Build { .. }
+            | CliAction::Install { .. }
+            | CliAction::CreateProject { .. } => {}
         }
     }
 
@@ -1635,25 +1627,8 @@ impl EditorView {
             .bg(rgb(theme::bg_chrome()))
             .border_b_1()
             .border_color(rgb(theme::line()))
-            .child(
-                div()
-                    .flex_none()
-                    .flex()
-                    .items_center()
-                    .gap(px(6.))
-                    .child(
-                        icons::squares_four()
-                            .size(px(14.))
-                            .text_color(rgb(theme::accent())),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(13.))
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(rgb(theme::fg_strong()))
-                            .child(format!("{} {}", state::APP_TITLE, release_version())),
-                    ),
-            )
+            .child(self.render_back_button(cx))
+            .child(Self::render_app_title())
             .child(
                 div()
                     .flex_1()
@@ -1680,6 +1655,42 @@ impl EditorView {
             .child(self.render_save_button(cx))
             .child(self.render_command_controls(cx))
             .child(self.theme_button(cx))
+            .into_any_element()
+    }
+
+    fn render_back_button(&self, cx: &Context<'_, Self>) -> AnyElement {
+        let busy = self.cli_command.is_some();
+        Button::new("back-to-projects")
+            .icon(icons::arrow_left())
+            .small()
+            .ghost()
+            .disabled(busy)
+            .tooltip("Projects")
+            .accessibility_label("Projects")
+            .on_click(cx.listener(|this, _event: &ClickEvent, window, cx| {
+                this.request_close_project(window, cx);
+            }))
+            .into_any_element()
+    }
+
+    fn render_app_title() -> AnyElement {
+        div()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap(px(6.))
+            .child(
+                icons::squares_four()
+                    .size(px(14.))
+                    .text_color(rgb(theme::accent())),
+            )
+            .child(
+                div()
+                    .text_size(px(13.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .text_color(rgb(theme::fg_strong()))
+                    .child(format!("{} {}", state::APP_TITLE, release_version())),
+            )
             .into_any_element()
     }
 
@@ -2956,8 +2967,8 @@ impl EditorView {
     }
 }
 
-impl Render for EditorView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+impl EditorView {
+    fn render_editor_page(&self, cx: &Context<'_, Self>) -> AnyElement {
         div()
             .flex()
             .flex_col()
@@ -2989,6 +3000,17 @@ impl Render for EditorView {
                     .child(self.render_editor_panel(cx))
                     .child(self.render_preview_panel(cx)),
             )
+            .into_any_element()
+    }
+}
+
+impl Render for EditorView {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+        if self.project_open {
+            self.render_editor_page(cx)
+        } else {
+            self.render_project_list_page(cx)
+        }
     }
 }
 

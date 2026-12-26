@@ -39,6 +39,11 @@ pub enum CliAction {
         /// Action identifier passed to the CLI.
         action: String,
     },
+    /// Create a project at the selected directory.
+    CreateProject {
+        /// Empty directory to initialize as a project.
+        path: PathBuf,
+    },
 }
 
 impl CliAction {
@@ -50,6 +55,7 @@ impl CliAction {
             Self::Install { .. } => "install",
             Self::Run { .. } => "run",
             Self::Act { .. } => "action",
+            Self::CreateProject { .. } => "create",
         }
     }
 }
@@ -101,6 +107,9 @@ pub fn execute(action: &CliAction, project_root: &Path) -> Result<CliReport, Str
                 .arg("--act")
                 .arg(action);
         }
+        CliAction::CreateProject { path } => {
+            command.arg("create").arg(path);
+        }
     }
     command
         .arg("--json")
@@ -138,6 +147,24 @@ pub fn execute(action: &CliAction, project_root: &Path) -> Result<CliReport, Str
         message,
         data: value,
     })
+}
+
+/// Creates a project at `path` through the project CLI.
+///
+/// # Errors
+///
+/// Returns a message when the CLI cannot run or its output is not structured.
+pub fn create_project(path: &Path) -> Result<CliReport, String> {
+    let cwd = path
+        .parent()
+        .filter(|parent| parent.is_dir())
+        .unwrap_or_else(|| Path::new("."));
+    execute(
+        &CliAction::CreateProject {
+            path: path.to_path_buf(),
+        },
+        cwd,
+    )
 }
 
 /// Finds the CLI next to the editor, in `SLOP_OVL_BIN`, or on `PATH`.
@@ -239,6 +266,13 @@ fn summarize(action: &CliAction, value: &Value, ok: bool) -> String {
                 format!("action {action}: {steps} step(s)")
             } else {
                 "action failed".to_string()
+            }
+        }
+        CliAction::CreateProject { .. } => {
+            if ok {
+                "project created".to_string()
+            } else {
+                "project creation failed".to_string()
             }
         }
     }

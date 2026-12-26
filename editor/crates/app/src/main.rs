@@ -15,8 +15,6 @@ mod state;
 mod theme;
 mod window;
 
-use std::path::PathBuf;
-
 use gpui::{
     App, AppContext as _, KeyBinding, TaskExt as _, TitlebarOptions, WindowDecorations,
     WindowOptions, actions, px, size,
@@ -70,8 +68,6 @@ actions!(
 
 fn main() {
     let ui_state = state::load().normalized();
-    let current = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
-    let root = project::discover_root(&current);
     let tiling = window::is_tiling_window_manager();
     let view_state = ui_state.clone();
     gpui_platform::application().run(move |cx: &mut App| {
@@ -122,8 +118,8 @@ fn main() {
                 ..Default::default()
             },
             move |window, cx| {
-                let editor_state = view_state.clone();
-                let view = cx.new(|cx| EditorView::new(window, root.clone(), editor_state, cx));
+                let editor_state = view_state;
+                let view = cx.new(|cx| EditorView::new(window, editor_state, cx));
                 cx.new(|cx| Root::new(view, window, cx))
             },
         )
