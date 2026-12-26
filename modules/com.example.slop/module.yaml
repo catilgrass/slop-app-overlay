@@ -90,7 +90,10 @@ screens:
           label: 话费余额
           value:
             extract:
-              select: { textContains: "元", cardWith: { text: 话费余额 } }
+              select:
+                textContains: "元"
+                clickable: false
+                cardWith: { text: 话费余额 }
               parse: number
           unit: 元
           precision: 2

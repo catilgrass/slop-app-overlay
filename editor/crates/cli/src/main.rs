@@ -14,7 +14,10 @@ use std::process::ExitCode;
 use arg_picker::UnmatchedArgs;
 use arg_picker::consts::UNMATCHED;
 use arg_picker::prelude::*;
-use slop_core::{ModuleSummary, parse_module, release_version};
+use slop_core::{
+    AuditScreen, Diagnostic, ModuleSummary, audit_module, parse_fixture_expectation, parse_module,
+    parse_screen_model, release_version,
+};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
@@ -81,6 +84,11 @@ fn run_validate(args: &[String]) -> ExitCode {
         return ExitCode::from(1);
     };
     let summary = module.summary();
+    let screens = load_audit_screens(&file, &summary);
+    let audit_warnings = audit_module(module, &screens);
+    if let Err(error) = write_audit_warnings(&mut stdout, &audit_warnings) {
+        return fail(&format!("cannot write output: {error}"));
+    }
     if let Err(error) = write_summary(&mut stdout, &summary) {
         return fail(&format!("cannot write output: {error}"));
     }
@@ -101,20 +109,25 @@ fn run_pack(args: &[String]) -> ExitCode {
         Err(message) => return fail(&message),
     };
     let result = parse_module(&yaml);
-    let write_result = {
+    let summary = {
         let mut stderr = std::io::stderr().lock();
-        write_diagnostics(&mut stderr, &result)
+        if let Err(error) = write_diagnostics(&mut stderr, &result) {
+            return fail(&format!("cannot write output: {error}"));
+        }
+        if !result.is_valid() {
+            return ExitCode::from(1);
+        }
+        let Some(module) = &result.module else {
+            return ExitCode::from(1);
+        };
+        let summary = module.summary();
+        let screens = load_audit_screens(&module_file, &summary);
+        let audit_warnings = audit_module(module, &screens);
+        if let Err(error) = write_audit_warnings(&mut stderr, &audit_warnings) {
+            return fail(&format!("cannot write output: {error}"));
+        }
+        summary
     };
-    if let Err(error) = write_result {
-        return fail(&format!("cannot write output: {error}"));
-    }
-    if !result.is_valid() {
-        return ExitCode::from(1);
-    }
-    let Some(module) = &result.module else {
-        return ExitCode::from(1);
-    };
-    let summary = module.summary();
     let output = match output {
         Some(path) if path.is_empty() => return usage_error("empty output path"),
         Some(path) => PathBuf::from(path),
@@ -227,6 +240,60 @@ fn read_module_file(file: &Path) -> Result<String, String> {
     fs::read_to_string(file).map_err(|error| format!("cannot read {}: {error}", file.display()))
 }
 
+fn load_audit_screens(module_file: &Path, summary: &ModuleSummary) -> Vec<AuditScreen> {
+    let Some(module_dir) = module_file.parent() else {
+        return Vec::new();
+    };
+    let Some(root) = module_dir
+        .ancestors()
+        .find(|directory| directory.join("fixtures").is_dir())
+    else {
+        return Vec::new();
+    };
+    let mut screens = Vec::new();
+    for package in &summary.packages {
+        let directory = root.join("fixtures").join(package);
+        let Ok(entries) = fs::read_dir(&directory) else {
+            continue;
+        };
+        let mut files = Vec::new();
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Some(name) = path.file_name().and_then(OsStr::to_str) else {
+                continue;
+            };
+            let Some(name) = name.strip_suffix(".screen.json") else {
+                continue;
+            };
+            files.push((name.to_owned(), path));
+        }
+        files.sort_by(|left, right| left.0.cmp(&right.0));
+        for (name, screen_path) in files {
+            let expected_path = screen_path.with_file_name(format!("{name}.expected.json"));
+            let Ok(expected_text) = fs::read_to_string(&expected_path) else {
+                continue;
+            };
+            let Ok(expected) = parse_fixture_expectation(&expected_text) else {
+                continue;
+            };
+            if expected.module.as_str() != summary.id.as_str() {
+                continue;
+            }
+            let Ok(screen_text) = fs::read_to_string(&screen_path) else {
+                continue;
+            };
+            let Ok(screen) = parse_screen_model(&screen_text) else {
+                continue;
+            };
+            screens.push(AuditScreen {
+                name: format!("{package}/{name}"),
+                screen,
+            });
+        }
+    }
+    screens
+}
+
 fn ensure_output_safe(output: &Path, module_file: &Path, module_dir: &Path) -> Result<(), String> {
     if output.is_dir() {
         return Err(format!("{} is a directory", output.display()));
@@ -295,6 +362,13 @@ fn write_diagnostics<W: Write>(
         writeln!(writer, "error: {diagnostic}")?;
     }
     for diagnostic in &result.warnings {
+        writeln!(writer, "warning: {diagnostic}")?;
+    }
+    Ok(())
+}
+
+fn write_audit_warnings<W: Write>(writer: &mut W, warnings: &[Diagnostic]) -> std::io::Result<()> {
+    for diagnostic in warnings {
         writeln!(writer, "warning: {diagnostic}")?;
     }
     Ok(())

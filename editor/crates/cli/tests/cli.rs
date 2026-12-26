@@ -73,6 +73,128 @@ fn prints_the_release_version() {
     );
 }
 
+#[test]
+fn reports_unreachable_screens() -> Result<(), Box<dyn std::error::Error>> {
+    let root = tempdir()?;
+    let module_dir = root.path().join("modules/com.example.audit");
+    fs::create_dir_all(&module_dir)?;
+    fs::write(
+        module_dir.join("module.yaml"),
+        r"
+id: com.example.audit
+name: Audit
+version: 1.0.0
+api: 1
+packages: [com.example.audit]
+author: test
+license: MIT
+description: Audit test
+screens:
+  - id: first
+    match: { text: 继续 }
+    view: { title: First }
+  - id: second
+    match: { text: 继续 }
+    view: { title: Second }
+",
+    )?;
+    let output = Command::new(env!("CARGO_BIN_EXE_slop"))
+        .arg("validate")
+        .arg(&module_dir)
+        .output()?;
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("warning: screens[1]:"));
+    assert!(stdout.contains("`second` is unreachable"));
+    Ok(())
+}
+
+#[test]
+fn reports_selector_ambiguity_from_fixtures() -> Result<(), Box<dyn std::error::Error>> {
+    let root = tempdir()?;
+    let module_dir = root.path().join("modules/com.example.audit");
+    let fixture_dir = root.path().join("fixtures/com.example.audit");
+    fs::create_dir_all(&module_dir)?;
+    fs::create_dir_all(&fixture_dir)?;
+    fs::write(
+        module_dir.join("module.yaml"),
+        r"
+id: com.example.audit
+name: Audit
+version: 1.0.0
+api: 1
+packages: [com.example.audit]
+author: test
+license: MIT
+description: Audit test
+screens:
+  - id: home
+    match: { text: 继续 }
+    view:
+      title: Home
+      subtitle:
+        extract:
+          select: { text: 继续 }
+          parse: text
+",
+    )?;
+    fs::write(
+        fixture_dir.join("home.screen.json"),
+        r#"{
+    "api": 1,
+    "package": "com.example.audit",
+    "activity": "com.example.audit.MainActivity",
+    "windowTitle": "Home",
+    "secure": false,
+    "width": 720,
+    "height": 1280,
+    "nodes": [
+        {
+            "id": "n0",
+            "parentId": null,
+            "text": "继续",
+            "desc": null,
+            "hint": null,
+            "cls": "Button",
+            "viewId": "com.example.audit:id/one",
+            "bounds": [0, 0, 100, 100],
+            "clickable": true,
+            "enabled": true,
+            "editable": false,
+            "password": false
+        },
+        {
+            "id": "n1",
+            "parentId": null,
+            "text": "继续",
+            "desc": null,
+            "hint": null,
+            "cls": "Button",
+            "viewId": "com.example.audit:id/two",
+            "bounds": [0, 100, 100, 200],
+            "clickable": true,
+            "enabled": true,
+            "editable": false,
+            "password": false
+        }
+    ]
+}"#,
+    )?;
+    fs::write(
+        fixture_dir.join("home.expected.json"),
+        r#"{"module":"com.example.audit","state":{},"render":null,"acts":[]}"#,
+    )?;
+    let output = Command::new(env!("CARGO_BIN_EXE_slop"))
+        .arg("validate")
+        .arg(&module_dir)
+        .output()?;
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("warning: screens[0].view.subtitle.extract.select:"));
+    assert!(stdout.contains("matches 2 nodes in fixture `com.example.audit/home`"));
+    Ok(())
+}
+
 fn module_dir() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../..")
