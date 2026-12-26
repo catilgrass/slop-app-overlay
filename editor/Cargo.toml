@@ -19,6 +19,7 @@ num-traits = "0.2"
 arg-picker = "0.4"
 tempfile = "3"
 zip = { version = "9", default-features = false }
+jsonschema = { version = "0.67", default-features = false }
 
 [profile.release]
 opt-level = "z"

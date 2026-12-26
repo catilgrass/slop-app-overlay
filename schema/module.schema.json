@@ -1,0 +1,825 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Slop App Overlay module",
+  "description": "Structural schema for module.yaml after YAML has been converted to JSON. The core and engine parsers remain authoritative for duplicate ids, state byte limits, terminal step ordering, combined action rules and selector warnings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "version",
+    "api",
+    "packages",
+    "author",
+    "license",
+    "description",
+    "screens"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/moduleId"
+    },
+    "name": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "version": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "api": {
+      "const": 1
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "author": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "license": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "description": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/screen"
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "moduleId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9_-]|\\.[A-Za-z0-9_-])*$"
+    },
+    "state": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    "stringList": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "extractDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "select",
+        "parse"
+      ],
+      "properties": {
+        "select": {
+          "$ref": "#/$defs/selector"
+        },
+        "parse": {
+          "enum": [
+            "number",
+            "text"
+          ]
+        }
+      }
+    },
+    "extractSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extract"
+      ],
+      "properties": {
+        "extract": {
+          "$ref": "#/$defs/extractDefinition"
+        }
+      }
+    },
+    "extractNumberSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "extract"
+      ],
+      "properties": {
+        "extract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "select",
+            "parse"
+          ],
+          "properties": {
+            "select": {
+              "$ref": "#/$defs/selector"
+            },
+            "parse": {
+              "const": "number"
+            }
+          }
+        }
+      }
+    },
+    "valueSource": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/extractSource"
+        }
+      ]
+    },
+    "numberSource": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "$ref": "#/$defs/extractNumberSource"
+        }
+      ]
+    },
+    "selectorFields": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "textContains": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "desc": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "descContains": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "viewId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "cls": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "clickable": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "parent": {
+          "$ref": "#/$defs/selector"
+        },
+        "within": {
+          "$ref": "#/$defs/selector"
+        },
+        "cardWith": {
+          "$ref": "#/$defs/selector"
+        },
+        "index": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "textContains"
+          ]
+        },
+        {
+          "required": [
+            "desc"
+          ]
+        },
+        {
+          "required": [
+            "descContains"
+          ]
+        },
+        {
+          "required": [
+            "viewId"
+          ]
+        },
+        {
+          "required": [
+            "cls"
+          ]
+        },
+        {
+          "required": [
+            "clickable"
+          ]
+        },
+        {
+          "required": [
+            "enabled"
+          ]
+        },
+        {
+          "required": [
+            "parent"
+          ]
+        },
+        {
+          "required": [
+            "within"
+          ]
+        },
+        {
+          "required": [
+            "cardWith"
+          ]
+        }
+      ]
+    },
+    "selector": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/selectorFields"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "selectorWithTimeout": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/selectorFields"
+        },
+        {
+          "properties": {
+            "timeout": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "selectorWithDirection": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/selectorFields"
+        },
+        {
+          "properties": {
+            "direction": {
+              "enum": [
+                "up",
+                "down"
+              ]
+            }
+          },
+          "required": [
+            "direction"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "tapTarget": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/selector"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "point"
+          ],
+          "properties": {
+            "point": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                },
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2147483647
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "items": false
+            }
+          }
+        }
+      ]
+    },
+    "step": {
+      "oneOf": [
+        {
+          "const": "back"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "click": {
+              "$ref": "#/$defs/selector"
+            },
+            "tap": {
+              "$ref": "#/$defs/tapTarget"
+            },
+            "back": {
+              "type": "null"
+            },
+            "wait": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            },
+            "waitFor": {
+              "$ref": "#/$defs/selectorWithTimeout"
+            },
+            "scroll": {
+              "$ref": "#/$defs/selectorWithDirection"
+            },
+            "call": {
+              "type": "string",
+              "pattern": "^[0-9+*# -]{3,32}$"
+            },
+            "openUri": {
+              "type": "string",
+              "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]|[Tt][Ee][Ll]|[Ss][Mm][Ss]):[^\\s\\u0000-\\u001F\\u007F]+$"
+            }
+          }
+        }
+      ]
+    },
+    "confirm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "body",
+        "ok",
+        "cancel"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "body": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "ok": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "cancel": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "icon"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12,
+          "pattern": "\\S"
+        },
+        "icon": {
+          "type": "string",
+          "enum": [
+            "phone",
+            "chat",
+            "bolt",
+            "home",
+            "back",
+            "close",
+            "family",
+            "confirm",
+            "help"
+          ]
+        },
+        "style": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "normal",
+                "primary",
+                "danger"
+              ]
+            }
+          ]
+        },
+        "confirm": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/confirm"
+            }
+          ]
+        },
+        "steps": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "maxItems": 12,
+              "items": {
+                "$ref": "#/$defs/step"
+              }
+            }
+          ]
+        },
+        "state": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/state"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "style"
+            ],
+            "properties": {
+              "style": {
+                "const": "danger"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "confirm"
+            ],
+            "properties": {
+              "confirm": {
+                "$ref": "#/$defs/confirm"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "steps"
+            ],
+            "properties": {
+              "steps": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "required": [
+                    "openUri"
+                  ],
+                  "properties": {
+                    "openUri": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "confirm"
+            ],
+            "properties": {
+              "confirm": {
+                "$ref": "#/$defs/confirm"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "total"
+      ],
+      "properties": {
+        "current": {
+          "$ref": "#/$defs/numberSource"
+        },
+        "total": {
+          "$ref": "#/$defs/numberSource"
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "value",
+        "unit",
+        "precision"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "label": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "value": {
+          "$ref": "#/$defs/valueSource"
+        },
+        "unit": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "precision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "tone": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "normal",
+                "ok",
+                "warn",
+                "danger"
+              ]
+            }
+          ]
+        },
+        "progress": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/progress"
+            }
+          ]
+        }
+      }
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16,
+          "pattern": "\\S"
+        },
+        "subtitle": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 24,
+              "pattern": "\\S"
+            },
+            {
+              "$ref": "#/$defs/extractSource"
+            }
+          ]
+        },
+        "layout": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "enum": [
+                "list",
+                "grid"
+              ]
+            }
+          ]
+        },
+        "metrics": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/metric"
+              }
+            }
+          ]
+        },
+        "actions": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "layout"
+            ],
+            "properties": {
+              "layout": {
+                "const": "grid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "actions": {
+                "maxItems": 6
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "actions": {
+                "maxItems": 3
+              }
+            }
+          }
+        }
+      ]
+    },
+    "screenMatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "textContains": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "desc": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "descContains": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "viewId": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "cls": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "clickable": {
+          "type": "boolean"
+        },
+        "notTextContains": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "allTextContains": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/stringList"
+            }
+          ]
+        },
+        "anyTextContains": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/stringList"
+            }
+          ]
+        }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "match"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "match": {
+          "$ref": "#/$defs/screenMatch"
+        },
+        "whenState": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/state"
+            }
+          ]
+        },
+        "view": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/view"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
