@@ -288,6 +288,24 @@ class SlopAccessibilityService : AccessibilityService() {
         lastInspector = null
     }
 
+    internal fun setOverlayTouchable(touchable: Boolean) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            if (::overlays.isInitialized) overlays.setPageTouchable(touchable)
+            return
+        }
+        // The page window is updated on the main thread; wait so the gesture cannot race the flag.
+        val latch = CountDownLatch(1)
+        handler.post {
+            if (::overlays.isInitialized) overlays.setPageTouchable(touchable)
+            latch.countDown()
+        }
+        try {
+            latch.await(500, TimeUnit.MILLISECONDS)
+        } catch (error: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+    }
+
     private fun reloadModules() {
         runners =
             store

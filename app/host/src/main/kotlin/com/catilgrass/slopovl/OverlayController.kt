@@ -70,6 +70,7 @@ internal class OverlayController(
     private var stripView: View? = null
     private var pillView: View? = null
     private var pageView: View? = null
+    private var pageParams: WindowManager.LayoutParams? = null
     private var runningMessage: TextView? = null
 
     fun showPage(spec: OverlaySpec) {
@@ -150,7 +151,20 @@ internal class OverlayController(
             return null
         }
         pageView = built.root
+        pageParams = params
         return built.message
+    }
+
+    fun setPageTouchable(touchable: Boolean) {
+        val view = pageView ?: return
+        val params = pageParams ?: return
+        val flag = WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        params.flags = if (touchable) params.flags and flag.inv() else params.flags or flag
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (error: RuntimeException) {
+            // The page can disappear while an automation step is finishing.
+        }
     }
 
     private fun addBall() {
@@ -316,6 +330,7 @@ internal class OverlayController(
     private fun removePage() {
         removeWindow(pageView)
         pageView = null
+        pageParams = null
         runningMessage = null
     }
 

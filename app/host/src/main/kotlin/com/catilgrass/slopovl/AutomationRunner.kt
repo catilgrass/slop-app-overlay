@@ -128,8 +128,15 @@ internal class AutomationRunner(
             } else {
                 step.point ?: throw StepFailure(AutomationFailure.PAGE_CHANGED)
             }
-        if (!service.dispatchTap(point.x, point.y)) {
-            throw StepFailure(AutomationFailure.PAGE_CHANGED)
+        // The running page sits above the target and would swallow the synthetic touch.
+        service.setOverlayTouchable(false)
+        try {
+            val dispatched = service.dispatchTap(point.x, point.y)
+            if (!dispatched) {
+                throw StepFailure(AutomationFailure.PAGE_CHANGED)
+            }
+        } finally {
+            service.setOverlayTouchable(true)
         }
     }
 
@@ -154,10 +161,22 @@ internal class AutomationRunner(
         val deadline = System.currentTimeMillis() + step.timeout
         while (true) {
             checkStopped()
-            val snapshot = guard()
-            if (step.selector.find(snapshot.screen) != null) return
+            if (service.isDeviceLocked()) throw StepFailure(AutomationFailure.LOCKED)
+            // An activity transition can briefly expose no application window; keep waiting for the node.
+            val snapshot = service.captureSnapshot()
+            if (snapshot != null) {
+                if (snapshot.screen.secure) throw StepFailure(AutomationFailure.SECURE)
+                if (snapshot.screen.packageName != targetPackage) {
+                    throw StepFailure(AutomationFailure.LEFT_APP)
+                }
+                if (step.selector.find(snapshot.screen) != null) {
+                    return
+                }
+            }
             val remaining = deadline - System.currentTimeMillis()
-            if (remaining <= 0) throw StepFailure(AutomationFailure.PAGE_CHANGED)
+            if (remaining <= 0) {
+                throw StepFailure(AutomationFailure.PAGE_CHANGED)
+            }
             Thread.sleep(minOf(remaining, 100L))
         }
     }
