@@ -29,7 +29,11 @@ Android builds need JDK 17 and an Android SDK with platform 35 and build tools
 cd app
 ./gradlew test
 ./gradlew :host:assembleDebug :sample:assembleDebug
+./gradlew :host:assembleRelease :sample:assembleRelease
 ```
+
+The host release build is minified. Release builds write
+`*-release-unsigned.apk` unless a signing configuration is supplied.
 
 The editor and CLI need the Linux GUI development libraries for GPUI. They live
 in a Cargo workspace under `editor/`.
