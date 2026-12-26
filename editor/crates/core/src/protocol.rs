@@ -176,6 +176,8 @@ pub struct Selector {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) text_contains: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) not_text_contains: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) desc: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) desc_contains: Option<String>,

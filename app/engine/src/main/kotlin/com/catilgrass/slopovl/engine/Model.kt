@@ -87,6 +87,7 @@ data class ScreenDefinition(
 data class Selector(
     val text: String? = null,
     val textContains: String? = null,
+    val notTextContains: String? = null,
     val desc: String? = null,
     val descContains: String? = null,
     val viewId: String? = null,

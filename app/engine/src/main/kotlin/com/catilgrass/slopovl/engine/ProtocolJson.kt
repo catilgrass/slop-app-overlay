@@ -241,6 +241,7 @@ fun selectorToJson(selector: Selector): JSONObject {
     val json = JSONObject()
     selector.text?.let { json.put("text", it) }
     selector.textContains?.let { json.put("textContains", it) }
+    selector.notTextContains?.let { json.put("notTextContains", it) }
     selector.desc?.let { json.put("desc", it) }
     selector.descContains?.let { json.put("descContains", it) }
     selector.viewId?.let { json.put("viewId", it) }

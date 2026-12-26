@@ -39,9 +39,10 @@ const MATCH_KEYS: [&str; 10] = [
     "allTextContains",
     "anyTextContains",
 ];
-const SELECTOR_KEYS: [&str; 12] = [
+const SELECTOR_KEYS: [&str; 13] = [
     "text",
     "textContains",
+    "notTextContains",
     "desc",
     "descContains",
     "viewId",
@@ -1029,6 +1030,7 @@ impl Parser<'_> {
         self.check_keys(map, &SELECTOR_KEYS, path);
         let text = self.optional_string(map, "text", path);
         let text_contains = self.optional_string(map, "textContains", path);
+        let not_text_contains = self.optional_string(map, "notTextContains", path);
         let desc = self.optional_string(map, "desc", path);
         let desc_contains = self.optional_string(map, "descContains", path);
         let view_id = self.optional_string(map, "viewId", path);
@@ -1054,9 +1056,11 @@ impl Parser<'_> {
         if depth > 0 && index_value.is_some() {
             self.warning(join(path, "index"), "index is ignored in nested selectors");
         }
-        let positive = map
-            .keys()
-            .any(|key| key.as_str() != "index" && SELECTOR_KEYS.contains(&key.as_str()));
+        let positive = map.keys().any(|key| {
+            key.as_str() != "index"
+                && key.as_str() != "notTextContains"
+                && SELECTOR_KEYS.contains(&key.as_str())
+        });
         if !positive {
             self.error(path, "selector needs at least one matching field");
         }
@@ -1066,6 +1070,7 @@ impl Parser<'_> {
         Some(Selector {
             text,
             text_contains,
+            not_text_contains,
             desc,
             desc_contains,
             view_id,

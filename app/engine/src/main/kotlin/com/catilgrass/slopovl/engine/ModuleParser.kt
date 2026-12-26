@@ -30,6 +30,7 @@ private val SELECTOR_KEYS =
     setOf(
         "text",
         "textContains",
+        "notTextContains",
         "desc",
         "descContains",
         "viewId",
@@ -705,6 +706,7 @@ private class ModuleBuilder(private val diagnostics: Diagnostics) {
         checkKeys(value, SELECTOR_KEYS, path)
         val text = optionalString(value, "text", path)
         val textContains = optionalString(value, "textContains", path)
+        val notTextContains = optionalString(value, "notTextContains", path)
         val desc = optionalString(value, "desc", path)
         val descContains = optionalString(value, "descContains", path)
         val viewId = optionalString(value, "viewId", path)
@@ -721,12 +723,17 @@ private class ModuleBuilder(private val diagnostics: Diagnostics) {
         if (depth > 0 && indexValue != null) {
             warning("$path.index", "index is ignored in nested selectors")
         }
-        if (value.keys.none { it is String && it in SELECTOR_KEYS && it != "index" }) {
+        if (
+            value.keys.none {
+                it is String && it in SELECTOR_KEYS && it != "index" && it != "notTextContains"
+            }
+        ) {
             error(path, "selector needs at least one matching field")
         }
         return Selector(
             text = text,
             textContains = textContains,
+            notTextContains = notTextContains,
             desc = desc,
             descContains = descContains,
             viewId = viewId,

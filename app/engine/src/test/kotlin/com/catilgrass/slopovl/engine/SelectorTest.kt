@@ -79,6 +79,8 @@ class SelectorTest {
                     node("n2", "n0", "30 元", cls = "android.widget.Button", clickable = true),
                     node("n3", "n0", "隐藏", enabled = false),
                     node("n4", "n0", "领取", viewId = "com.example.test:id/claim", clickable = true),
+                    node("n5", "n0", "￥100.00立即支付", cls = "Button", clickable = true),
+                    node("n6", "n0", "￥0.00立即支付", cls = "Button", clickable = true),
                 ),
             )
         assertEquals("n1", Selector(text = "30 元").find(model)?.id)
@@ -91,6 +93,16 @@ class SelectorTest {
         assertNull(Selector(text = "隐藏").find(model))
         assertNull(Selector(text = "隐藏", enabled = true).find(model))
         assertEquals("n1", Selector(textContains = "30", clickable = true).find(model)?.id)
+        assertEquals(
+            "n5",
+            Selector(
+                textContains = "立即支付",
+                notTextContains = "￥0.00",
+                cls = "Button",
+                clickable = true,
+            ).find(model)?.id,
+        )
+        assertNull(Selector(textContains = "立即支付", notTextContains = "立即支付").find(model))
     }
 
     @Test
@@ -182,11 +194,13 @@ class SelectorTest {
         val selector =
             Selector(
                 textContains = "元",
+                notTextContains = "0.00",
                 cardWith = Selector(text = "话费余额"),
                 index = 1,
             )
         val json = selectorToJson(selector)
         assertEquals("元", json.getString("textContains"))
+        assertEquals("0.00", json.getString("notTextContains"))
         assertEquals(1, json.getInt("index"))
         assertEquals("话费余额", json.getJSONObject("cardWith").getString("text"))
         val state = mapOf("b" to 2, "a" to "x", "c" to true)

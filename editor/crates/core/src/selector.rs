@@ -94,6 +94,13 @@ impl Selector {
             return false;
         }
         if self
+            .not_text_contains
+            .as_deref()
+            .is_some_and(|text| node.text.as_deref().unwrap_or("").contains(text))
+        {
+            return false;
+        }
+        if self
             .desc
             .as_deref()
             .is_some_and(|desc| node.desc.as_deref() != Some(desc))
@@ -242,4 +249,71 @@ fn view_id_matches(node: &ScreenNode, wanted: &str) -> bool {
 
 fn class_name_matches(node: &ScreenNode, wanted: &str) -> bool {
     node.class_name.rsplit('.').next() == wanted.rsplit('.').next()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::NodeIndex;
+    use crate::parse_screen::parse_screen_model;
+    use crate::protocol::Selector;
+
+    const SCREEN: &str = r#"{
+        "api": 1,
+        "package": "com.example.test",
+        "activity": "com.example.test.MainActivity",
+        "windowTitle": "Test",
+        "secure": false,
+        "width": 1080,
+        "height": 1920,
+        "nodes": [
+            {
+                "id": "n0",
+                "parentId": null,
+                "text": "￥100.00立即支付",
+                "desc": null,
+                "hint": null,
+                "cls": "Button",
+                "viewId": null,
+                "bounds": [0, 0, 100, 100],
+                "clickable": true,
+                "enabled": true,
+                "editable": false,
+                "password": false
+            },
+            {
+                "id": "n1",
+                "parentId": null,
+                "text": "￥0.00立即支付",
+                "desc": null,
+                "hint": null,
+                "cls": "Button",
+                "viewId": null,
+                "bounds": [0, 100, 100, 200],
+                "clickable": true,
+                "enabled": true,
+                "editable": false,
+                "password": false
+            }
+        ]
+    }"#;
+
+    #[test]
+    fn rejects_nodes_with_forbidden_text() {
+        // PANIC: this fixture is the test input; a parse failure means the fixture is broken.
+        let Ok(screen) = parse_screen_model(SCREEN) else {
+            panic!("test screen must parse");
+        };
+        let index = NodeIndex::new(&screen);
+        let selector = Selector {
+            text_contains: Some("立即支付".to_owned()),
+            not_text_contains: Some("￥0.00".to_owned()),
+            class_name: Some("Button".to_owned()),
+            clickable: Some(true),
+            ..Selector::default()
+        };
+        assert_eq!(
+            selector.find_in(&index).map(|node| node.id.as_str()),
+            Some("n0")
+        );
+    }
 }

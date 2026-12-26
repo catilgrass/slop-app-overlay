@@ -109,6 +109,7 @@ internal fun Selector.matchesNode(index: NodeIndex, node: ScreenNode): Boolean {
     if (!node.enabled) return false
     if (text != null && node.text != text) return false
     if (textContains != null && !(node.text ?: "").contains(textContains)) return false
+    if (notTextContains != null && (node.text ?: "").contains(notTextContains)) return false
     if (desc != null && node.desc != desc) return false
     if (descContains != null && !(node.desc ?: "").contains(descContains)) return false
     if (viewId != null && !viewIdMatches(node.viewId, viewId)) return false

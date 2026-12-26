@@ -176,6 +176,9 @@
         "textContains": {
           "$ref": "#/$defs/nonEmptyString"
         },
+        "notTextContains": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
         "desc": {
           "$ref": "#/$defs/nonEmptyString"
         },
