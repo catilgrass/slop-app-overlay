@@ -6,7 +6,7 @@
     "view": {
       "title": "中国移动",
       "subtitle": "138****0000",
-      "layout": "pager",
+      "layout": "list",
       "metrics": [
         {
           "id": "balance",

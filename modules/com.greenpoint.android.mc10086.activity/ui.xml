@@ -7,7 +7,7 @@
       <metric id="data" label="通用流量剩余" valueRef="data" unit="GB" precision="2" tone="normal"/>
       <metric id="voice" label="通用通话剩余" valueRef="voice" unit="分钟" precision="0" tone="normal"/>
     </metrics>
-    <actions layout="pager">
+    <actions layout="list">
       <action id="topup" label="充话费" icon="bolt" style="primary"/>
       <action id="data_topup" label="充流量" icon="phone" style="primary"/>
     </actions>
