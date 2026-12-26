@@ -62,13 +62,6 @@ internal data class OverlaySpec(
     val bottomButtons: List<OverlayButton>,
 )
 
-internal data class OverlayStrip(
-    val message: String,
-    val actionLabel: String? = null,
-    val actionIcon: String? = null,
-    val onAction: (() -> Unit)? = null,
-)
-
 /** Owns the floating controls and the floating panel that a person opens explicitly. */
 internal class OverlayController(
     private val service: AccessibilityService,
@@ -82,9 +75,9 @@ internal class OverlayController(
 
     private var ballView: View? = null
     private var ballParams: WindowManager.LayoutParams? = null
-    private var stripView: View? = null
-    private var stripMessage: String? = null
-    private var stripActionLabel: String? = null
+    private var hintView: TextView? = null
+    private var hintParams: WindowManager.LayoutParams? = null
+    private var hintShownText: String? = null
     private var pillView: View? = null
     private var pageView: View? = null
     private var pageParams: WindowManager.LayoutParams? = null
@@ -115,29 +108,25 @@ internal class OverlayController(
 
     fun showBallOnly() {
         removePage()
-        removeStrip()
+        removeHint()
         removePill()
         runningMessage = null
         runningProgress = null
         addBall()
     }
 
-    fun showStatusAndBall(strip: OverlayStrip) {
+    fun showHintAndBall(hint: String) {
         removePage()
         removePill()
         runningMessage = null
         runningProgress = null
         addBall()
-        if (stripView != null && stripMessage == strip.message && stripActionLabel == strip.actionLabel) {
-            return
-        }
-        removeStrip()
-        addStrip(strip)
+        showHint(hint)
     }
 
     fun showSecurePill() {
         removePage()
-        removeStrip()
+        removeHint()
         removeBall()
         runningMessage = null
         runningProgress = null
@@ -146,7 +135,7 @@ internal class OverlayController(
 
     fun hideEverything() {
         removePage()
-        removeStrip()
+        removeHint()
         removePill()
         removeBall()
         runningMessage = null
@@ -164,12 +153,13 @@ internal class OverlayController(
         params.x = params.x.coerceIn(0, (full[0] - view.width).coerceAtLeast(0))
         params.y = clampBallY(params.y, view.height, full[1])
         windowManager.updateViewLayout(view, params)
+        updateHintPosition()
     }
 
     private fun showPageInternal(spec: OverlaySpec): BuiltPage? {
         val hadPage = pageView != null
         removePage()
-        removeStrip()
+        removeHint()
         removePill()
         removeBall()
         val geometry = pageGeometry()
@@ -276,7 +266,7 @@ internal class OverlayController(
 
     private fun addBall() {
         if (ballView != null) return
-        val size = service.dp(64)
+        val size = service.dp(UiTokens.BALL_DP)
         val view =
             TextView(service).apply {
                 text = "帮我"
@@ -328,107 +318,106 @@ internal class OverlayController(
         ballParams = params
     }
 
-    private fun addStrip(strip: OverlayStrip) {
-        if (stripView != null) return
-        val frame = FrameLayout(service).apply { setPadding(service.dp(12), 0, service.dp(12), 0) }
-        val row =
-            LinearLayout(service).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(service.dp(16), service.dp(8), service.dp(16), service.dp(8))
-                background = service.roundedDrawable(Palette.CARD, 16, Palette.BORDER, 1)
-                elevation = service.dp(6).toFloat()
-                minimumHeight = service.dp(UiTokens.TOUCH_DP)
-            }
-        val message =
-            service.textView(strip.message, UiTokens.BODY_SP, Palette.FG).apply {
-                maxLines = 2
-                ellipsize = TextUtils.TruncateAt.END
-                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                gravity = Gravity.CENTER_VERTICAL
-            }
-        val action = strip.actionLabel
-        val onAction = strip.onAction
-        val hasAction = action != null && onAction != null
-        if (action != null && onAction != null) {
-            message.layoutParams =
-                LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f,
-                )
-            row.addView(message)
-            row.addView(
-                buildButton(
-                    label = action,
-                    detail = null,
-                    icon = strip.actionIcon,
-                    style = ActionStyle.Primary,
-                    horizontal = true,
-                    textSizeSp = UiTokens.BODY_SP,
-                    iconSizeDp = 22,
-                    paddingHorizontalDp = 16,
-                    paddingVerticalDp = 6,
-                    onClick = onAction,
-                ),
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { marginStart = service.dp(UiTokens.GAP_DP) },
-            )
-        } else {
-            message.gravity = Gravity.CENTER
-            message.maxWidth =
-                (
-                    service.resources.displayMetrics.widthPixels -
-                        service.dp(2 * (UiTokens.GAP_DP + 12 + 16))
-                ).coerceAtLeast(service.dp(160))
-            message.layoutParams =
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                )
-            row.addView(message)
+    private fun showHint(text: String) {
+        if (text.isBlank()) {
+            removeHint()
+            return
         }
-        frame.addView(
-            row,
-            FrameLayout.LayoutParams(
-                if (hasAction) {
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                } else {
-                    FrameLayout.LayoutParams.WRAP_CONTENT
-                },
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-            ),
-        )
+        val existing = hintView
+        if (existing != null) {
+            if (hintShownText == text) {
+                updateHintPosition()
+                return
+            }
+            hintShownText = text
+            existing.text = text
+            measureHint(existing)
+            updateHintPosition()
+            return
+        }
+        val view =
+            service.textView(text, UiTokens.HINT_SP, Palette.MUTED).apply {
+                maxLines = 1
+                ellipsize = TextUtils.TruncateAt.END
+                maxWidth = service.dp(UiTokens.HINT_MAX_WIDTH_DP)
+                gravity = Gravity.CENTER
+                setPadding(service.dp(10), service.dp(4), service.dp(10), service.dp(4))
+                background =
+                    service.roundedDrawable(
+                        0xE6FFFFFF.toInt(),
+                        16,
+                        Palette.BORDER,
+                        1,
+                    )
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+        measureHint(view)
         val params =
             WindowManager.LayoutParams(
-                if (hasAction) {
-                    WindowManager.LayoutParams.MATCH_PARENT
-                } else {
-                    WindowManager.LayoutParams.WRAP_CONTENT
-                },
+                WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                 PixelFormat.TRANSLUCENT,
-            )
-        params.gravity =
-            if (hasAction) {
-                Gravity.TOP or Gravity.START
-            } else {
-                Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            }
-        params.y = statusBarHeight(service) + service.dp(8)
+            ).apply { gravity = Gravity.TOP or Gravity.START }
+        hintParams = params
+        placeHint(view, params)
         try {
-            windowManager.addView(frame, params)
+            windowManager.addView(view, params)
         } catch (error: RuntimeException) {
+            hintParams = null
             return
         }
-        stripView = frame
-        stripMessage = strip.message
-        stripActionLabel = strip.actionLabel
+        hintView = view
+        hintShownText = text
+    }
+
+    private fun measureHint(view: TextView) {
+        val full = fullScreenSize()
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(full[0], View.MeasureSpec.AT_MOST),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+    }
+
+    private fun placeHint(view: View, params: WindowManager.LayoutParams) {
+        val ball = ballParams ?: return
+        val full = fullScreenSize()
+        val ballSize = service.dp(UiTokens.BALL_DP)
+        val gap = service.dp(UiTokens.HINT_GAP_DP)
+        val width = view.measuredWidth.coerceAtLeast(view.width)
+        val height = view.measuredHeight.coerceAtLeast(view.height)
+        val left = ball.x - width - gap
+        val right = ball.x + ballSize + gap
+        params.x =
+            when {
+                left >= 0 -> left
+                right + width <= full[0] -> right
+                else -> left.coerceIn(0, (full[0] - width).coerceAtLeast(0))
+            }
+        params.y =
+            (ball.y + (ballSize - height) / 2)
+                .coerceIn(0, (full[1] - height).coerceAtLeast(0))
+    }
+
+    private fun updateHintPosition() {
+        val view = hintView ?: return
+        val params = hintParams ?: return
+        placeHint(view, params)
+        try {
+            windowManager.updateViewLayout(view, params)
+        } catch (error: RuntimeException) {
+            // A state change can remove the hint while the ball is still moving.
+        }
+    }
+
+    private fun removeHint() {
+        removeWindow(hintView)
+        hintView = null
+        hintParams = null
+        hintShownText = null
     }
 
     private fun addPill() {
@@ -466,16 +455,10 @@ internal class OverlayController(
     }
 
     private fun removeBall() {
+        removeHint()
         removeWindow(ballView)
         ballView = null
         ballParams = null
-    }
-
-    private fun removeStrip() {
-        removeWindow(stripView)
-        stripView = null
-        stripMessage = null
-        stripActionLabel = null
     }
 
     private fun removePill() {
@@ -1367,6 +1350,7 @@ internal class OverlayController(
                         params.y = startY + dy.toInt()
                         clamp()
                         windowManager.updateViewLayout(view, params)
+                        updateHintPosition()
                     }
                     return true
                 }
@@ -1381,6 +1365,7 @@ internal class OverlayController(
                             }
                         clamp()
                         windowManager.updateViewLayout(view, params)
+                        updateHintPosition()
                         prefs
                             .edit()
                             .putInt(Prefs.KEY_BALL_X, params.x)

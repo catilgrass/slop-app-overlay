@@ -49,6 +49,7 @@ internal object UiTokens {
     const val SECTION_SP = 24f
     const val PAGE_TITLE_SP = 30f
     const val ACTION_LABEL_SP = 24f
+    const val HINT_SP = 16f
     const val TOUCH_DP = 64
     const val PRIMARY_TOUCH_DP = 72
     const val GAP_DP = 12
@@ -61,6 +62,9 @@ internal object UiTokens {
     const val PANEL_BOTTOM_MARGIN_DP = 16
     const val PANEL_SHADOW_DP = 8
     const val PANEL_MAX_HEIGHT_FRACTION = 0.76f
+    const val BALL_DP = 64
+    const val HINT_GAP_DP = 6
+    const val HINT_MAX_WIDTH_DP = 140
 }
 
 internal fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
