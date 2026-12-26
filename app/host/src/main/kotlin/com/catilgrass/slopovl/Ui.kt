@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
@@ -79,12 +78,7 @@ internal fun Context.textView(
         this.text = text
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         setTextColor(color)
-        typeface =
-            if (bold) {
-                Typeface.create("sans-serif", Typeface.BOLD)
-            } else {
-                Typeface.create("sans-serif", Typeface.NORMAL)
-            }
+        typeface = HostFonts.typeface(this@textView, bold)
     }
 
 internal fun Context.roundedDrawable(

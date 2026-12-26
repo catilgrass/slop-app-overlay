@@ -272,7 +272,7 @@ internal class OverlayController(
                 text = "帮我"
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
                 setTextColor(Palette.WHITE)
-                typeface = Typeface.create("sans-serif", Typeface.BOLD)
+                typeface = HostFonts.bold(service)
                 gravity = Gravity.CENTER
                 background =
                     service.buttonGradient(
@@ -926,7 +926,7 @@ internal class OverlayController(
             TextView(service).apply {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
                 setTextColor(Palette.FG)
-                typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+                typeface = HostFonts.regular(service)
                 this.text = spanned
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }

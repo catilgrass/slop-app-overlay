@@ -3,11 +3,18 @@
     <style name="Theme.Slop.Base" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorAccent">@color/primary</item>
+        <item name="android:fontFamily">@font/slop_sans</item>
+        <item name="android:alertDialogTheme">@style/Theme.Slop.Dialog</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
     <style name="Theme.Slop" parent="Theme.Slop.Base">
         <item name="android:navigationBarColor">@color/fg</item>
+    </style>
+
+    <style name="Theme.Slop.Dialog" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:fontFamily">@font/slop_sans</item>
+        <item name="android:colorAccent">@color/primary</item>
     </style>
 </resources>

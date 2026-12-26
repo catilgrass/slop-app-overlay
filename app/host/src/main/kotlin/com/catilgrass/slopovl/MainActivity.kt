@@ -229,7 +229,7 @@ class MainActivity : Activity() {
             text = label
             setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
             setTextColor(textColor)
-            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            typeface = HostFonts.bold(this@MainActivity)
             gravity = Gravity.CENTER
             setPadding(dp(14), 0, dp(14), 0)
             minimumHeight =
