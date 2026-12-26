@@ -50,7 +50,6 @@ internal data class OverlayButton(
 internal data class OverlaySpec(
     val title: String,
     val subtitle: String? = null,
-    val greeting: String? = null,
     val metrics: List<RenderMetric> = emptyList(),
     val layout: Layout = Layout.List,
     val message: String? = null,
@@ -512,7 +511,6 @@ internal class OverlayController(
                     spec.title,
                     spec.subtitle,
                     centered = false,
-                    greeting = spec.greeting,
                 ),
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -610,18 +608,7 @@ internal class OverlayController(
                 gravity = Gravity.CENTER_VERTICAL
             }
         row.addView(
-            buildButton(
-                label = "返回",
-                detail = null,
-                icon = "back",
-                style = ActionStyle.Normal,
-                horizontal = true,
-                textSizeSp = UiTokens.BODY_SP,
-                iconSizeDp = 22,
-                paddingHorizontalDp = 8,
-                paddingVerticalDp = 4,
-                onClick = onBack,
-            ),
+            buildNavIconButton("back", "返回上一页", onBack),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -632,18 +619,7 @@ internal class OverlayController(
             LinearLayout.LayoutParams(0, 1, 1f),
         )
         row.addView(
-            buildButton(
-                label = "主页",
-                detail = null,
-                icon = "home",
-                style = ActionStyle.Normal,
-                horizontal = true,
-                textSizeSp = UiTokens.BODY_SP,
-                iconSizeDp = 22,
-                paddingHorizontalDp = 8,
-                paddingVerticalDp = 4,
-                onClick = onHome,
-            ),
+            buildNavIconButton("home", "回到主页", onHome),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -652,28 +628,46 @@ internal class OverlayController(
         return row
     }
 
+    private fun buildNavIconButton(
+        icon: String,
+        description: String,
+        onClick: () -> Unit,
+    ): FrameLayout {
+        val size = service.dp(UiTokens.TOUCH_DP)
+        val root =
+            FrameLayout(service).apply {
+                minimumWidth = size
+                minimumHeight = size
+                background = service.roundedDrawable(0x00000000, 32)
+                foreground = service.rippleForeground(32, Palette.RIPPLE_DARK)
+                isClickable = true
+                isFocusable = true
+                contentDescription = description
+                applyButtonRole()
+                installPressFeedback()
+                setOnClickListener { onClick() }
+            }
+        root.addView(
+            service.iconView(icon, Palette.PRIMARY, 28),
+            FrameLayout.LayoutParams(
+                service.dp(28),
+                service.dp(28),
+                Gravity.CENTER,
+            ),
+        )
+        return root
+    }
+
     private fun buildTitleBlock(
         title: String,
         subtitle: String?,
         centered: Boolean,
-        greeting: String? = null,
     ): LinearLayout {
         val block =
             LinearLayout(service).apply {
                 orientation = LinearLayout.VERTICAL
                 if (centered) gravity = Gravity.CENTER_HORIZONTAL
             }
-        if (greeting != null) {
-            block.addView(
-                service.textView(greeting, UiTokens.BODY_SP, Palette.MUTED).apply {
-                    if (centered) gravity = Gravity.CENTER
-                },
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { bottomMargin = service.dp(4) },
-            )
-        }
         block.addView(
             service.textView(title, UiTokens.PAGE_TITLE_SP, Palette.FG, bold = true).apply {
                 if (centered) gravity = Gravity.CENTER
@@ -789,7 +783,7 @@ internal class OverlayController(
                     detail = null,
                     icon = button.icon,
                     style = button.style,
-                    horizontal = true,
+                    horizontal = false,
                     textSizeSp = UiTokens.BODY_SP,
                     iconSizeDp = 24,
                     paddingHorizontalDp = 8,

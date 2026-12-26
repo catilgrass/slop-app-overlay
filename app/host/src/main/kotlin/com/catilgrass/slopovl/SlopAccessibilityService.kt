@@ -24,7 +24,6 @@ import com.catilgrass.slopovl.engine.RenderView
 import com.catilgrass.slopovl.engine.ScreenModel
 import com.catilgrass.slopovl.engine.Step
 import com.catilgrass.slopovl.engine.screenModelToJsonString
-import java.util.Calendar
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -57,7 +56,6 @@ class SlopAccessibilityService : AccessibilityService() {
         val screenId: String,
         val packageName: String,
         val actionId: String,
-        val actionLabel: String,
         val result: ActResult,
     )
 
@@ -556,7 +554,6 @@ class SlopAccessibilityService : AccessibilityService() {
         return OverlaySpec(
             title = view.title,
             subtitle = view.subtitle,
-            greeting = greeting(),
             metrics = view.metrics,
             layout = view.layout,
             actions = actions,
@@ -566,20 +563,9 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun standardBottom(): List<OverlayButton> =
         listOf(
-            OverlayButton("看原页面", null, ActionStyle.Normal) { onOriginalPressed() },
-            OverlayButton("叫家人", null, ActionStyle.Normal) { openFamily() },
+            OverlayButton("原页面", "eye", ActionStyle.Normal) { onOriginalPressed() },
+            OverlayButton("家人", "family", ActionStyle.Normal) { openFamily() },
         )
-
-    private fun greeting(): String {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return when (hour) {
-            in 5..10 -> "早上好"
-            in 11..13 -> "中午好"
-            in 14..17 -> "下午好"
-            in 18..22 -> "晚上好"
-            else -> "夜深了"
-        }
-    }
 
     private fun maybeSaveInspector(screen: ScreenModel) {
         if (!Prefs.devMode(this) || screen.secure) return
@@ -714,7 +700,6 @@ class SlopAccessibilityService : AccessibilityService() {
                     screenId = fresh.matched,
                     packageName = screen.packageName,
                     actionId = actionId,
-                    actionLabel = action.label,
                     result = result,
                 )
             pendingConfirm = pending
@@ -728,7 +713,7 @@ class SlopAccessibilityService : AccessibilityService() {
             clearCurrent()
             scheduleAutoRefresh(0)
         } else {
-            startAutomation(screen.packageName, result, action.label)
+            startAutomation(screen.packageName, result)
         }
     }
 
@@ -753,7 +738,6 @@ class SlopAccessibilityService : AccessibilityService() {
         overlays.showPage(
             OverlaySpec(
                 title = confirm.title,
-                subtitle = "需要你确认",
                 message = confirm.body,
                 contentButtons = buttons,
                 bottomButtons = standardBottom(),
@@ -799,7 +783,7 @@ class SlopAccessibilityService : AccessibilityService() {
             clearCurrent()
             scheduleAutoRefresh(0)
         } else {
-            startAutomation(pending.packageName, pending.result, pending.actionLabel)
+            startAutomation(pending.packageName, pending.result)
         }
     }
 
@@ -814,7 +798,6 @@ class SlopAccessibilityService : AccessibilityService() {
     private fun startAutomation(
         packageName: String,
         result: ActResult,
-        actionLabel: String,
     ) {
         clearCurrent()
         mode = Mode.RUNNING
@@ -830,11 +813,11 @@ class SlopAccessibilityService : AccessibilityService() {
                 onFailure = { active, reason -> onAutomationFailure(active, reason) },
             )
         activeRunner = automation
-        overlays.showRunningPage(runningSpec(actionLabel, 1, result.steps.size))
+        overlays.showRunningPage(runningSpec(1, result.steps.size))
         automation.start()
     }
 
-    private fun runningSpec(actionLabel: String, index: Int, total: Int): OverlaySpec {
+    private fun runningSpec(index: Int, total: Int): OverlaySpec {
         val stop =
             OverlayButton("停下", "close", ActionStyle.Danger) {
                 activeRunner?.cancel(AutomationFailure.STOPPED)
@@ -842,7 +825,6 @@ class SlopAccessibilityService : AccessibilityService() {
         val message = if (total > 0) "正在准备，共 $total 步" else "正在帮你操作"
         return OverlaySpec(
             title = "正在帮你操作",
-            subtitle = actionLabel,
             message = message,
             progress = if (total > 0) index.toFloat() / total else null,
             contentButtons = listOf(stop),
@@ -962,7 +944,6 @@ class SlopAccessibilityService : AccessibilityService() {
     private fun completionSpec(): OverlaySpec =
         OverlaySpec(
             title = "好了",
-            subtitle = "已经帮你做完这一步",
             statusIcon = "confirm",
             statusColor = Palette.SUCCESS,
             bottomButtons = standardBottom(),
@@ -979,8 +960,7 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun quickSpec(): OverlaySpec =
         OverlaySpec(
-            title = "这个页面我还不认识",
-            subtitle = "先回到主页，或者叫家人",
+            title = "不认识这个页面",
             statusIcon = "help",
             bottomButtons = standardBottom(),
         )
@@ -1064,7 +1044,7 @@ class SlopAccessibilityService : AccessibilityService() {
             }
         val message =
             if (contacts.isEmpty()) {
-                "还没有家人号码，先到设置里添加，最多三个。"
+                "还没有家人号码。"
             } else {
                 null
             }
@@ -1078,8 +1058,8 @@ class SlopAccessibilityService : AccessibilityService() {
             }
         overlays.showPage(
             OverlaySpec(
-                title = "叫家人",
-                subtitle = "只会打开拨号，不会自己拨出去",
+                title = "家人",
+                subtitle = "只打开拨号",
                 message = message,
                 actions = actions,
                 bottomButtons = bottom,
