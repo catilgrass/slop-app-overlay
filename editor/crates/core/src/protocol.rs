@@ -181,7 +181,7 @@ pub struct Selector {
     pub(crate) desc_contains: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) view_id: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(rename = "cls", skip_serializing_if = "Option::is_none")]
     pub(crate) class_name: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) clickable: Option<bool>,
