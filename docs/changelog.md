@@ -13,3 +13,4 @@ All notable changes to this project will be documented in this file.
 ### Changed
 
 - Use Material Icons for Android host action controls
+- Move module interfaces into `ui.xml` and keep behavior in `module.yaml`; inline YAML views no longer load
