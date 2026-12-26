@@ -1,6 +1,7 @@
 //! XML parsing and validation for module interface descriptions.
 
 use std::collections::HashSet;
+use std::fmt::Write as _;
 
 use roxmltree::{Document, Node};
 
@@ -11,57 +12,97 @@ use crate::protocol::{
     MAX_TITLE_CHARS, SUPPORTED_ICONS, Tone,
 };
 
+/// Parsed interface screens for one module.
+#[derive(Debug, Clone)]
 pub struct UiDocument {
+    /// Screens in declaration order.
     pub screens: Vec<UiScreen>,
 }
 
 impl UiDocument {
+    /// Returns the screen with the given identifier.
+    #[must_use]
     pub fn find(&self, id: &str) -> Option<&UiScreen> {
         self.screens.iter().find(|screen| screen.id == id)
     }
 }
 
-#[derive(Clone)]
+/// One interface screen and its header, metrics and actions.
+#[derive(Debug, Clone)]
 pub struct UiScreen {
+    /// Screen identifier.
     pub id: String,
+    /// Header title.
     pub title: String,
+    /// Optional header subtitle.
     pub subtitle: Option<UiSubtitle>,
+    /// Metric cards in display order.
     pub metrics: Vec<UiMetric>,
+    /// Action buttons in display order.
     pub actions: Vec<UiAction>,
+    /// Action list layout.
     pub layout: Layout,
 }
 
-#[derive(Clone)]
+/// How a screen supplies its header subtitle.
+#[derive(Debug, Clone)]
 pub enum UiSubtitle {
+    /// Text written into the interface file.
     Literal(String),
+    /// Identifier of a data value resolved at run time.
     Reference(String),
 }
 
-#[derive(Clone)]
+/// One editable metric card.
+#[derive(Debug, Clone)]
 pub struct UiMetric {
+    /// Metric identifier.
     pub id: String,
+    /// Short label.
     pub label: String,
+    /// Data identifier supplying the value.
     pub value_ref: String,
+    /// Unit shown after the value.
     pub unit: String,
+    /// Number of decimal places.
     pub precision: u8,
+    /// Visual tone.
     pub tone: Tone,
+    /// Optional progress pair.
     pub progress: Option<UiProgress>,
 }
 
-#[derive(Clone)]
+/// The two data references of a metric progress bar.
+#[derive(Debug, Clone)]
 pub struct UiProgress {
+    /// Data identifier for the current amount.
     pub current_ref: String,
+    /// Data identifier for the total amount.
     pub total_ref: String,
 }
 
-#[derive(Clone)]
+/// One editable action button.
+#[derive(Debug, Clone)]
 pub struct UiAction {
+    /// Action identifier shared with the behavior file.
     pub id: String,
+    /// Text shown on the button.
     pub label: String,
+    /// Host icon name.
     pub icon: String,
+    /// Visual weight.
     pub style: ActionStyle,
+    /// Optional hue override for the button color.
     pub hue: Option<u16>,
-    pub confirm: Option<ConfirmDefinition>,
+    pub(crate) confirm: Option<ConfirmDefinition>,
+}
+
+impl UiAction {
+    /// Whether this action shows a confirmation dialog before it runs.
+    #[must_use]
+    pub const fn has_confirm(&self) -> bool {
+        self.confirm.is_some()
+    }
 }
 
 pub fn ui_screen_path(id: &str) -> String {
@@ -70,6 +111,152 @@ pub fn ui_screen_path(id: &str) -> String {
 
 pub fn parse_ui(source: &str, diagnostics: &mut Diagnostics) -> Option<UiDocument> {
     Parser { diagnostics }.parse(source)
+}
+
+/// Parses a complete UI document, returning its errors as one message.
+///
+/// # Errors
+///
+/// Returns when the source is not valid XML, fails the UI schema rules or has
+/// no interface document.
+pub fn parse_ui_document(source: &str) -> Result<UiDocument, String> {
+    let mut diagnostics = Diagnostics::default();
+    let document = parse_ui(source, &mut diagnostics);
+    if diagnostics.errors.is_empty()
+        && let Some(document) = document
+    {
+        return Ok(document);
+    }
+    if diagnostics.errors.is_empty() {
+        return Err("ui document could not be parsed".to_string());
+    }
+    Err(diagnostics
+        .errors
+        .iter()
+        .map(ToString::to_string)
+        .collect::<Vec<_>>()
+        .join("; "))
+}
+
+/// Writes an interface document in canonical XML order.
+///
+/// The writer keeps every field the parser models. It emits a fixed
+/// indentation and drops comments and formatting from the previous source.
+#[must_use]
+pub fn write_ui_document(document: &UiDocument) -> String {
+    let mut output = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ui>\n");
+    for screen in &document.screens {
+        write!(output, "  <screen").ok();
+        attribute(&mut output, "id", &screen.id);
+        output.push_str(">\n");
+
+        output.push_str("    <header");
+        attribute(&mut output, "title", &screen.title);
+        match &screen.subtitle {
+            Some(UiSubtitle::Literal(text)) => attribute(&mut output, "subtitle", text),
+            Some(UiSubtitle::Reference(reference)) => {
+                attribute(&mut output, "subtitleRef", reference);
+            }
+            None => {}
+        }
+        output.push_str("/>\n");
+
+        if !screen.metrics.is_empty() {
+            output.push_str("    <metrics>\n");
+            for metric in &screen.metrics {
+                write!(output, "      <metric").ok();
+                attribute(&mut output, "id", &metric.id);
+                attribute(&mut output, "label", &metric.label);
+                attribute(&mut output, "valueRef", &metric.value_ref);
+                attribute(&mut output, "unit", &metric.unit);
+                attribute(&mut output, "precision", &metric.precision.to_string());
+                if metric.tone != Tone::Normal {
+                    attribute(&mut output, "tone", tone_name(metric.tone));
+                }
+                if let Some(progress) = &metric.progress {
+                    output.push_str(">\n        <progress");
+                    attribute(&mut output, "currentRef", &progress.current_ref);
+                    attribute(&mut output, "totalRef", &progress.total_ref);
+                    output.push_str("/>\n      </metric>\n");
+                } else {
+                    output.push_str("/>\n");
+                }
+            }
+            output.push_str("    </metrics>\n");
+        }
+
+        if !screen.actions.is_empty() {
+            output.push_str("    <actions");
+            attribute(&mut output, "layout", layout_name(screen.layout));
+            output.push_str(">\n");
+            for action in &screen.actions {
+                write!(output, "      <action").ok();
+                attribute(&mut output, "id", &action.id);
+                attribute(&mut output, "label", &action.label);
+                attribute(&mut output, "icon", &action.icon);
+                if action.style != ActionStyle::Normal {
+                    attribute(&mut output, "style", style_name(action.style));
+                }
+                if let Some(hue) = action.hue {
+                    attribute(&mut output, "hue", &hue.to_string());
+                }
+                if let Some(confirm) = &action.confirm {
+                    output.push_str(">\n        <confirm");
+                    attribute(&mut output, "title", &confirm.title);
+                    attribute(&mut output, "body", &confirm.body);
+                    attribute(&mut output, "ok", &confirm.ok);
+                    attribute(&mut output, "cancel", &confirm.cancel);
+                    output.push_str("/>\n      </action>\n");
+                } else {
+                    output.push_str("/>\n");
+                }
+            }
+            output.push_str("    </actions>\n");
+        }
+        output.push_str("  </screen>\n");
+    }
+    output.push_str("</ui>\n");
+    output
+}
+
+fn attribute(output: &mut String, name: &str, value: &str) {
+    write!(output, " {name}=\"").ok();
+    for character in value.chars() {
+        match character {
+            '&' => output.push_str("&amp;"),
+            '<' => output.push_str("&lt;"),
+            '>' => output.push_str("&gt;"),
+            '"' => output.push_str("&quot;"),
+            '\'' => output.push_str("&apos;"),
+            character => output.push(character),
+        }
+    }
+    output.push('"');
+}
+
+const fn style_name(style: ActionStyle) -> &'static str {
+    match style {
+        ActionStyle::Normal => "normal",
+        ActionStyle::Primary => "primary",
+        ActionStyle::Danger => "danger",
+    }
+}
+
+const fn tone_name(tone: Tone) -> &'static str {
+    match tone {
+        Tone::Normal => "normal",
+        Tone::Ok => "ok",
+        Tone::Warn => "warn",
+        Tone::Danger => "danger",
+    }
+}
+
+const fn layout_name(layout: Layout) -> &'static str {
+    match layout {
+        Layout::List => "list",
+        Layout::Grid => "grid",
+        Layout::Pager => "pager",
+    }
 }
 
 struct Parser<'diagnostics> {

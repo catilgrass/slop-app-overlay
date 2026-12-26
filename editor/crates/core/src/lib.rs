@@ -25,6 +25,10 @@ pub use protocol::{
     ActionStyle, Layout, ModuleDefinition, RenderAction, RenderMetric, RenderProgress,
     RenderResult, RenderView, State, Tone,
 };
+pub use ui::{
+    UiAction, UiDocument, UiMetric, UiProgress, UiScreen, UiSubtitle, parse_ui_document,
+    write_ui_document,
+};
 
 /// Returns the release version recorded at the repository root.
 #[must_use]

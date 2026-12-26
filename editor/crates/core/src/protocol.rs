@@ -163,6 +163,7 @@ pub struct AuditSelector {
 #[derive(Debug, Clone)]
 pub struct ScreenDefinition {
     pub(crate) id: String,
+    pub(crate) ui: Option<String>,
     pub(crate) matcher: ScreenMatch,
     pub(crate) when_state: State,
     pub(crate) view: Option<ViewDefinition>,

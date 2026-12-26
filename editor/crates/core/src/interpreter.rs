@@ -29,6 +29,17 @@ impl ModuleRunner {
         self.module.summary()
     }
 
+    /// Returns the interface screen used by a module screen.
+    #[must_use]
+    pub fn ui_screen_for(&self, screen_id: &str) -> Option<&str> {
+        self.module
+            .screens
+            .iter()
+            .find(|screen| screen.id == screen_id)?
+            .ui
+            .as_deref()
+    }
+
     /// Renders the current screen, or returns `None` when no screen matches.
     #[must_use]
     pub fn render(&self, screen: &ScreenModel, state: &State) -> Option<RenderResult> {

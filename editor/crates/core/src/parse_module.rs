@@ -346,6 +346,7 @@ impl Parser<'_> {
         };
         let when_state = self.state_map(map, "whenState", path);
         let ui_id = self.optional_string(map, "ui", path);
+        let ui = ui_id.clone();
         let data = self.data_field(map, path);
         let behaviors = self.action_behavior_field(map, path);
         let view = match ui_id {
@@ -371,6 +372,7 @@ impl Parser<'_> {
         };
         Some(ScreenDefinition {
             id,
+            ui,
             matcher,
             when_state,
             view,
