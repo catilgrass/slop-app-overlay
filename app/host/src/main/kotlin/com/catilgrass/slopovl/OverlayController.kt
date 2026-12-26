@@ -497,7 +497,6 @@ internal class OverlayController(
                 val padding = service.dp(UiTokens.PAGE_PADDING_DP)
                 setPadding(padding, padding, padding, padding)
                 elevation = service.dp(10).toFloat()
-                clipToOutline = true
             }
         val centered = spec.actions.isEmpty() && spec.metrics.isEmpty()
         panel.addView(
@@ -809,7 +808,7 @@ internal class OverlayController(
                         service.dp(6),
                         service.dp(6),
                         service.dp(6),
-                        0,
+                        service.dp(6),
                     )
                 },
             )
