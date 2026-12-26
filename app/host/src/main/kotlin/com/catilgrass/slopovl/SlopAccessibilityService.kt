@@ -183,6 +183,8 @@ class SlopAccessibilityService : AccessibilityService() {
             }
             Mode.OWN_APP -> {
                 if (isWindowState) {
+                    // The user can import modules while the host is foreground.
+                    reloadModules()
                     mode = Mode.AUTO
                     activePackage = packageName
                     scheduleAutoRefresh(REFRESH_DELAY_MS)
