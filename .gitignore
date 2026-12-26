@@ -18,6 +18,7 @@ app/.kotlin/
 
 # Rust
 editor/target/
+/target/
 **/*.rs.bk
 *.pdb
 
