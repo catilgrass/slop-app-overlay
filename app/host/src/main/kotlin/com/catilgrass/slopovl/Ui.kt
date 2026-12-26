@@ -173,6 +173,10 @@ internal fun iconDrawable(name: String): Int =
         "home" -> R.drawable.ic_home
         "back" -> R.drawable.ic_back
         "eye" -> R.drawable.ic_visibility
+        "accessibility" -> R.drawable.ic_accessibility
+        "module" -> R.drawable.ic_extension
+        "code" -> R.drawable.ic_code
+        "info" -> R.drawable.ic_info
         "close" -> R.drawable.ic_close
         "family" -> R.drawable.ic_family
         "confirm" -> R.drawable.ic_confirm

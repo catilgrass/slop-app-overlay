@@ -423,9 +423,9 @@ internal class OverlayController(
         if (pillView != null) return
         val view =
             buildButton(
-                label = "叫家人",
+                label = "家人",
                 detail = null,
-                icon = null,
+                icon = "family",
                 style = ActionStyle.Primary,
                 horizontal = true,
                 textSizeSp = 22f,

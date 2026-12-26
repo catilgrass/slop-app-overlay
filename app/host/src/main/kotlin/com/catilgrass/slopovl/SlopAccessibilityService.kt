@@ -1051,7 +1051,7 @@ class SlopAccessibilityService : AccessibilityService() {
         val bottom =
             if (contacts.isEmpty()) {
                 listOf(
-                    OverlayButton("去设置", "help", ActionStyle.Primary) { openSettings() },
+                    OverlayButton("去设置", "accessibility", ActionStyle.Primary) { openSettings() },
                 )
             } else {
                 emptyList()

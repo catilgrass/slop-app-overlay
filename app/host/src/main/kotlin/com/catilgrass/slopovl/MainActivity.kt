@@ -119,13 +119,6 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ),
         )
-        content.addView(
-            textView("把乱七八糟的页面收起来", UiTokens.BODY_SP, Palette.MUTED),
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) },
-        )
         addAccessibilitySection()
         addContactsSection()
         addModulesSection()
@@ -133,7 +126,7 @@ class MainActivity : Activity() {
         addAboutSection()
     }
 
-    private fun addSection(title: String): LinearLayout {
+    private fun addSection(title: String, icon: String): LinearLayout {
         val box =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -147,8 +140,24 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(16) },
         )
-        box.addView(
+        val header =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        header.addView(
+            iconView(icon, Palette.PRIMARY, 24),
+            LinearLayout.LayoutParams(
+                dp(24),
+                dp(24),
+            ).apply { marginEnd = dp(8) },
+        )
+        header.addView(
             textView(title, UiTokens.SECTION_SP, Palette.FG, bold = true),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        box.addView(
+            header,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -172,10 +181,11 @@ class MainActivity : Activity() {
         label: String,
         primary: Boolean,
         danger: Boolean = false,
+        icon: String? = null,
         onClick: () -> Unit,
     ) {
         box.addView(
-            settingsButton(label, primary, danger, onClick),
+            settingsButton(label, primary, danger, icon, onClick),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -187,6 +197,7 @@ class MainActivity : Activity() {
         label: String,
         primary: Boolean,
         danger: Boolean,
+        icon: String? = null,
         onClick: () -> Unit,
     ): TextView {
         val normalStart: Int
@@ -249,6 +260,14 @@ class MainActivity : Activity() {
                     UiTokens.BUTTON_RADIUS_DP,
                     rippleColor,
                 )
+            if (icon != null) {
+                val drawable =
+                    resources.getDrawable(iconDrawable(icon), theme).mutate().apply {
+                        setTint(textColor)
+                    }
+                setCompoundDrawablesWithIntrinsicBounds(drawable, null, null, null)
+                compoundDrawablePadding = dp(10)
+            }
             isClickable = true
             isFocusable = true
             applyButtonRole()
@@ -270,14 +289,14 @@ class MainActivity : Activity() {
     }
 
     private fun addAccessibilitySection() {
-        val box = addSection("无障碍服务")
+        val box = addSection("无障碍服务", "accessibility")
         val running = SlopAccessibilityService.instance != null
         val enabled = isAccessibilityEnabled()
         val status =
             when {
-                running -> "无障碍服务：已开启"
-                enabled -> "无障碍服务：已开启，正在连接"
-                else -> "无障碍服务：未开启"
+                running -> "已开启"
+                enabled -> "正在连接"
+                else -> "未开启"
             }
         val statusColor =
             when {
@@ -285,30 +304,54 @@ class MainActivity : Activity() {
                 enabled -> Palette.WARN
                 else -> Palette.DANGER
             }
-        box.addView(
+        val statusIcon =
+            when {
+                running -> "confirm"
+                enabled -> "accessibility"
+                else -> "close"
+            }
+        val statusRow =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        statusRow.addView(
+            iconView(statusIcon, statusColor, 24),
+            LinearLayout.LayoutParams(
+                dp(24),
+                dp(24),
+            ).apply { marginEnd = dp(8) },
+        )
+        statusRow.addView(
             textView(status, UiTokens.BODY_SP, statusColor, bold = true),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+        )
+        box.addView(
+            statusRow,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ),
         )
-        paragraph(box, "它需要看屏幕和点按钮，但不上网，也不保存屏幕内容。")
-        paragraph(box, "开启后，屏幕上会出现一个“帮我”的小圆点。")
-        paragraph(
-            box,
-            "不同品牌的入口在设置里的“无障碍”或“辅助功能”页面，找不到时直接搜索“无障碍”。",
-        )
+        paragraph(box, "只看屏幕、替你点按钮，不上网，也不保存屏幕内容。")
+        paragraph(box, "到系统设置的“无障碍”里打开“帮我”。")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            paragraph(
-                box,
-                "如果提示“受限设置”，请到“设置”里的“应用”页面找到“帮我”，点右上角菜单，允许受限设置。",
-            )
+            paragraph(box, "提示受限时，到应用设置里允许受限设置。")
         }
-        addFullButton(box, "打开无障碍设置", primary = true) { openAccessibilitySettings() }
+        addFullButton(
+            box,
+            "无障碍设置",
+            primary = true,
+            icon = "accessibility",
+        ) { openAccessibilitySettings() }
         if (running) {
-            addFullButton(box, "关闭无障碍服务", primary = false, danger = true) {
-                closeAccessibilityService()
-            }
+            addFullButton(
+                box,
+                "关闭服务",
+                primary = false,
+                danger = true,
+                icon = "close",
+            ) { closeAccessibilityService() }
         }
     }
 
@@ -354,8 +397,8 @@ class MainActivity : Activity() {
         }
 
     private fun addContactsSection() {
-        val box = addSection("家人联系人")
-        paragraph(box, "最多填三个，点“叫家人”会打开拨号，不会读取通讯录。")
+        val box = addSection("家人", "family")
+        paragraph(box, "最多三个。只打开拨号，不读通讯录。")
         val contacts = contactStore.load()
         val nameFields = mutableListOf<EditText>()
         val numberFields = mutableListOf<EditText>()
@@ -398,7 +441,7 @@ class MainActivity : Activity() {
                 ).apply { topMargin = dp(UiTokens.GAP_DP) },
             )
         }
-        addFullButton(box, "保存联系人", primary = true) {
+        addFullButton(box, "保存", primary = true, icon = "confirm") {
             saveContacts(nameFields, numberFields)
         }
     }
@@ -425,12 +468,11 @@ class MainActivity : Activity() {
     }
 
     private fun addModulesSection() {
-        val box = addSection("模块")
-        paragraph(box, "选一个模块文件导入。导入时会先列出它会做的事，再由你决定。")
-        addFullButton(box, "导入模块文件", primary = true) { openModulePicker() }
+        val box = addSection("模块", "module")
+        addFullButton(box, "导入文件", primary = true, icon = "module") { openModulePicker() }
         val installed = store.installed()
         if (installed.isEmpty()) {
-            paragraph(box, "还没有模块。点上面的按钮导入。")
+            paragraph(box, "还没有模块。")
             return
         }
         for (module in installed) {
@@ -524,7 +566,7 @@ class MainActivity : Activity() {
         )
         box.addView(titleRow)
         if (definition != null) {
-            paragraph(box, "屏幕 ${definition.screens.size} 个，动作 ${actionCount(definition)} 个")
+            paragraph(box, "屏幕 ${definition.screens.size}，动作 ${actionCount(definition)}")
         } else {
             paragraph(box, "这个模块不能用，需要更新。", Palette.DANGER)
             module.errors.firstOrNull()?.let { error ->
@@ -537,7 +579,7 @@ class MainActivity : Activity() {
             }
         if (definition != null) {
             val viewButton =
-                settingsButton("查看", primary = false, danger = false) {
+                settingsButton("查看", primary = false, danger = false, icon = "eye") {
                     showModuleDetails(definition)
                 }
             buttonRow.addView(
@@ -550,7 +592,9 @@ class MainActivity : Activity() {
             )
         }
         val deleteButton =
-            settingsButton("删除", primary = false, danger = true) { confirmDeleteModule(module) }
+            settingsButton("删除", primary = false, danger = true, icon = "close") {
+                confirmDeleteModule(module)
+            }
         buttonRow.addView(
             deleteButton,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
@@ -769,7 +813,7 @@ class MainActivity : Activity() {
     }
 
     private fun addInspectorSection() {
-        val box = addSection("开发检查器")
+        val box = addSection("开发", "code")
         val devMode = Prefs.devMode(this)
         val toggle =
             Switch(this).apply {
@@ -801,21 +845,21 @@ class MainActivity : Activity() {
         box.addView(toggle)
         paragraph(
             box,
-            "开启后，最近一次从别的 App 抓到的屏幕结构只留在内存里，不会写到文件。",
+            "只把最近一次抓到的屏幕结构留在内存。",
         )
         if (!devMode) return
-        paragraph(box, "导出前请自己检查，不要把账号信息发给别人。")
+        paragraph(box, "导出前检查内容，不要把账号信息发给别人。")
         val service = SlopAccessibilityService.instance
         if (service == null) {
-            paragraph(box, "无障碍服务未开启，不能抓屏幕结构。")
+            paragraph(box, "无障碍服务未开启。")
             return
         }
         val snapshot = service.inspectorSnapshot()
         if (snapshot == null) {
-            paragraph(box, "还没有快照。先打开要检查的 App，等页面稳定，再回到这里。")
+            paragraph(box, "还没有快照。先到目标 App，再回来。")
             return
         }
-        paragraph(box, "最近快照：${snapshot.packageName}，${snapshot.nodeCount} 个节点")
+        paragraph(box, "快照：${snapshot.packageName}，${snapshot.nodeCount} 个节点")
         addFullButton(box, "查看 JSON", primary = false) { showJsonDialog(snapshot.json) }
         addFullButton(box, "复制 JSON", primary = false) { copyJson(snapshot.json) }
         addFullButton(box, "导出 JSON", primary = false) { exportJson(snapshot.json) }
@@ -894,15 +938,15 @@ class MainActivity : Activity() {
     }
 
     private fun addAboutSection() {
-        val box = addSection("关于")
+        val box = addSection("关于", "info")
         paragraph(
             box,
-            "这个应用没有网络权限。它不保存截图，不写操作日志。",
+            "没有网络权限。不保存截图，不写操作日志。",
             Palette.FG,
         )
         paragraph(
             box,
-            "模块只能在声明过的页面显示大字按钮。密码页、银行、支付和应用商店会自动收起，只留“叫家人”。",
+            "只在声明过的页面出现。密码页、银行、支付和应用商店自动收起，只留“家人”。",
         )
         paragraph(box, "部分图标来自 Google Material Icons，许可证为 Apache 2.0。")
         paragraph(box, "版本：${BuildConfig.VERSION_NAME}")
