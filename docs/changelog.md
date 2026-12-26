@@ -13,9 +13,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Style host action controls with Material Icons, color gradients, ripples and stronger press feedback
+- Style host action controls with Material Icons, color gradients, ripples, stronger press feedback, complete bottom borders and a bundled sans-serif font
 - Move module interfaces into `ui.xml` and keep behavior in `module.yaml`; inline YAML views no longer load
-- Raise host text and touch targets, keep system bars visible, require an explicit help tap, show a floating control panel with centered short content, recognizing and opening states, and back and home navigation
+- Raise host text and touch targets, keep system bars visible, require an explicit help tap, place recognition and opening hints beside the help control, show a floating control panel with short copy and icon-only navigation, and streamline the settings screen
 
 ### Fixed
 
