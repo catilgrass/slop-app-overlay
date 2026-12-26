@@ -84,6 +84,11 @@ Runtime text (anything a program prints or draws) uses only the sentence punctua
 - Module copy is terse and action-focused. No greetings, marketing lines or filler.
 - A screen normally uses one clear title such as `选择你要做的事`. Add a subtitle only when it prevents a mistake.
 
+## Overlay layout
+
+- Fit module pages inside the phone viewport whenever possible. Use vertical scrolling only as a fallback for unusually long content.
+- Use icons to distinguish actions. Render a grid of homogeneous choices as compact label tiles without repeating the icon.
+
 ## Testing
 
 - JVM engine tests read `fixtures/` from the repository root; they never need a device.

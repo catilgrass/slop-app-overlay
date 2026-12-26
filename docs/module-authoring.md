@@ -273,7 +273,8 @@ does not resolve is omitted; the host does not invent a default.
 `<actions>` contains one to six `<action>` elements. `layout` is `list` or
 `grid`; the default is `list`. A list has at most three actions. A grid has at
 most six actions, intended for choices such as fixed top-up amounts. The host
-owns columns, sizing and colors.
+owns columns, sizing and colors. Grid actions render as compact label tiles;
+list actions show the icon.
 
 Each action requires `id`, `label` and `icon`. `label` is at most 12 characters.
 `icon` is one of `phone`, `chat`, `bolt`, `home`, `back`, `close`, `family`,
