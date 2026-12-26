@@ -24,6 +24,7 @@ internal class ModuleStore(root: File) {
 
     fun installed(): List<InstalledModule> {
         return synchronized(lock) {
+            recoverInterrupted()
             val directories =
                 modulesDir
                     .listFiles()
@@ -34,20 +35,24 @@ internal class ModuleStore(root: File) {
         }
     }
 
-    fun install(modulePackage: ParsedModulePackage, enabled: Boolean = true) {
+    /** Returns the enabled state left on disk. A replacement keeps the current module state. */
+    fun install(modulePackage: ParsedModulePackage, enabled: Boolean = true): Boolean {
         synchronized(lock) {
             if (!modulesDir.exists() && !modulesDir.mkdirs()) {
                 throw ModuleFileException("不能创建模块目录。")
             }
+            recoverInterrupted()
             val definition = modulePackage.definition
-            val target = File(modulesDir, definition.id)
             if (definition.id.isEmpty() || definition.id.contains('/') || definition.id.contains('\\')) {
                 throw ModuleFileException("模块 ID 不能用作目录名。")
             }
-            if (target.exists() && readInstalled(target).definition == null) {
+            val target = File(modulesDir, definition.id)
+            val existing = if (target.exists()) readInstalled(target) else null
+            if (existing != null && existing.definition == null) {
                 throw ModuleFileException("同名模块已经损坏，请先在设置里删除它。")
             }
-            if (enabled) {
+            val finalEnabled = existing?.effectiveEnabled ?: enabled
+            if (finalEnabled) {
                 val overlapping = enabledOverlaps(definition.packages, definition.id)
                 if (overlapping.isNotEmpty()) {
                     throw ModuleFileException(
@@ -55,34 +60,39 @@ internal class ModuleStore(root: File) {
                     )
                 }
             }
-            val incoming = File(modulesDir, ".incoming-${System.nanoTime()}")
+            val incoming = uniqueDirectory(INCOMING_PREFIX, definition.id)
             if (!incoming.mkdirs()) throw ModuleFileException("不能写入模块目录。")
             try {
                 File(incoming, "module.yaml").writeBytes(modulePackage.yaml)
                 File(incoming, "ui.xml").writeBytes(modulePackage.ui)
                 modulePackage.iconPng?.let { File(incoming, "icon.png").writeBytes(it) }
-                if (enabled) File(incoming, "enabled").writeText("enabled\n")
+                if (finalEnabled) File(incoming, "enabled").writeText("enabled\n")
             } catch (error: IOException) {
                 incoming.deleteRecursively()
                 throw ModuleFileException("不能保存模块。")
             }
-            val backup = File(modulesDir, ".backup-${System.nanoTime()}")
+            val backup = uniqueDirectory(BACKUP_PREFIX, definition.id)
             var movedTarget = false
+            var installedNew = false
             try {
                 if (target.exists()) {
                     if (!target.renameTo(backup)) throw ModuleFileException("不能替换原来的模块。")
                     movedTarget = true
                 }
                 if (!incoming.renameTo(target)) {
-                    if (movedTarget && !target.exists()) backup.renameTo(target)
+                    if (movedTarget && !target.exists() && !backup.renameTo(target)) {
+                        throw ModuleFileException("不能保存模块，原来的模块留在备份里。")
+                    }
                     throw ModuleFileException("不能保存模块。")
                 }
+                installedNew = true
             } catch (error: ModuleFileException) {
                 incoming.deleteRecursively()
                 throw error
             } finally {
-                if (movedTarget && target.exists() && backup.exists()) backup.deleteRecursively()
+                if (installedNew && backup.exists()) backup.deleteRecursively()
             }
+            return finalEnabled
         }
     }
 
@@ -129,6 +139,48 @@ internal class ModuleStore(root: File) {
                 throw ModuleFileException("不能删除这个模块。")
             }
         }
+    }
+
+    private fun recoverInterrupted() {
+        val entries = modulesDir.listFiles() ?: return
+        entries
+            .filter { it.isDirectory && it.name.startsWith(BACKUP_PREFIX) }
+            .sortedByDescending { it.name }
+            .forEach { backup ->
+                val id = backupId(backup.name) ?: return@forEach
+                val target = File(modulesDir, id)
+                if (target.exists()) {
+                    backup.deleteRecursively()
+                } else {
+                    backup.renameTo(target)
+                }
+            }
+        entries
+            .filter { it.isDirectory && it.name.startsWith(INCOMING_PREFIX) }
+            .forEach { it.deleteRecursively() }
+    }
+
+    private fun uniqueDirectory(prefix: String, id: String): File {
+        var stamp = System.currentTimeMillis()
+        var directory = File(modulesDir, "$prefix$id-$stamp")
+        while (directory.exists()) {
+            stamp += 1
+            directory = File(modulesDir, "$prefix$id-$stamp")
+        }
+        return directory
+    }
+
+    private fun backupId(name: String): String? {
+        val rest = name.removePrefix(BACKUP_PREFIX)
+        val separator = rest.lastIndexOf('-')
+        if (separator <= 0) return null
+        val stamp = rest.substring(separator + 1)
+        if (stamp.isEmpty() || !stamp.all { it.isDigit() }) return null
+        val id = rest.substring(0, separator)
+        if (id.isEmpty() || id.contains('/') || id.contains('\\') || id.startsWith('.')) {
+            return null
+        }
+        return id
     }
 
     private fun readInstalled(directory: File): InstalledModule {
@@ -193,6 +245,8 @@ internal class ModuleStore(root: File) {
     }
 
     private companion object {
+        const val INCOMING_PREFIX = ".incoming-"
+        const val BACKUP_PREFIX = ".backup-"
         val lock = Any()
     }
 }

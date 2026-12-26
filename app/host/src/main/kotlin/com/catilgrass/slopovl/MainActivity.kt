@@ -34,7 +34,6 @@ import java.io.IOException
 
 class MainActivity : Activity() {
     companion object {
-        internal var resumed = false
         internal const val EXTRA_OPEN_IMPORT = "open_import"
         private const val REQUEST_OPEN_MODULE = 1001
         private const val REQUEST_EXPORT_FIXTURE = 1002
@@ -97,13 +96,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        resumed = true
+        HostForeground.enter()
         SlopAccessibilityService.instance?.suspendForOwnApp()
         render()
     }
 
     override fun onPause() {
-        resumed = false
+        HostForeground.leave()
         super.onPause()
     }
 
@@ -761,7 +760,7 @@ class MainActivity : Activity() {
         if (uri.scheme?.equals("https", ignoreCase = true) != true) return null
         if (uri.host.isNullOrBlank()) return null
         if (!uri.userInfo.isNullOrEmpty()) return null
-        return uri
+        return uri.buildUpon().scheme("https").build()
     }
 
     // AndroidX is not a dependency, so the platform result API is the only option.
@@ -787,14 +786,33 @@ class MainActivity : Activity() {
     }
 
     private fun importModule(uri: Uri) {
-        val modulePackage =
-            try {
-                ModuleImportReader.read(contentResolver, uri)
-            } catch (error: ModuleFileException) {
-                showError("不能导入", error.message ?: "这个模块文件不能用。")
-                return
+        Thread {
+            val result =
+                try {
+                    Result.success(
+                        ModuleImportReview.review(
+                            store,
+                            ModuleImportReader.read(contentResolver, uri),
+                        ),
+                    )
+                } catch (error: ModuleFileException) {
+                    Result.failure<ImportReview>(error)
+                } catch (error: RuntimeException) {
+                    Result.failure<ImportReview>(ModuleFileException("这个模块文件不能用。"))
+                }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.fold(
+                    onSuccess = { review -> showImportReview(review) },
+                    onFailure = { error ->
+                        showError("不能导入", error.message ?: "这个模块文件不能用。")
+                    },
+                )
             }
-        val review = ModuleImportReview.review(store, modulePackage)
+        }.start()
+    }
+
+    private fun showImportReview(review: ImportReview) {
         val builder =
             AlertDialog.Builder(this)
                 .setTitle("导入模块")
@@ -803,7 +821,7 @@ class MainActivity : Activity() {
             val label = if (review.existing != null) "替换" else "导入并启用"
             builder
                 .setPositiveButton(label) { _, _ ->
-                    installModule(modulePackage, review.enabledAfterInstall)
+                    installModule(review.modulePackage, review.enabledAfterInstall)
                 }
                 .setNegativeButton("取消", null)
         } else {
@@ -814,11 +832,11 @@ class MainActivity : Activity() {
 
     private fun installModule(modulePackage: ParsedModulePackage, enabled: Boolean) {
         try {
-            store.install(modulePackage, enabled)
+            val applied = store.install(modulePackage, enabled)
             SlopAccessibilityService.instance?.onModulesChanged()
             Toast.makeText(
                 this,
-                if (enabled) "已导入并启用。" else "已导入，保持停用。",
+                if (applied) "已导入并启用。" else "已导入，保持停用。",
                 Toast.LENGTH_SHORT,
             ).show()
             render()

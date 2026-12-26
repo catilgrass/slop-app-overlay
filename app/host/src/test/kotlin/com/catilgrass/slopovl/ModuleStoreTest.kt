@@ -71,6 +71,44 @@ class ModuleStoreTest {
     }
 
     @Test
+    fun replacementUsesCurrentDisabledState() {
+        val store = store()
+        val first = modulePackage("com.example.one", "模块甲", listOf("com.example.one"))
+        store.install(first)
+        val review =
+            ModuleImportReview.review(
+                store,
+                modulePackage("com.example.one", "模块甲", listOf("com.example.one")),
+            )
+        assertTrue(review.enabledAfterInstall)
+
+        store.setEnabled(store.installed().single(), false)
+        val applied =
+            store.install(
+                modulePackage("com.example.one", "模块甲", listOf("com.example.one")),
+                enabled = true,
+            )
+
+        assertFalse(applied)
+        assertFalse(store.installed().single().enabled)
+    }
+
+    @Test
+    fun interruptedReplacementIsRecovered() {
+        val store = store()
+        store.install(modulePackage("com.example.one", "模块甲", listOf("com.example.one")))
+        val moduleDir = File(temp.root, "modules/com.example.one")
+        val backup = File(temp.root, "modules/.backup-com.example.one-1")
+        assertTrue(moduleDir.renameTo(backup))
+
+        val restored = store.installed().single()
+
+        assertTrue(restored.effectiveEnabled)
+        assertTrue(moduleDir.isDirectory)
+        assertFalse(backup.exists())
+    }
+
+    @Test
     fun invalidExistingModuleIsNotReplaced() {
         val store = store()
         val original = modulePackage("com.example.one", "模块甲", listOf("com.example.one"))

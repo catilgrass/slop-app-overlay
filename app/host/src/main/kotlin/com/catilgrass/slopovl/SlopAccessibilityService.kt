@@ -125,7 +125,7 @@ class SlopAccessibilityService : AccessibilityService() {
             )
         registerScreenReceiver()
         reloadModules()
-        if (MainActivity.resumed) {
+        if (HostForeground.isActive()) {
             enterOwnApp()
         } else {
             mode = Mode.AUTO
@@ -374,7 +374,7 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun resumeAfterUnlock() {
         if (mode != Mode.OFF || isDeviceLocked()) return
-        if (MainActivity.resumed || foregroundPackage == packageName) {
+        if (HostForeground.isActive() || foregroundPackage == packageName) {
             enterOwnApp()
             return
         }
@@ -468,7 +468,7 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun refreshAuto() {
         if (mode != Mode.AUTO) return
-        if (MainActivity.resumed) {
+        if (HostForeground.isActive()) {
             enterOwnApp()
             return
         }
@@ -597,7 +597,7 @@ class SlopAccessibilityService : AccessibilityService() {
         }
         val snapshot = captureSnapshot()
         if (snapshot == null) {
-            if (MainActivity.resumed || foregroundPackage == packageName) {
+            if (HostForeground.isActive() || foregroundPackage == packageName) {
                 enterOwnApp()
             } else {
                 pendingConfirm = null

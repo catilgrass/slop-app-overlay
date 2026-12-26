@@ -58,7 +58,13 @@ class ModuleImportActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        HostForeground.enter()
         SlopAccessibilityService.instance?.suspendForOwnApp()
+    }
+
+    override fun onPause() {
+        HostForeground.leave()
+        super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -140,7 +146,7 @@ class ModuleImportActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun sendStream(intent: Intent): Uri? =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
         } else {
             intent.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
@@ -377,13 +383,13 @@ class ModuleImportActivity : Activity() {
 
     private fun install(review: ImportReview) {
         try {
-            store.install(review.modulePackage, review.enabledAfterInstall)
+            val applied = store.install(review.modulePackage, review.enabledAfterInstall)
             SlopAccessibilityService.instance?.onModulesChanged()
             val base =
                 when {
-                    review.existing != null && review.enabledAfterInstall -> "已替换。"
+                    review.existing != null && applied -> "已替换。"
                     review.existing != null -> "已替换，保持停用。"
-                    review.enabledAfterInstall -> "已安装。"
+                    applied -> "已安装。"
                     else -> "已安装，保持停用。"
                 }
             val message =
