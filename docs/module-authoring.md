@@ -239,6 +239,8 @@ references it.
 `subtitle` is optional and at most 24 characters. Use `subtitleRef` instead of
 `subtitle` to show a value from the YAML screen's `data`. A header cannot combine
 `subtitle` and `subtitleRef`. Lengths are counted in Unicode code points.
+Keep copy terse: one clear title, for example `选择你要做的事`, and a subtitle
+only when it prevents a mistake.
 
 ### Metric cards
 

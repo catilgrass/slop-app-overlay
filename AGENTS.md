@@ -79,6 +79,11 @@ Runtime text (anything a program prints or draws) uses only the sentence punctua
 - `modules/`, `fixtures/` and `schema/` are the shipped contract. The Kotlin engine and the Rust core must accept and reject the same fixtures.
 - `__*` paths are local drafts (specs, prototypes, scratch) and stay ignored. `docs/.tmp/` holds changelog scratch and stays ignored.
 
+## Module copy
+
+- Module copy is terse and action-focused. No greetings, marketing lines or filler.
+- A screen normally uses one clear title such as `选择你要做的事`. Add a subtitle only when it prevents a mistake.
+
 ## Testing
 
 - JVM engine tests read `fixtures/` from the repository root; they never need a device.
