@@ -128,6 +128,7 @@ class SelectorTest {
                 label = "Go",
                 icon = "home",
                 style = ActionStyle.Normal,
+                hue = null,
                 confirm = null,
                 steps = emptyList(),
                 state = emptyMap(),
@@ -143,6 +144,7 @@ class SelectorTest {
                 author = "tester",
                 license = "MIT",
                 description = "test module",
+                home = "home",
                 screens =
                     listOf(
                         ScreenDefinition(

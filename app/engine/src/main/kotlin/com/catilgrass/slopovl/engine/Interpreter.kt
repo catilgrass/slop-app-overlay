@@ -27,7 +27,7 @@ class ModuleRunner(val module: ModuleDefinition) {
         val subtitle = view.subtitle?.let { source -> resolveSubtitle(source, index) }
         val actions =
             view.actions.map { action ->
-                RenderAction(action.id, action.label, action.icon, action.style)
+                RenderAction(action.id, action.label, action.icon, action.style, action.hue)
             }
         return RenderResult(
             definition.id,

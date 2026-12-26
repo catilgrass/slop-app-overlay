@@ -33,12 +33,13 @@ class ParserTest {
         title: String = "Home",
         actions: List<String> = emptyList(),
         later: Boolean = false,
+        layout: String = "list",
     ): String {
         val actionBlock =
             if (actions.isEmpty()) {
                 ""
             } else {
-                """<actions layout="list">${actions.joinToString("")}</actions>"""
+                """<actions layout="$layout">${actions.joinToString("")}</actions>"""
             }
         val laterBlock =
             if (later) """<screen id="later"><header title="Later"/></screen>""" else ""
@@ -88,6 +89,82 @@ class ParserTest {
         val waitFor = action?.steps?.firstOrNull() as? Step.WaitFor
         assertTrue("waitFor did not parse", waitFor != null)
         assertEquals(DEFAULT_WAIT_FOR_MS, waitFor?.timeout ?: -1)
+    }
+
+    @Test
+    fun acceptsHomePagerAndActionHue() {
+        val yaml =
+            yamlHeader.replace(
+                "description: test module",
+                "description: test module\nhome: home",
+            ) +
+                "\n    actions:\n" +
+                "      - id: a\n" +
+                "      - id: b\n"
+        val xml =
+            ui(
+                layout = "pager",
+                actions =
+                    listOf(
+                        action("a", "A", "home", " hue=\"140\""),
+                        action("b", "B", "phone"),
+                    ),
+            )
+        val result = parse(yaml, xml)
+        assertTrue(result.errors.joinToString("; "), result.isValid)
+        assertTrue(result.warnings.joinToString("; "), result.warnings.isEmpty())
+        val module = result.module ?: throw AssertionError("missing module")
+        val view = module.screens[0].view ?: throw AssertionError("missing view")
+        assertEquals("home", module.home)
+        assertEquals(Layout.Pager, view.layout)
+        assertEquals(140, view.actions.first().hue)
+    }
+
+    @Test
+    fun defaultsHomeToFirstScreen() {
+        val xml = ui(actions = listOf(action("go", "Go")))
+        val yaml = yamlHeader + "\n    actions:\n" + "      - id: go\n"
+        val result = parse(yaml, xml)
+        assertTrue(result.errors.joinToString("; "), result.isValid)
+        assertEquals("home", result.module?.home)
+    }
+
+    @Test
+    fun rejectsUnknownHome() {
+        val yaml =
+            yamlHeader.replace(
+                "description: test module",
+                "description: test module\nhome: missing",
+            )
+        val result = parse(yaml, ui())
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { it.message.contains("unknown screen id") })
+    }
+
+    @Test
+    fun rejectsPagerOverflowAndBadHue() {
+        val yaml =
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: a\n" +
+                "      - id: b\n" +
+                "      - id: c\n" +
+                "      - id: d\n"
+        val xml =
+            ui(
+                layout = "pager",
+                actions =
+                    listOf(
+                        action("a", "A", "home", " hue=\"360\""),
+                        action("b", "B"),
+                        action("c", "C"),
+                        action("d", "D"),
+                    ),
+            )
+        val result = parse(yaml, xml)
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { it.message.contains("at most 3 actions") })
+        assertTrue(result.errors.any { it.message.contains("must be at most 359") })
     }
 
     @Test

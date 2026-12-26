@@ -35,6 +35,7 @@ internal data class UiAction(
     val label: String,
     val icon: String,
     val style: ActionStyle,
+    val hue: Int?,
     val confirm: ConfirmDefinition?,
 )
 
@@ -289,7 +290,12 @@ internal class UiParser(private val diagnostics: Diagnostics) {
         val layout = parseLayout(element, path)
         val children = childElements(element, path)
         if (children.isEmpty()) error(path, "actions must contain at least one action")
-        val limit = if (layout == Layout.Grid) MAX_GRID_ACTIONS else MAX_LIST_ACTIONS
+        val limit =
+            when (layout) {
+                Layout.List -> MAX_LIST_ACTIONS
+                Layout.Grid -> MAX_GRID_ACTIONS
+                Layout.Pager -> MAX_PAGER_ACTIONS
+            }
         if (children.size > limit) {
             error(path, "at most $limit actions in ${layout.name.lowercase()} layout")
         }
@@ -311,7 +317,7 @@ internal class UiParser(private val diagnostics: Diagnostics) {
     }
 
     private fun parseAction(element: Element, path: String): UiAction {
-        checkAttributes(element, setOf("id", "label", "icon", "style"), path)
+        checkAttributes(element, setOf("id", "label", "icon", "style", "hue"), path)
         var confirm: ConfirmDefinition? = null
         for (child in childElements(element, path)) {
             if (child.tagName != "confirm") {
@@ -330,10 +336,11 @@ internal class UiParser(private val diagnostics: Diagnostics) {
             error("$path.icon", "unknown icon `$icon`")
         }
         val style = parseStyle(element, path)
+        val hue = intAttribute(element, "hue", path, required = false, min = 0, max = 359)
         if (style == ActionStyle.Danger && confirm == null) {
             error("$path.confirm", "a danger action needs a confirm block")
         }
-        return UiAction(id, label, icon, style, confirm)
+        return UiAction(id, label, icon, style, hue, confirm)
     }
 
     private fun parseConfirm(element: Element, path: String): ConfirmDefinition {
@@ -353,8 +360,9 @@ internal class UiParser(private val diagnostics: Diagnostics) {
         return when (element.getAttribute("layout")) {
             "list" -> Layout.List
             "grid" -> Layout.Grid
+            "pager" -> Layout.Pager
             else -> {
-                error("$path.layout", "must be `list` or `grid`")
+                error("$path.layout", "must be `list`, `grid` or `pager`")
                 Layout.List
             }
         }

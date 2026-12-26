@@ -27,6 +27,9 @@ const val MAX_LIST_ACTIONS: Int = 3
 /** Maximum number of actions in the grid layout. */
 const val MAX_GRID_ACTIONS: Int = 6
 
+/** Maximum number of actions in the pager layout. */
+const val MAX_PAGER_ACTIONS: Int = 3
+
 /** Longest allowed wait step in milliseconds. */
 const val MAX_WAIT_MS: Int = 5000
 
@@ -72,6 +75,7 @@ data class ModuleDefinition(
     val author: String,
     val license: String,
     val description: String,
+    val home: String,
     val screens: List<ScreenDefinition>,
 )
 
@@ -124,7 +128,7 @@ data class ViewDefinition(
 )
 
 /** Layout chosen by the module for the action list. */
-enum class Layout { List, Grid }
+enum class Layout { List, Grid, Pager }
 
 /** One read-only value card. */
 data class MetricDefinition(
@@ -161,6 +165,7 @@ data class ActionDefinition(
     val label: String,
     val icon: String,
     val style: ActionStyle,
+    val hue: Int?,
     val confirm: ConfirmDefinition?,
     val steps: List<Step>,
     val state: State,
@@ -232,7 +237,13 @@ data class RenderMetric(
 data class RenderProgress(val current: Double, val total: Double)
 
 /** Resolved action button. */
-data class RenderAction(val id: String, val label: String, val icon: String, val style: ActionStyle)
+data class RenderAction(
+    val id: String,
+    val label: String,
+    val icon: String,
+    val style: ActionStyle,
+    val hue: Int?,
+)
 
 /** Result of asking a module to act on one button. */
 data class ActResult(

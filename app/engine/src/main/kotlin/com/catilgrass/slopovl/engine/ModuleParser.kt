@@ -11,7 +11,18 @@ private val MODULE_ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9_
 private val CALL_NUMBER_PATTERN = Regex("^[0-9+*#\\- ]{3,32}$")
 
 private val MODULE_KEYS =
-    setOf("id", "name", "version", "api", "packages", "author", "license", "description", "screens")
+    setOf(
+        "id",
+        "name",
+        "version",
+        "api",
+        "packages",
+        "author",
+        "license",
+        "description",
+        "home",
+        "screens",
+    )
 private val SCREEN_KEYS = setOf("id", "match", "whenState", "ui", "data", "actions")
 private val DATA_KEYS = setOf("id", "value")
 private val ACTION_BEHAVIOR_KEYS = setOf("id", "steps", "state")
@@ -143,7 +154,12 @@ private class ModuleBuilder(
         val author = requiredString(root, "author", "") ?: ""
         val license = requiredString(root, "license", "") ?: ""
         val description = requiredString(root, "description", "") ?: ""
+        val homeValue = optionalString(root, "home", "")
         val screens = screensField(root)
+        val home = homeValue ?: screens.firstOrNull()?.id.orEmpty()
+        if (homeValue != null && screens.none { it.id == homeValue }) {
+            error("home", "unknown screen id `$homeValue`")
+        }
 
         val seen = mutableSetOf<String>()
         screens.forEachIndexed { index, screen ->
@@ -180,6 +196,7 @@ private class ModuleBuilder(
             author = author,
             license = license,
             description = description,
+            home = home,
             screens = screens,
         )
     }
@@ -378,6 +395,7 @@ private class ModuleBuilder(
                     label = presentation.label,
                     icon = presentation.icon,
                     style = presentation.style,
+                    hue = presentation.hue,
                     confirm = presentation.confirm,
                     steps = steps,
                     state = behavior?.state ?: emptyMap(),

@@ -158,6 +158,7 @@ fun renderActionToJson(action: RenderAction): JSONObject {
     json.put("label", action.label)
     json.put("icon", action.icon)
     json.put("style", styleName(action.style))
+    action.hue?.let { json.put("hue", it) }
     return json
 }
 
@@ -256,7 +257,12 @@ fun selectorToJson(selector: Selector): JSONObject {
 }
 
 /** Returns the JSON name of a layout. */
-fun layoutName(layout: Layout): String = if (layout == Layout.Grid) "grid" else "list"
+fun layoutName(layout: Layout): String =
+    when (layout) {
+        Layout.List -> "list"
+        Layout.Grid -> "grid"
+        Layout.Pager -> "pager"
+    }
 
 /** Returns the JSON name of a tone. */
 fun toneName(tone: Tone): String =
