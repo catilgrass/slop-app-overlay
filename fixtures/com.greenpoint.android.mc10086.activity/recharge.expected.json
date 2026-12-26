@@ -1,0 +1,15 @@
+{
+  "module": "com.greenpoint.android.mc10086.activity",
+  "state": {},
+  "render": {
+    "matched": "cmcc_recharge",
+    "view": {
+      "title": "请在原页面充值",
+      "subtitle": "点上方看原页面，自己核对金额",
+      "layout": "list",
+      "metrics": [],
+      "actions": []
+    }
+  },
+  "acts": []
+}

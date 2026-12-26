@@ -1,0 +1,4571 @@
+{
+  "api": 1,
+  "package": "com.greenpoint.android.mc10086.activity",
+  "activity": "com.mc10086.cmcc.view.tabs.AppTabFragment",
+  "windowTitle": "China Mobile",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n1",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "android:id/content",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n3",
+      "parentId": "n2",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/fl_root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n4",
+      "parentId": "n3",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/mainview",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n5",
+      "parentId": "n4",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewPager",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/viewpager",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n6",
+      "parentId": "n5",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_container",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n7",
+      "parentId": "n6",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_refreshLayout",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n8",
+      "parentId": "n7",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_content",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n9",
+      "parentId": "n8",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_top_view",
+      "bounds": [
+        0,
+        0,
+        1080,
+        391
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n10",
+      "parentId": "n9",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_view_container",
+      "bounds": [
+        0,
+        0,
+        1080,
+        391
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n11",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/arc_transparent",
+      "bounds": [
+        0,
+        0,
+        1080,
+        391
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n12",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/title_bar_v2_white_bg",
+      "bounds": [
+        0,
+        0,
+        1080,
+        391
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n13",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "HorizontalScrollView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_view_tab",
+      "bounds": [
+        0,
+        126,
+        740,
+        260
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n14",
+      "parentId": "n13",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        13,
+        126,
+        740,
+        260
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n15",
+      "parentId": "n14",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        13,
+        126,
+        167,
+        260
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n16",
+      "parentId": "n15",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        13,
+        133,
+        167,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n17",
+      "parentId": "n16",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/item_plus_tab_container",
+      "bounds": [
+        13,
+        133,
+        167,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n18",
+      "parentId": "n17",
+      "text": "推荐",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_top_view_tab_item",
+      "bounds": [
+        33,
+        155,
+        147,
+        232
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n19",
+      "parentId": "n17",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/line_home_plus_tab",
+      "bounds": [
+        136,
+        212,
+        157,
+        235
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n20",
+      "parentId": "n14",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        167,
+        126,
+        305,
+        260
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n21",
+      "parentId": "n20",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        167,
+        133,
+        305,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n22",
+      "parentId": "n21",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/item_plus_tab_container",
+      "bounds": [
+        167,
+        133,
+        305,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n23",
+      "parentId": "n22",
+      "text": "爱家",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_top_view_tab_item",
+      "bounds": [
+        187,
+        160,
+        285,
+        226
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n24",
+      "parentId": "n14",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        305,
+        126,
+        443,
+        260
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n25",
+      "parentId": "n24",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        305,
+        133,
+        443,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n26",
+      "parentId": "n25",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/item_plus_tab_container",
+      "bounds": [
+        305,
+        133,
+        443,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n27",
+      "parentId": "n26",
+      "text": "网龄",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_top_view_tab_item",
+      "bounds": [
+        325,
+        160,
+        423,
+        226
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n28",
+      "parentId": "n14",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        443,
+        126,
+        630,
+        260
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n29",
+      "parentId": "n28",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        443,
+        133,
+        630,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n30",
+      "parentId": "n29",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/item_plus_tab_container",
+      "bounds": [
+        443,
+        133,
+        630,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n31",
+      "parentId": "n30",
+      "text": "附近厅",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_top_view_tab_item",
+      "bounds": [
+        463,
+        160,
+        610,
+        226
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n32",
+      "parentId": "n14",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        630,
+        126,
+        740,
+        260
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n33",
+      "parentId": "n32",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        630,
+        133,
+        740,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n34",
+      "parentId": "n33",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/item_plus_tab_container",
+      "bounds": [
+        630,
+        133,
+        740,
+        253
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n35",
+      "parentId": "n34",
+      "text": "AI尝鲜",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_top_view_tab_item",
+      "bounds": [
+        650,
+        160,
+        740,
+        226
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n36",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_view_tab_mask",
+      "bounds": [
+        691,
+        159,
+        740,
+        216
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n37",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_view_right_operation",
+      "bounds": [
+        740,
+        120,
+        1080,
+        254
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n38",
+      "parentId": "n37",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewPager",
+      "viewId": null,
+      "bounds": [
+        740,
+        120,
+        1080,
+        254
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n39",
+      "parentId": "n38",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": null,
+      "bounds": [
+        740,
+        120,
+        1080,
+        254
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n40",
+      "parentId": "n39",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": null,
+      "bounds": [
+        740,
+        120,
+        1080,
+        254
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n41",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        0,
+        254,
+        1080,
+        391
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n42",
+      "parentId": "n41",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_view_search_view",
+      "bounds": [
+        0,
+        271,
+        1080,
+        374
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n43",
+      "parentId": "n42",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_cl",
+      "bounds": [
+        34,
+        271,
+        1046,
+        374
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n44",
+      "parentId": "n43",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_icon",
+      "bounds": [
+        64,
+        298,
+        113,
+        347
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n45",
+      "parentId": "n43",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "TextSwitcher",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_vlt",
+      "bounds": [
+        127,
+        271,
+        738,
+        374
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n46",
+      "parentId": "n45",
+      "text": "铂金会员年包优惠版",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        127,
+        271,
+        738,
+        374
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n47",
+      "parentId": "n43",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_operation",
+      "bounds": [
+        752,
+        271,
+        1046,
+        374
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n48",
+      "parentId": "n47",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_scan",
+      "bounds": [
+        752,
+        271,
+        855,
+        374
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n49",
+      "parentId": "n47",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_split",
+      "bounds": [
+        889,
+        302,
+        892,
+        342
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n50",
+      "parentId": "n47",
+      "text": "搜索",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/search_view_text",
+      "bounds": [
+        926,
+        295,
+        1006,
+        349
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n51",
+      "parentId": "n8",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_viewpager_container",
+      "bounds": [
+        0,
+        391,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n52",
+      "parentId": "n51",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewPager",
+      "viewId": null,
+      "bounds": [
+        0,
+        391,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n53",
+      "parentId": "n52",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": null,
+      "bounds": [
+        0,
+        391,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n54",
+      "parentId": "n53",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        391,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n55",
+      "parentId": "n54",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_native_cl",
+      "bounds": [
+        0,
+        391,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n56",
+      "parentId": "n55",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_native_rv_module",
+      "bounds": [
+        0,
+        391,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n57",
+      "parentId": "n56",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        0,
+        391,
+        1080,
+        1457
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n58",
+      "parentId": "n57",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_home_second_top_bg",
+      "bounds": [
+        0,
+        391,
+        1080,
+        967
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n59",
+      "parentId": "n57",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_view_info",
+      "bounds": [
+        0,
+        391,
+        1080,
+        502
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n60",
+      "parentId": "n59",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/cl_top_info",
+      "bounds": [
+        0,
+        391,
+        1080,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n61",
+      "parentId": "n60",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_info_left_view",
+      "bounds": [
+        26,
+        391,
+        437,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n62",
+      "parentId": "n61",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        26,
+        391,
+        437,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n63",
+      "parentId": "n62",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/view_title_account_container",
+      "bounds": [
+        26,
+        391,
+        437,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n64",
+      "parentId": "n63",
+      "text": "下午好，",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_info_greetings",
+      "bounds": [
+        35,
+        415,
+        183,
+        460
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n65",
+      "parentId": "n63",
+      "text": "138****0000",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_info_account",
+      "bounds": [
+        183,
+        410,
+        388,
+        466
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n66",
+      "parentId": "n63",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_info_switch",
+      "bounds": [
+        388,
+        413,
+        437,
+        462
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n67",
+      "parentId": "n60",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/top_info_right_view",
+      "bounds": [
+        569,
+        391,
+        1080,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n68",
+      "parentId": "n67",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": null,
+      "bounds": [
+        569,
+        391,
+        1080,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n69",
+      "parentId": "n68",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        569,
+        391,
+        820,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n70",
+      "parentId": "n69",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rl_container_top_info_right_other_btn",
+      "bounds": [
+        578,
+        391,
+        820,
+        485
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n71",
+      "parentId": "n70",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home2_0_top_info_right_item_cl",
+      "bounds": [
+        578,
+        398,
+        811,
+        478
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n72",
+      "parentId": "n71",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home2_0_top_info_right_item_left_img",
+      "bounds": [
+        581,
+        403,
+        652,
+        474
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n73",
+      "parentId": "n71",
+      "text": "天天领奖",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home2_0_top_info_right_item_text",
+      "bounds": [
+        652,
+        413,
+        800,
+        464
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n74",
+      "parentId": "n68",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        820,
+        391,
+        977,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n75",
+      "parentId": "n74",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rl_container_top_info_right_other_btn",
+      "bounds": [
+        829,
+        391,
+        977,
+        485
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n76",
+      "parentId": "n75",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home2_0_top_info_right_item_cl",
+      "bounds": [
+        829,
+        398,
+        968,
+        478
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n77",
+      "parentId": "n76",
+      "text": "消息",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home2_0_top_info_right_item_text",
+      "bounds": [
+        863,
+        413,
+        937,
+        464
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n78",
+      "parentId": "n75",
+      "text": "5",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home2_0_top_info_right_tv_unread",
+      "bounds": [
+        928,
+        391,
+        977,
+        428
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n79",
+      "parentId": "n68",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        977,
+        391,
+        1080,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n80",
+      "parentId": "n79",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rl_container_top_info_right_btn",
+      "bounds": [
+        977,
+        391,
+        1080,
+        485
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n81",
+      "parentId": "n80",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_item_top_info_right_btn",
+      "bounds": [
+        977,
+        404,
+        1046,
+        473
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n82",
+      "parentId": "n57",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/cl_code_table_area",
+      "bounds": [
+        0,
+        502,
+        1080,
+        1176
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n83",
+      "parentId": "n82",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_home_second_top_codeTable",
+      "bounds": [
+        26,
+        502,
+        1054,
+        1176
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n84",
+      "parentId": "n83",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        26,
+        502,
+        1054,
+        1176
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n85",
+      "parentId": "n84",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/code_table_bg",
+      "bounds": [
+        26,
+        502,
+        1054,
+        1130
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n86",
+      "parentId": "n85",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/bg_light_scan_lottie",
+      "bounds": [
+        26,
+        502,
+        1054,
+        1130
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n87",
+      "parentId": "n85",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        26,
+        502,
+        1054,
+        937
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n88",
+      "parentId": "n87",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        26,
+        502,
+        1054,
+        593
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n89",
+      "parentId": "n88",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_gsm_level",
+      "bounds": [
+        69,
+        533,
+        257,
+        593
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n90",
+      "parentId": "n88",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/cl_ad_point",
+      "bounds": [
+        854,
+        502,
+        1054,
+        593
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n91",
+      "parentId": "n90",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_ad_point_bg",
+      "bounds": [
+        854,
+        502,
+        1054,
+        593
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n92",
+      "parentId": "n90",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        854,
+        521,
+        1054,
+        575
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n93",
+      "parentId": "n92",
+      "text": "一键查",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_ad_point_text",
+      "bounds": [
+        885,
+        525,
+        996,
+        575
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n94",
+      "parentId": "n92",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_ad_point_icon",
+      "bounds": [
+        1017,
+        541,
+        1028,
+        555
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n95",
+      "parentId": "n87",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/codetable",
+      "bounds": [
+        52,
+        614,
+        1028,
+        858
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n96",
+      "parentId": "n95",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        52,
+        614,
+        296,
+        858
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n97",
+      "parentId": "n96",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_point0",
+      "bounds": [
+        52,
+        614,
+        296,
+        761
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n98",
+      "parentId": "n97",
+      "text": "12.34",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_value",
+      "bounds": [
+        96,
+        643,
+        209,
+        712
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n99",
+      "parentId": "n97",
+      "text": "GB",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_unit",
+      "bounds": [
+        215,
+        676,
+        253,
+        715
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n100",
+      "parentId": "n97",
+      "text": "通用流量剩余",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_title",
+      "bounds": [
+        72,
+        718,
+        276,
+        761
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n101",
+      "parentId": "n96",
+      "text": "充流量",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_btn_text0",
+      "bounds": [
+        87,
+        781,
+        261,
+        858
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n102",
+      "parentId": "n95",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        296,
+        614,
+        540,
+        858
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n103",
+      "parentId": "n102",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_point1",
+      "bounds": [
+        296,
+        614,
+        540,
+        761
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n104",
+      "parentId": "n103",
+      "text": "88.80",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_value",
+      "bounds": [
+        344,
+        643,
+        457,
+        712
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n105",
+      "parentId": "n103",
+      "text": "元",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_unit",
+      "bounds": [
+        463,
+        676,
+        492,
+        715
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n106",
+      "parentId": "n103",
+      "text": "话费余额",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_title",
+      "bounds": [
+        350,
+        718,
+        486,
+        761
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n107",
+      "parentId": "n102",
+      "text": "充话费",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_btn_text1",
+      "bounds": [
+        331,
+        781,
+        505,
+        858
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n108",
+      "parentId": "n95",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        540,
+        614,
+        784,
+        858
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n109",
+      "parentId": "n108",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_point2",
+      "bounds": [
+        540,
+        614,
+        784,
+        761
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n110",
+      "parentId": "n109",
+      "text": "300",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_value",
+      "bounds": [
+        593,
+        643,
+        668,
+        712
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n111",
+      "parentId": "n109",
+      "text": "分钟",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_unit",
+      "bounds": [
+        674,
+        676,
+        732,
+        715
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n112",
+      "parentId": "n109",
+      "text": "通用通话剩余",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_title",
+      "bounds": [
+        560,
+        718,
+        764,
+        761
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n113",
+      "parentId": "n108",
+      "text": "办套餐",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_btn_text2",
+      "bounds": [
+        575,
+        781,
+        749,
+        858
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n114",
+      "parentId": "n95",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        784,
+        614,
+        1028,
+        858
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n115",
+      "parentId": "n114",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_point3",
+      "bounds": [
+        784,
+        614,
+        1028,
+        761
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n116",
+      "parentId": "n115",
+      "text": "7",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_value",
+      "bounds": [
+        876,
+        643,
+        901,
+        712
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n117",
+      "parentId": "n115",
+      "text": "豆",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_unit",
+      "bounds": [
+        907,
+        676,
+        936,
+        715
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n118",
+      "parentId": "n115",
+      "text": "AI豆",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_item_title",
+      "bounds": [
+        873,
+        718,
+        940,
+        761
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n119",
+      "parentId": "n114",
+      "text": "去使用",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_code_table_btn_text3",
+      "bounds": [
+        819,
+        781,
+        993,
+        858
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n120",
+      "parentId": "n57",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_home_second_top_midView",
+      "bounds": [
+        17,
+        903,
+        1063,
+        1457
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n121",
+      "parentId": "n120",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/ll_second_top_arrow",
+      "bounds": [
+        17,
+        903,
+        1063,
+        995
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n122",
+      "parentId": "n121",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": null,
+      "bounds": [
+        17,
+        903,
+        1063,
+        995
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n123",
+      "parentId": "n121",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon_second_top_arrow",
+      "bounds": [
+        517,
+        903,
+        563,
+        936
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n124",
+      "parentId": "n120",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/cl_bottom_view_group",
+      "bounds": [
+        17,
+        995,
+        1063,
+        1457
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n125",
+      "parentId": "n124",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/new_home_second_top_icon_view",
+      "bounds": [
+        17,
+        995,
+        1063,
+        1431
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n126",
+      "parentId": "n125",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/relative_layout",
+      "bounds": [
+        17,
+        995,
+        1063,
+        1431
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n127",
+      "parentId": "n126",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewPager",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/viewpager",
+      "bounds": [
+        17,
+        995,
+        1063,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n128",
+      "parentId": "n127",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/relative_layout",
+      "bounds": [
+        21,
+        995,
+        1061,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n129",
+      "parentId": "n128",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rv_icon_tools",
+      "bounds": [
+        21,
+        995,
+        1061,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n130",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        21,
+        995,
+        226,
+        1187
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n131",
+      "parentId": "n130",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        66,
+        1021,
+        180,
+        1135
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n132",
+      "parentId": "n130",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/badge",
+      "bounds": [
+        98,
+        995,
+        176,
+        1032
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n133",
+      "parentId": "n132",
+      "text": "好礼",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_badge",
+      "bounds": [
+        111,
+        995,
+        163,
+        1032
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n134",
+      "parentId": "n130",
+      "text": "办宽带",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        72,
+        1141,
+        174,
+        1187
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n135",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        229,
+        995,
+        434,
+        1187
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n136",
+      "parentId": "n135",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        274,
+        1021,
+        388,
+        1135
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n137",
+      "parentId": "n135",
+      "text": "号卡专区",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        263,
+        1141,
+        399,
+        1187
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n138",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        437,
+        995,
+        642,
+        1187
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n139",
+      "parentId": "n138",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        482,
+        1021,
+        596,
+        1135
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n140",
+      "parentId": "n138",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/badge",
+      "bounds": [
+        514,
+        995,
+        620,
+        1032
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n141",
+      "parentId": "n140",
+      "text": "赠10元",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_badge",
+      "bounds": [
+        527,
+        995,
+        607,
+        1032
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n142",
+      "parentId": "n138",
+      "text": "套餐升级",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        471,
+        1141,
+        607,
+        1187
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n143",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        645,
+        995,
+        850,
+        1187
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n144",
+      "parentId": "n143",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        690,
+        1021,
+        804,
+        1135
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n145",
+      "parentId": "n143",
+      "text": "买手机",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        696,
+        1141,
+        798,
+        1187
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n146",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        853,
+        995,
+        1058,
+        1187
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n147",
+      "parentId": "n146",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        898,
+        1021,
+        1012,
+        1135
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n148",
+      "parentId": "n146",
+      "text": "选靓号",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        904,
+        1141,
+        1006,
+        1187
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n149",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        21,
+        1204,
+        226,
+        1396
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n150",
+      "parentId": "n149",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        66,
+        1230,
+        180,
+        1344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n151",
+      "parentId": "n149",
+      "text": "出境漫游",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        55,
+        1350,
+        191,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n152",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        229,
+        1204,
+        434,
+        1396
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n153",
+      "parentId": "n152",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        274,
+        1230,
+        388,
+        1344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n154",
+      "parentId": "n152",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/badge",
+      "bounds": [
+        306,
+        1204,
+        410,
+        1241
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n155",
+      "parentId": "n154",
+      "text": "宽带礼",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_badge",
+      "bounds": [
+        319,
+        1204,
+        397,
+        1241
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n156",
+      "parentId": "n152",
+      "text": "服务到家",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        263,
+        1350,
+        399,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n157",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        437,
+        1204,
+        642,
+        1396
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n158",
+      "parentId": "n157",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        482,
+        1230,
+        596,
+        1344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n159",
+      "parentId": "n157",
+      "text": "福利专区",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        471,
+        1350,
+        607,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n160",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        645,
+        1204,
+        850,
+        1396
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n161",
+      "parentId": "n160",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        690,
+        1230,
+        804,
+        1344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n162",
+      "parentId": "n160",
+      "text": "资费专区",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        679,
+        1350,
+        815,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n163",
+      "parentId": "n129",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        853,
+        1204,
+        1058,
+        1396
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n164",
+      "parentId": "n163",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        898,
+        1230,
+        1012,
+        1344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n165",
+      "parentId": "n163",
+      "text": "服务大厅",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        887,
+        1350,
+        1023,
+        1396
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n166",
+      "parentId": "n126",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/view_line_vp",
+      "bounds": [
+        17,
+        1396,
+        1063,
+        1416
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n167",
+      "parentId": "n126",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/indicator_line",
+      "bounds": [
+        17,
+        1422,
+        1063,
+        1431
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n168",
+      "parentId": "n56",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/item_container",
+      "bounds": [
+        0,
+        1483,
+        1080,
+        1723
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n169",
+      "parentId": "n168",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/banner",
+      "bounds": [
+        0,
+        1483,
+        1080,
+        1723
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n170",
+      "parentId": "n169",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewPager",
+      "viewId": null,
+      "bounds": [
+        0,
+        1483,
+        1080,
+        1723
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n171",
+      "parentId": "n170",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": null,
+      "bounds": [
+        0,
+        1483,
+        1080,
+        1723
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n172",
+      "parentId": "n171",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        26,
+        1483,
+        1054,
+        1723
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n173",
+      "parentId": "n172",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/image",
+      "bounds": [
+        26,
+        1483,
+        1054,
+        1723
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n174",
+      "parentId": "n168",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/indicator",
+      "bounds": [
+        519,
+        1700,
+        560,
+        1709
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n175",
+      "parentId": "n56",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        0,
+        1749,
+        1080,
+        2344
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n176",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_gsm_bar",
+      "bounds": [
+        26,
+        1749,
+        1054,
+        1928
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n177",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/bg",
+      "bounds": [
+        26,
+        1896,
+        1054,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n178",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "HorizontalScrollView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/hsv_rights",
+      "bounds": [
+        26,
+        1896,
+        1054,
+        2072
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n179",
+      "parentId": "n178",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/ll_rights",
+      "bounds": [
+        52,
+        1896,
+        1054,
+        2072
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n180",
+      "parentId": "n179",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        52,
+        1896,
+        258,
+        2072
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n181",
+      "parentId": "n180",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        90,
+        1896,
+        219,
+        2025
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n182",
+      "parentId": "n180",
+      "text": "酒店折扣",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        87,
+        2025,
+        223,
+        2071
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n183",
+      "parentId": "n179",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        258,
+        1896,
+        464,
+        2072
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n184",
+      "parentId": "n183",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        296,
+        1896,
+        425,
+        2025
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n185",
+      "parentId": "n183",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/badge",
+      "bounds": [
+        397,
+        1896,
+        462,
+        1930
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n186",
+      "parentId": "n185",
+      "text": "new",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_badge",
+      "bounds": [
+        397,
+        1896,
+        462,
+        1930
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n187",
+      "parentId": "n183",
+      "text": "马拉松名额",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        276,
+        2025,
+        446,
+        2071
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n188",
+      "parentId": "n179",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        464,
+        1896,
+        670,
+        2072
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n189",
+      "parentId": "n188",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        502,
+        1896,
+        631,
+        2025
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n190",
+      "parentId": "n188",
+      "text": "酒店折扣",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        499,
+        2025,
+        635,
+        2071
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n191",
+      "parentId": "n179",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        670,
+        1896,
+        876,
+        2072
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n192",
+      "parentId": "n191",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        708,
+        1896,
+        837,
+        2025
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n193",
+      "parentId": "n191",
+      "text": "国漫礼包",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        705,
+        2025,
+        841,
+        2071
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n194",
+      "parentId": "n179",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        876,
+        1896,
+        1054,
+        2072
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n195",
+      "parentId": "n194",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/icon",
+      "bounds": [
+        914,
+        1896,
+        1043,
+        2025
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n196",
+      "parentId": "n194",
+      "text": "休息室",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/text",
+      "bounds": [
+        928,
+        2025,
+        1030,
+        2071
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n197",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/gsm_card_top_action",
+      "bounds": [
+        540,
+        1749,
+        1054,
+        1928
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n198",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/bg_left",
+      "bounds": [
+        52,
+        2099,
+        527,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n199",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_left1",
+      "bounds": [
+        126,
+        2199,
+        243,
+        2313
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n200",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_left2",
+      "bounds": [
+        337,
+        2199,
+        453,
+        2313
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n201",
+      "parentId": "n175",
+      "text": "回馈好礼",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_left1",
+      "bounds": [
+        110,
+        2323,
+        258,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n202",
+      "parentId": "n175",
+      "text": "国漫礼包",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tv_left2",
+      "bounds": [
+        321,
+        2323,
+        469,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n203",
+      "parentId": "n175",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/right_banner",
+      "bounds": [
+        553,
+        2099,
+        1028,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n204",
+      "parentId": "n203",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewPager",
+      "viewId": null,
+      "bounds": [
+        553,
+        2099,
+        1028,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n205",
+      "parentId": "n204",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": null,
+      "bounds": [
+        553,
+        2099,
+        1028,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n206",
+      "parentId": "n205",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/image",
+      "bounds": [
+        553,
+        2099,
+        1028,
+        2344
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n207",
+      "parentId": "n7",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_second_header",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n208",
+      "parentId": "n207",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/classics",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n209",
+      "parentId": "n207",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_second_floor_container",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n210",
+      "parentId": "n209",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "View",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_second_floor_mask_grey",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n211",
+      "parentId": "n209",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/home_fragment_2_0_second_floor_view2",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n212",
+      "parentId": "n211",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/refresh_header",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n213",
+      "parentId": "n212",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/background",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n214",
+      "parentId": "n212",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/up_floor",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n215",
+      "parentId": "n214",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/background_up_floor",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n216",
+      "parentId": "n214",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ScrollView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/up_sv",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n217",
+      "parentId": "n216",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/second_floor_container",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n218",
+      "parentId": "n217",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n219",
+      "parentId": "n218",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RecyclerView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rv_floor",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n220",
+      "parentId": "n219",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/image",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n221",
+      "parentId": "n4",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rl_bottom",
+      "bounds": [
+        0,
+        2038,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n222",
+      "parentId": "n221",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/bottom_bar_background",
+      "bounds": [
+        0,
+        2038,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n223",
+      "parentId": "n221",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/iv_lingxi_fab",
+      "bounds": [
+        26,
+        2104,
+        189,
+        2267
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n224",
+      "parentId": "n221",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tab_layout",
+      "bounds": [
+        215,
+        2104,
+        1051,
+        2267
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n225",
+      "parentId": "n224",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        231,
+        2104,
+        402,
+        2250
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n226",
+      "parentId": "n225",
+      "text": null,
+      "desc": "首页",
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        231,
+        2104,
+        402,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n227",
+      "parentId": "n226",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/custom_tab_icon",
+      "bounds": [
+        231,
+        2104,
+        402,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n228",
+      "parentId": "n224",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        389,
+        2104,
+        560,
+        2250
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n229",
+      "parentId": "n228",
+      "text": null,
+      "desc": "通信",
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        389,
+        2104,
+        560,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n230",
+      "parentId": "n229",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/custom_tab_icon",
+      "bounds": [
+        389,
+        2104,
+        560,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n231",
+      "parentId": "n224",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        547,
+        2104,
+        718,
+        2250
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n232",
+      "parentId": "n231",
+      "text": null,
+      "desc": "移动爱购",
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        547,
+        2104,
+        718,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n233",
+      "parentId": "n232",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/custom_tab_icon",
+      "bounds": [
+        547,
+        2104,
+        718,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n234",
+      "parentId": "n224",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        705,
+        2104,
+        876,
+        2250
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n235",
+      "parentId": "n234",
+      "text": null,
+      "desc": "探索",
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        705,
+        2104,
+        876,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n236",
+      "parentId": "n235",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/custom_tab_icon",
+      "bounds": [
+        705,
+        2104,
+        876,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n237",
+      "parentId": "n224",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        863,
+        2104,
+        1034,
+        2250
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n238",
+      "parentId": "n237",
+      "text": null,
+      "desc": "我的",
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": null,
+      "bounds": [
+        863,
+        2104,
+        1034,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n239",
+      "parentId": "n238",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ImageView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/custom_tab_icon",
+      "bounds": [
+        863,
+        2104,
+        1034,
+        2250
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+id: com.greenpoint.android.mc10086.activity
+name: 中国移动
+version: 1.0.0
+api: 1
+packages: [com.greenpoint.android.mc10086.activity]
+author: catilgrass
+license: MIT
+description: 为中国移动 App 首页提供简化覆盖
+
+screens:
+  - id: cmcc_home
+    match:
+      allTextContains: ["通用流量剩余", "话费余额", "通用通话剩余"]
+    view:
+      title: 中国移动
+      subtitle:
+        extract:
+          select: { viewId: tv_info_account }
+          parse: text
+      metrics:
+        - id: balance
+          label: 话费余额
+          value:
+            extract:
+              select:
+                viewId: new_code_table_item_value
+                within: { viewId: new_code_table_point1 }
+              parse: number
+          unit: 元
+          precision: 2
+          tone: normal
+        - id: data
+          label: 通用流量剩余
+          value:
+            extract:
+              select:
+                viewId: new_code_table_item_value
+                within: { viewId: new_code_table_point0 }
+              parse: number
+          unit: GB
+          precision: 2
+          tone: normal
+        - id: voice
+          label: 通用通话剩余
+          value:
+            extract:
+              select:
+                viewId: new_code_table_item_value
+                within: { viewId: new_code_table_point2 }
+              parse: number
+          unit: 分钟
+          precision: 0
+          tone: normal
+      actions:
+        - id: topup
+          label: 充话费
+          icon: bolt
+          style: primary
+          steps:
+            - click: { viewId: new_code_table_btn_text1 }
+            - waitFor: { text: 充值中心, viewId: title_name_txt, timeout: 3000 }
+
+  - id: cmcc_recharge
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 请在原页面充值
+      subtitle: 点上方看原页面，自己核对金额
