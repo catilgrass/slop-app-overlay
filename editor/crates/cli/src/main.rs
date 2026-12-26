@@ -8,12 +8,13 @@
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{Cursor, Write};
+use std::marker::PhantomData;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use arg_picker::UnmatchedArgs;
 use arg_picker::consts::UNMATCHED;
 use arg_picker::prelude::*;
+use arg_picker::{PickerArg, PickerNames, UnmatchedArgs};
 use slop_core::{
     AuditScreen, Diagnostic, ModuleSummary, audit_module, parse_fixture_expectation, parse_module,
     parse_screen_model, release_version,
@@ -177,8 +178,11 @@ fn run_pack(args: &[String]) -> ExitCode {
 
 fn parse_validate_args(args: &[String]) -> Result<String, String> {
     let raw: Vec<&str> = args.iter().map(String::as_str).collect();
-    let (path, unmatched): (Option<String>, Option<UnmatchedArgs>) =
-        raw.to_picker().pick(arg![String]).pick(&UNMATCHED).unpack();
+    let (path, unmatched): (Option<String>, Option<UnmatchedArgs>) = raw
+        .to_picker()
+        .pick(positional_string())
+        .pick(&UNMATCHED)
+        .unpack();
     ensure_no_unmatched(unmatched)?;
     let path = path.ok_or_else(|| "missing module path".to_string())?;
     if path.is_empty() {
@@ -195,8 +199,8 @@ fn parse_pack_args(args: &[String]) -> Result<(String, Option<String>), String> 
         Option<UnmatchedArgs>,
     ) = raw
         .to_picker()
-        .pick(arg![String])
-        .pick(arg![output: Option<String>, 'o'])
+        .pick(positional_string())
+        .pick(pack_output())
         .or_default()
         .pick(&UNMATCHED)
         .unpack();
@@ -206,6 +210,27 @@ fn parse_pack_args(args: &[String]) -> Result<(String, Option<String>), String> 
         return Err("empty module path".to_string());
     }
     Ok((path, output.flatten()))
+}
+
+// The workspace enables mingling's picker feature, which redirects the `arg!` macro
+// through a crate this binary does not depend on.
+const fn positional_string<'a>() -> PickerArg<'a, String> {
+    PickerArg {
+        full: PickerNames::Borrowed(&[]),
+        short: None,
+        positional: true,
+        internal_type: PhantomData,
+    }
+}
+
+// The direct constructors keep this binary independent of that workspace feature union.
+const fn pack_output<'a>() -> PickerArg<'a, Option<String>> {
+    PickerArg {
+        full: PickerNames::Borrowed(&["output"]),
+        short: Some('o'),
+        positional: false,
+        internal_type: PhantomData,
+    }
 }
 
 fn ensure_no_unmatched(unmatched: Option<UnmatchedArgs>) -> Result<(), String> {
