@@ -1,16 +1,25 @@
-//! Read-only phone preview for a rendered fixture.
+//! Phone preview for rendered fixtures and interface screens.
 
+use std::rc::Rc;
+
+use gpui::App;
+use gpui::Window;
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
-    AnyElement, FontWeight, IntoElement, ParentElement as _, Styled as _, div, px, relative, rgb,
+    AnyElement, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
+    StatefulInteractiveElement as _, Styled as _, div, px, relative, rgb,
 };
 use gpui_component::Icon;
 use num_traits::ToPrimitive as _;
 use slop_core::{
-    ActionStyle, Layout, RenderAction, RenderMetric, RenderProgress, RenderView, Tone,
+    ActionStyle, Layout, RenderAction, RenderMetric, RenderProgress, RenderView, Tone, UiScreen,
+    UiSubtitle,
 };
 
 use crate::icons;
+
+/// Callback for selecting an action from an interactive preview.
+pub type PreviewActionHandler = Rc<dyn Fn(&str, &mut Window, &mut App)>;
 
 const PREVIEW_BG: u32 = 0xf6_f2e8;
 const PREVIEW_CARD: u32 = 0xff_ffff;
@@ -25,12 +34,66 @@ const PREVIEW_WHITE: u32 = 0xff_ffff;
 
 /// Renders one view as a read-only phone card.
 pub fn phone_preview(view: &RenderView) -> AnyElement {
+    preview(view, None)
+}
+
+/// Renders one view with clickable action controls.
+pub fn phone_preview_interactive(view: &RenderView, on_action: PreviewActionHandler) -> AnyElement {
+    preview(view, Some(on_action))
+}
+
+/// Renders a design preview with selectable action controls.
+pub fn ui_screen_preview_interactive(
+    screen: &UiScreen,
+    on_action: PreviewActionHandler,
+) -> AnyElement {
+    preview(&design_view(screen), Some(on_action))
+}
+
+fn design_view(screen: &UiScreen) -> RenderView {
+    RenderView {
+        title: screen.title.clone(),
+        subtitle: screen.subtitle.as_ref().map(|subtitle| match subtitle {
+            UiSubtitle::Literal(text) | UiSubtitle::Reference(text) => text.clone(),
+        }),
+        layout: screen.layout,
+        metrics: screen
+            .metrics
+            .iter()
+            .map(|metric| RenderMetric {
+                id: metric.id.clone(),
+                label: metric.label.clone(),
+                value: metric.value_ref.clone(),
+                unit: metric.unit.clone(),
+                precision: metric.precision,
+                tone: metric.tone,
+                progress: metric.progress.as_ref().map(|_| RenderProgress {
+                    current: 0.0,
+                    total: 1.0,
+                }),
+            })
+            .collect(),
+        actions: screen
+            .actions
+            .iter()
+            .map(|action| RenderAction {
+                id: action.id.clone(),
+                label: action.label.clone(),
+                icon: action.icon.clone(),
+                style: action.style,
+                hue: action.hue,
+            })
+            .collect(),
+    }
+}
+
+fn preview(view: &RenderView, on_action: Option<PreviewActionHandler>) -> AnyElement {
     let mut children = vec![preview_header(view)];
     if !view.metrics.is_empty() {
         children.push(metrics_section(view));
     }
     if !view.actions.is_empty() {
-        children.push(actions_section(view));
+        children.push(actions_section(view, on_action));
     }
     div()
         .flex()
@@ -135,25 +198,34 @@ fn progress_bar(progress: &RenderProgress) -> AnyElement {
         .into_any_element()
 }
 
-fn actions_section(view: &RenderView) -> AnyElement {
+fn actions_section(view: &RenderView, on_action: Option<PreviewActionHandler>) -> AnyElement {
     match view.layout {
         Layout::List => div()
             .flex()
             .flex_col()
             .gap(px(8.))
-            .children(view.actions.iter().map(action_tile))
+            .children(
+                view.actions
+                    .iter()
+                    .map(|action| action_tile(action, on_action.clone())),
+            )
             .into_any_element(),
-        Layout::Grid => grid_actions(&view.actions),
-        Layout::Pager => pager_actions(&view.actions),
+        Layout::Grid => grid_actions(&view.actions, on_action.as_ref()),
+        Layout::Pager => pager_actions(&view.actions, on_action),
     }
 }
 
-fn grid_actions(actions: &[RenderAction]) -> AnyElement {
+fn grid_actions(actions: &[RenderAction], on_action: Option<&PreviewActionHandler>) -> AnyElement {
     let mut rows = Vec::new();
     for chunk in actions.chunks(3) {
         let mut cells = chunk
             .iter()
-            .map(|action| div().flex_1().child(action_tile(action)).into_any_element())
+            .map(|action| {
+                div()
+                    .flex_1()
+                    .child(action_tile(action, on_action.cloned()))
+                    .into_any_element()
+            })
             .collect::<Vec<_>>();
         for _ in chunk.len()..3 {
             cells.push(div().flex_1().into_any_element());
@@ -175,7 +247,7 @@ fn grid_actions(actions: &[RenderAction]) -> AnyElement {
         .into_any_element()
 }
 
-fn pager_actions(actions: &[RenderAction]) -> AnyElement {
+fn pager_actions(actions: &[RenderAction], on_action: Option<PreviewActionHandler>) -> AnyElement {
     let Some(first) = actions.first() else {
         return div().into_any_element();
     };
@@ -193,7 +265,7 @@ fn pager_actions(actions: &[RenderAction]) -> AnyElement {
         .flex()
         .flex_col()
         .gap(px(6.))
-        .child(action_tile(first))
+        .child(action_tile(first, on_action))
         .child(
             div()
                 .flex()
@@ -212,7 +284,7 @@ fn pager_actions(actions: &[RenderAction]) -> AnyElement {
         .into_any_element()
 }
 
-fn action_tile(action: &RenderAction) -> AnyElement {
+fn action_tile(action: &RenderAction, on_action: Option<PreviewActionHandler>) -> AnyElement {
     let (background, foreground) = action_colors(action);
     let base = div()
         .flex()
@@ -231,14 +303,25 @@ fn action_tile(action: &RenderAction) -> AnyElement {
     } else {
         base
     };
-    styled
+    let tile = styled
         .child(
             action_icon(&action.icon)
                 .size(px(16.))
                 .text_color(rgb(foreground)),
         )
-        .child(action.label.clone())
-        .into_any_element()
+        .child(action.label.clone());
+    match on_action {
+        Some(on_action) => {
+            let action_id = action.id.clone();
+            tile.id(action_id.clone())
+                .cursor_pointer()
+                .on_click(move |_event, window, cx| {
+                    on_action(&action_id, window, cx);
+                })
+                .into_any_element()
+        }
+        None => tile.into_any_element(),
+    }
 }
 
 fn action_colors(action: &RenderAction) -> (u32, u32) {
@@ -256,6 +339,12 @@ fn action_colors(action: &RenderAction) -> (u32, u32) {
     };
     let background = hsv_color(hue, saturation, value);
     (background, readable_foreground(background))
+}
+
+/// Returns the primary-style button color for an action hue.
+#[must_use]
+pub fn hue_color(hue: u16) -> u32 {
+    hsv_color(hue, 196, 224)
 }
 
 fn hsv_color(hue: u16, saturation: u16, value: u16) -> u32 {
@@ -292,7 +381,8 @@ const fn readable_foreground(color: u32) -> u32 {
     }
 }
 
-fn action_icon(name: &str) -> Icon {
+/// Returns the editor icon for a host action icon name.
+pub fn action_icon(name: &str) -> Icon {
     match name {
         "phone" => icons::phone(),
         "chat" => icons::chat_circle(),

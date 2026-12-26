@@ -15,6 +15,10 @@ if (Test-Path -LiteralPath (Join-Path $root "editor/Cargo.toml")) {
 
 Push-Location -LiteralPath $workspace
 try {
+    & cargo build -p slop-ovl
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
     & cargo run -p slop-editor
     $code = $LASTEXITCODE
 } finally {

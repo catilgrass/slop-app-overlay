@@ -16,4 +16,5 @@ else
   cd "$root"
 fi
 
+cargo build -p slop-ovl
 exec cargo run -p slop-editor
