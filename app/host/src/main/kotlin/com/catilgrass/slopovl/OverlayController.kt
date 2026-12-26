@@ -3,6 +3,7 @@ package com.catilgrass.slopovl
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.os.Build
@@ -483,6 +484,9 @@ internal class OverlayController(
     }
 
     private fun buildPage(spec: OverlaySpec, geometry: PageGeometry): BuiltPage {
+        val contentWidth =
+            (geometry.panelWidth - 2 * service.dp(UiTokens.PAGE_PADDING_DP))
+                .coerceAtLeast(service.dp(160))
         val panel =
             LinearLayout(service).apply {
                 orientation = LinearLayout.VERTICAL
@@ -506,17 +510,22 @@ internal class OverlayController(
             ),
         )
         if (!centered) {
+            val inlineSubtitle =
+                spec.subtitle != null &&
+                    titleFitsInline(spec.title, spec.subtitle, contentWidth)
             panel.addView(
                 buildTitleBlock(
                     spec.title,
                     spec.subtitle,
                     centered = false,
+                    inlineSubtitle = inlineSubtitle,
+                    subtitleSizeSp = UiTokens.META_SP,
                 ),
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ).apply {
-                    topMargin = service.dp(8)
+                    topMargin = service.dp(4)
                 },
             )
         }
@@ -542,7 +551,7 @@ internal class OverlayController(
             messageView = card.message
             progressView = card.progress
         } else {
-            addMetrics(content, spec.metrics)
+            addMetrics(content, spec.metrics, contentWidth)
             if (spec.message != null) {
                 val message = buildMessage(spec.message, centered = false)
                 content.addView(
@@ -554,7 +563,7 @@ internal class OverlayController(
                 )
                 messageView = message
             }
-            addActions(content, spec.actions, spec.layout)
+            addActions(content, spec.actions, spec.layout, contentWidth)
             addContentButtons(content, spec.contentButtons)
         }
         scroll.addView(
@@ -576,7 +585,7 @@ internal class OverlayController(
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = service.dp(UiTokens.GAP_DP) },
+                ).apply { topMargin = service.dp(UiTokens.COMPACT_GAP_DP) },
             )
         }
         panel.measure(
@@ -633,7 +642,7 @@ internal class OverlayController(
         description: String,
         onClick: () -> Unit,
     ): FrameLayout {
-        val size = service.dp(UiTokens.TOUCH_DP)
+        val size = service.dp(UiTokens.NAV_TOUCH_DP)
         val root =
             FrameLayout(service).apply {
                 minimumWidth = size
@@ -648,10 +657,10 @@ internal class OverlayController(
                 setOnClickListener { onClick() }
             }
         root.addView(
-            service.iconView(icon, Palette.PRIMARY, 28),
+            service.iconView(icon, Palette.PRIMARY, UiTokens.NAV_ICON_DP),
             FrameLayout.LayoutParams(
-                service.dp(28),
-                service.dp(28),
+                service.dp(UiTokens.NAV_ICON_DP),
+                service.dp(UiTokens.NAV_ICON_DP),
                 Gravity.CENTER,
             ),
         )
@@ -662,34 +671,84 @@ internal class OverlayController(
         title: String,
         subtitle: String?,
         centered: Boolean,
+        inlineSubtitle: Boolean = false,
+        subtitleSizeSp: Float = UiTokens.BODY_SP,
     ): LinearLayout {
         val block =
             LinearLayout(service).apply {
                 orientation = LinearLayout.VERTICAL
                 if (centered) gravity = Gravity.CENTER_HORIZONTAL
             }
-        block.addView(
+        val titleView =
             service.textView(title, UiTokens.PAGE_TITLE_SP, Palette.FG, bold = true).apply {
                 if (centered) gravity = Gravity.CENTER
-            },
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-            ),
-        )
-        if (subtitle != null) {
+            }
+        if (inlineSubtitle && subtitle != null) {
+            val subtitleView =
+                service.textView(subtitle, subtitleSizeSp, Palette.MUTED).apply {
+                    gravity = Gravity.END
+                }
+            val row =
+                LinearLayout(service).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+            row.addView(
+                titleView,
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            row.addView(
+                subtitleView,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { marginStart = service.dp(UiTokens.COMPACT_GAP_DP) },
+            )
             block.addView(
-                service.textView(subtitle, UiTokens.BODY_SP, Palette.MUTED).apply {
-                    if (centered) gravity = Gravity.CENTER
-                    setLineSpacing(0f, 1.15f)
-                },
+                row,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = service.dp(8) },
+                ),
             )
+        } else {
+            block.addView(
+                titleView,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+            if (subtitle != null) {
+                block.addView(
+                    service.textView(subtitle, subtitleSizeSp, Palette.MUTED).apply {
+                        if (centered) gravity = Gravity.CENTER
+                        setLineSpacing(0f, 1.15f)
+                    },
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = service.dp(4) },
+                )
+            }
         }
         return block
+    }
+
+    private fun titleFitsInline(title: String, subtitle: String, availableWidth: Int): Boolean {
+        val titlePaint =
+            Paint().apply {
+                typeface = HostFonts.bold(service)
+                textSize = service.sp(UiTokens.PAGE_TITLE_SP)
+            }
+        val subtitlePaint =
+            Paint().apply {
+                typeface = HostFonts.regular(service)
+                textSize = service.sp(UiTokens.META_SP)
+            }
+        val gap = service.dp(UiTokens.COMPACT_GAP_DP)
+        return titlePaint.measureText(title) + subtitlePaint.measureText(subtitle) + gap <=
+            availableWidth
     }
 
     private fun buildMessage(text: String, centered: Boolean): TextView =
@@ -783,14 +842,14 @@ internal class OverlayController(
                     detail = null,
                     icon = button.icon,
                     style = button.style,
-                    horizontal = false,
+                    horizontal = true,
                     textSizeSp = UiTokens.BODY_SP,
-                    iconSizeDp = 24,
+                    iconSizeDp = 20,
                     paddingHorizontalDp = 8,
                     paddingVerticalDp = 6,
                     onClick = button.onClick,
                 )
-            view.minimumHeight = service.dp(UiTokens.PRIMARY_TOUCH_DP)
+            view.minimumHeight = service.dp(UiTokens.BOTTOM_ACTION_HEIGHT_DP)
             bar.addView(
                 view,
                 LinearLayout.LayoutParams(
@@ -798,74 +857,78 @@ internal class OverlayController(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     1f,
                 ).apply {
-                    setMargins(
-                        service.dp(6),
-                        service.dp(6),
-                        service.dp(6),
-                        service.dp(6),
-                    )
+                    setMargins(service.dp(4), service.dp(4), service.dp(4), service.dp(4))
                 },
             )
         }
         return bar
     }
 
-    private fun addMetrics(container: LinearLayout, metrics: List<RenderMetric>) {
+    private fun addMetrics(
+        container: LinearLayout,
+        metrics: List<RenderMetric>,
+        contentWidth: Int,
+    ) {
         if (metrics.isEmpty()) return
-        // Three 22sp labels and values do not fit three columns on a 360dp phone.
-        val widthDp =
-            service.resources.displayMetrics.widthPixels / service.resources.displayMetrics.density
+        val density = service.resources.displayMetrics.density
+        val cellWidthDp = ((contentWidth - service.dp(16)) / density) / 3f
+        val fontScale = service.resources.configuration.fontScale
         val perRow =
             when {
-                metrics.size <= 1 -> 1
-                metrics.size == 2 -> 2
-                metrics.size == 3 && widthDp >= 600f -> 3
+                metrics.size <= 2 -> metrics.size
+                metrics.size == 3 && fontScale <= 1.2f && cellWidthDp >= 100f -> 3
                 else -> 2
             }
         var index = 0
+        var firstRow = true
         while (index < metrics.size) {
-            val row =
+            val end = minOf(index + perRow, metrics.size)
+            val strip =
                 LinearLayout(service).apply {
                     orientation = LinearLayout.HORIZONTAL
+                    setPadding(
+                        service.dp(8),
+                        service.dp(10),
+                        service.dp(8),
+                        service.dp(10),
+                    )
+                    background =
+                        service.roundedDrawable(
+                            Palette.CARD,
+                            UiTokens.CARD_RADIUS_DP,
+                            Palette.BORDER,
+                            1,
+                        )
                 }
-            val end = minOf(index + perRow, metrics.size)
-            val count = end - index
             for (position in index until end) {
-                row.addView(
-                    buildMetric(metrics[position]),
+                strip.addView(
+                    buildMetricCell(metrics[position]),
                     LinearLayout.LayoutParams(
                         0,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
-                        // An odd final card takes the full row instead of leaving a hole.
-                        if (count == 1 && perRow > 1) 2f else 1f,
-                    ).apply {
-                        setMargins(service.dp(6), service.dp(6), service.dp(6), service.dp(6))
-                    },
+                        1f,
+                    ),
                 )
             }
             container.addView(
-                row,
+                strip,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ),
+                ).apply {
+                    topMargin = service.dp(if (firstRow) 12 else UiTokens.COMPACT_GAP_DP)
+                },
             )
+            firstRow = false
             index = end
         }
     }
 
-    private fun buildMetric(metric: RenderMetric): LinearLayout {
-        val card =
+    private fun buildMetricCell(metric: RenderMetric): LinearLayout {
+        val cell =
             LinearLayout(service).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(service.dp(8), service.dp(12), service.dp(8), service.dp(12))
-                background =
-                    service.roundedDrawable(
-                        Palette.CARD,
-                        UiTokens.CARD_RADIUS_DP,
-                        Palette.BORDER,
-                        1,
-                    )
+                gravity = Gravity.CENTER_HORIZONTAL
                 isFocusable = true
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                 contentDescription =
@@ -874,10 +937,12 @@ internal class OverlayController(
                         .joinToString(" ")
             }
         val label =
-            service.textView(metric.label, UiTokens.BODY_SP, Palette.MUTED).apply {
+            service.textView(metric.label, UiTokens.METRIC_LABEL_SP, Palette.MUTED).apply {
+                gravity = Gravity.CENTER
+                maxLines = 2
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-        card.addView(
+        cell.addView(
             label,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -917,18 +982,20 @@ internal class OverlayController(
         }
         val value =
             TextView(service).apply {
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.METRIC_VALUE_SP)
                 setTextColor(Palette.FG)
                 typeface = HostFonts.regular(service)
                 this.text = spanned
+                gravity = Gravity.CENTER
+                includeFontPadding = false
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-        card.addView(
+        cell.addView(
             value,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = service.dp(4) },
+            ).apply { topMargin = service.dp(2) },
         )
         val progress = metric.progress?.takeIf { it.total > 0.0 }
         if (progress != null) {
@@ -942,33 +1009,41 @@ internal class OverlayController(
                     progressBackgroundTintList = ColorStateList.valueOf(Palette.BORDER)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
-            card.addView(
+            cell.addView(
                 bar,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    service.dp(16),
-                ).apply { topMargin = service.dp(8) },
-            )
-        } else {
-            // Keep cards in the same row aligned whether or not they carry a bar.
-            card.addView(
-                View(service),
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    service.dp(16),
-                ).apply { topMargin = service.dp(8) },
+                    service.dp(6),
+                ).apply { topMargin = service.dp(6) },
             )
         }
-        return card
+        return cell
+    }
+
+    private fun fitGridLabelSize(label: String, maxWidthPx: Int, maxSizeSp: Float): Float {
+        val paint =
+            Paint().apply {
+                typeface = HostFonts.bold(service)
+                textSize = service.sp(maxSizeSp)
+            }
+        val measured = paint.measureText(label)
+        if (measured <= maxWidthPx) return maxSizeSp
+        val minSizeSp = 12f
+        return (maxSizeSp * (maxWidthPx.toFloat() / measured))
+            .coerceIn(minSizeSp, maxSizeSp)
     }
 
     private fun addActions(
         container: LinearLayout,
         actions: List<OverlayAction>,
         layout: Layout,
+        contentWidth: Int,
     ) {
         if (actions.isEmpty()) return
         if (layout == Layout.Grid) {
+            val labelWidth =
+                ((contentWidth - service.dp(24)) / 3 - service.dp(8))
+                    .coerceAtLeast(service.dp(40))
             var index = 0
             while (index < actions.size) {
                 val row =
@@ -988,16 +1063,23 @@ internal class OverlayController(
                             buildButton(
                                 label = action.label,
                                 detail = action.detail,
-                                icon = action.icon,
+                                // Grid actions are homogeneous choices; repeated icons add noise.
+                                icon = null,
                                 style = action.style,
                                 horizontal = false,
-                                textSizeSp = UiTokens.BODY_SP,
-                                iconSizeDp = 24,
+                                textSizeSp =
+                                    fitGridLabelSize(
+                                        action.label,
+                                        (labelWidth - service.dp(2)).coerceAtLeast(1),
+                                        UiTokens.BODY_SP,
+                                    ),
+                                iconSizeDp = 18,
                                 paddingHorizontalDp = 4,
                                 paddingVerticalDp = 6,
+                                fitLabel = true,
                                 onClick = action.onClick,
                             )
-                        view.minimumHeight = service.dp(96)
+                        view.minimumHeight = service.dp(UiTokens.TOUCH_DP)
                         row.addView(
                             view,
                             LinearLayout.LayoutParams(
@@ -1005,12 +1087,7 @@ internal class OverlayController(
                                 LinearLayout.LayoutParams.WRAP_CONTENT,
                                 1f,
                             ).apply {
-                                setMargins(
-                                    service.dp(6),
-                                    service.dp(6),
-                                    service.dp(6),
-                                    service.dp(6),
-                                )
+                                setMargins(service.dp(4), 0, service.dp(4), 0)
                             },
                         )
                     }
@@ -1021,7 +1098,7 @@ internal class OverlayController(
                     LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
-                    ).apply { topMargin = service.dp(6) },
+                    ).apply { topMargin = service.dp(UiTokens.COMPACT_GAP_DP) },
                 )
                 index += 3
             }
@@ -1035,18 +1112,25 @@ internal class OverlayController(
                         style = action.style,
                         horizontal = true,
                         textSizeSp = UiTokens.ACTION_LABEL_SP,
-                        iconSizeDp = 28,
-                        paddingHorizontalDp = 18,
-                        paddingVerticalDp = 10,
+                        iconSizeDp = 22,
+                        paddingHorizontalDp = 14,
+                        paddingVerticalDp = 8,
                         onClick = action.onClick,
                     )
-                view.minimumHeight = service.dp(if (action.detail != null) 96 else 84)
+                view.minimumHeight =
+                    service.dp(
+                        if (action.detail != null) {
+                            UiTokens.DETAIL_ACTION_HEIGHT_DP
+                        } else {
+                            UiTokens.ACTION_HEIGHT_DP
+                        },
+                    )
                 container.addView(
                     view,
                     LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT,
-                    ).apply { topMargin = service.dp(UiTokens.GAP_DP) },
+                    ).apply { topMargin = service.dp(UiTokens.COMPACT_GAP_DP) },
                 )
             }
         }
@@ -1064,18 +1148,18 @@ internal class OverlayController(
                     style = button.style,
                     horizontal = true,
                     textSizeSp = UiTokens.ACTION_LABEL_SP,
-                    iconSizeDp = 26,
-                    paddingHorizontalDp = 16,
-                    paddingVerticalDp = 10,
+                    iconSizeDp = 22,
+                    paddingHorizontalDp = 14,
+                    paddingVerticalDp = 8,
                     onClick = button.onClick,
                 )
-            view.minimumHeight = service.dp(84)
+            view.minimumHeight = service.dp(UiTokens.ACTION_HEIGHT_DP)
             container.addView(
                 view,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = service.dp(16) },
+                ).apply { topMargin = service.dp(12) },
             )
             return
         }
@@ -1092,12 +1176,12 @@ internal class OverlayController(
                     style = button.style,
                     horizontal = true,
                     textSizeSp = UiTokens.ACTION_LABEL_SP,
-                    iconSizeDp = 26,
+                    iconSizeDp = 22,
                     paddingHorizontalDp = 8,
-                    paddingVerticalDp = 10,
+                    paddingVerticalDp = 8,
                     onClick = button.onClick,
                 )
-            view.minimumHeight = service.dp(84)
+            view.minimumHeight = service.dp(UiTokens.ACTION_HEIGHT_DP)
             row.addView(
                 view,
                 LinearLayout.LayoutParams(
@@ -1105,7 +1189,7 @@ internal class OverlayController(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     1f,
                 ).apply {
-                    setMargins(service.dp(6), service.dp(6), service.dp(6), service.dp(6))
+                    setMargins(service.dp(4), 0, service.dp(4), 0)
                 },
             )
         }
@@ -1114,7 +1198,7 @@ internal class OverlayController(
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = service.dp(UiTokens.GAP_DP) },
+            ).apply { topMargin = service.dp(UiTokens.COMPACT_GAP_DP) },
         )
     }
 
@@ -1128,6 +1212,7 @@ internal class OverlayController(
         iconSizeDp: Int,
         paddingHorizontalDp: Int,
         paddingVerticalDp: Int,
+        fitLabel: Boolean = false,
         onClick: () -> Unit,
     ): LinearLayout {
         val normalStart: Int
@@ -1209,9 +1294,9 @@ internal class OverlayController(
                     service.dp(iconSizeDp),
                 ).apply {
                     if (horizontal) {
-                        marginEnd = service.dp(10)
+                        marginEnd = service.dp(UiTokens.COMPACT_GAP_DP)
                     } else {
-                        bottomMargin = service.dp(4)
+                        bottomMargin = service.dp(UiTokens.COMPACT_GAP_DP)
                     }
                 },
             )
@@ -1220,12 +1305,19 @@ internal class OverlayController(
             service.textView(label, textSizeSp, textColor, bold = true).apply {
                 gravity = Gravity.CENTER
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                if (fitLabel) {
+                    isSingleLine = true
+                }
             }
         if (detail == null) {
             root.addView(
                 labelView,
                 LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    if (fitLabel) {
+                        LinearLayout.LayoutParams.MATCH_PARENT
+                    } else {
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    },
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                 ),
             )
@@ -1243,7 +1335,7 @@ internal class OverlayController(
                 ),
             )
             val detailView =
-                service.textView(detail, UiTokens.BODY_SP, detailColor).apply {
+                service.textView(detail, UiTokens.META_SP, detailColor).apply {
                     gravity = Gravity.CENTER
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 }

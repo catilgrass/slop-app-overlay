@@ -46,10 +46,19 @@ internal object Palette {
 internal object UiTokens {
     const val BODY_SP = 22f
     const val SECTION_SP = 24f
-    const val PAGE_TITLE_SP = 30f
-    const val ACTION_LABEL_SP = 24f
+    const val PAGE_TITLE_SP = 28f
+    const val ACTION_LABEL_SP = 22f
+    const val META_SP = 18f
+    const val METRIC_LABEL_SP = 15f
+    const val METRIC_VALUE_SP = 18f
     const val HINT_SP = 16f
     const val TOUCH_DP = 64
+    const val NAV_TOUCH_DP = 56
+    const val NAV_ICON_DP = 24
+    const val ACTION_HEIGHT_DP = 68
+    const val DETAIL_ACTION_HEIGHT_DP = 80
+    const val BOTTOM_ACTION_HEIGHT_DP = 64
+    const val COMPACT_GAP_DP = 8
     const val PRIMARY_TOUCH_DP = 72
     const val GAP_DP = 12
     const val PAGE_PADDING_DP = 16
@@ -68,6 +77,13 @@ internal object UiTokens {
 
 internal fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
+internal fun Context.sp(value: Float): Float =
+    TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_SP,
+        value,
+        resources.displayMetrics,
+    )
+
 internal fun Context.textView(
     text: String,
     sizeSp: Float,
@@ -79,6 +95,7 @@ internal fun Context.textView(
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
         setTextColor(color)
         typeface = HostFonts.typeface(this@textView, bold)
+        includeFontPadding = false
     }
 
 internal fun Context.roundedDrawable(
