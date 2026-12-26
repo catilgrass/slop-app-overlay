@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - Show automation progress, the current step and explicit action phases while an action runs
 - Add link install through the system browser, with a review screen, overlap checks and preserved disabled state
 - Add pager layouts, hue-only action colors and target-app navigation
+- Add the `slop-ovl` project CLI for setup, fixture runs, tests, builds and ADB installation
 
 ### Changed
 
