@@ -130,11 +130,19 @@ cargo run -p slop-ovl -- install com.example.slop --serial PHONE_SERIAL
 `slop-ovl --help` lists global output flags such as `--json`, `--quiet`,
 `--verbose`, `--no-pager`, `--no-log` and `--no-color`.
 
-The desktop editor opens in visual mode. It edits the selected screen's
-`ui.xml` fields, including title, subtitle, layout, metric labels, data keys,
-units, tone and precision, action labels, icons, styles and hue. When a fixture
-matches the screen, the preview uses its real render; otherwise it shows a
-design preview. Saving or starting a project command writes `ui.xml` in
+The desktop editor starts with a project list stored in
+`~/.config/sovl/editor.projects.yaml`. `Create project` opens the system folder
+picker for an empty folder and runs `slop-ovl create`; `Import project` adds an
+existing project folder to the list. A project row can remove its list record
+or delete the project files after confirmation. Open a row to load that project
+in the editor, and use the header back button to return. The editor does not
+open the current directory automatically.
+
+After a project opens, the editor starts in visual mode. It edits the selected
+screen's `ui.xml` fields, including title, subtitle, layout, metric labels, data
+keys, units, tone and precision, action labels, icons, styles and hue. When a
+fixture matches the screen, the preview uses its real render; otherwise it
+shows a design preview. Saving or starting a project command writes `ui.xml` in
 canonical form. This keeps confirmation blocks, progress bindings and
 unexposed fields, but drops XML comments and the previous formatting. Add or
 remove screens and actions, confirmation dialog text, progress bindings and

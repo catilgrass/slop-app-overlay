@@ -2,7 +2,7 @@
 
 ## Introduction
 
-The GPUI desktop editor for Slop App Overlay modules. It opens in visual mode to edit interface screens in `ui.xml`, keeps a source mode for YAML and XML with syntax highlighting, lists project modules, shows validation diagnostics and previews fixture renders. Project commands for fixture runs, tests, builds and ADB installation are invoked through `slop-ovl`.
+The GPUI desktop editor for Slop App Overlay modules. It starts with a project list stored in `~/.config/sovl/editor.projects.yaml`, and uses the system folder picker to create projects through `slop-ovl` and to import existing projects. It opens a selected project in visual mode to edit interface screens in `ui.xml`, keeps a source mode for YAML and XML with syntax highlighting, lists project modules, shows validation diagnostics and previews fixture renders. Project commands for fixture runs, tests, builds and ADB installation are invoked through `slop-ovl`.
 
 ## Boundary
 
