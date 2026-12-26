@@ -19,6 +19,7 @@ All notable changes to this project will be documented in this file.
 - Move module interfaces into `ui.xml` and keep behavior in `module.yaml`; inline YAML views no longer load
 - Raise host text and touch targets, keep system bars visible, require an explicit help tap, place recognition and opening hints beside the help control, use a compact floating panel with inline icons, KPI strips and label-only grids that keep module boards within the viewport, add icon-only navigation, and streamline the settings screen
 - Trim the demo and China Mobile module screens to direct titles and necessary subtitles
+- Replace the bottom original-page control with 联系家人
 
 ### Fixed
 
