@@ -846,6 +846,7 @@ class MainActivity : Activity() {
             box,
             "模块只能在声明过的页面显示大字按钮。密码页、银行、支付和应用商店会自动收起，只留“叫家人”。",
         )
+        paragraph(box, "部分图标来自 Google Material Icons，许可证为 Apache 2.0。")
         paragraph(box, "版本：${BuildConfig.VERSION_NAME}")
     }
 
