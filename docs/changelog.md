@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 - Add `notTextContains` to selectors and screen matching
 - Show automation progress, the current step and explicit action phases while an action runs
 - Add link install through the system browser, with a review screen, overlap checks and preserved disabled state
+- Add pager layouts, hue-only action colors and target-app navigation
 
 ### Changed
 
