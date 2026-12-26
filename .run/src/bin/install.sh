@@ -4,6 +4,7 @@ set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 host_package="com.catilgrass.slopovl"
 host_service="com.catilgrass.slopovl/com.catilgrass.slopovl.SlopAccessibilityService"
+host_service_short="com.catilgrass.slopovl/.SlopAccessibilityService"
 
 if [[ $# -gt 1 ]]; then
   printf 'Usage: %s [ADB_SERIAL]\n' "${BASH_SOURCE[0]}" >&2
@@ -46,7 +47,8 @@ shares_accessibility=0
 if [[ "$accessibility_enabled" == "1" && -n "$enabled_services" && "$enabled_services" != "null" ]]; then
   IFS=':' read -r -a services <<< "$enabled_services"
   for service in "${services[@]}"; do
-    if [[ "$service" == "$host_service" ]]; then
+    # Android may persist the accessibility component with an abbreviated class name.
+    if [[ "$service" == "$host_service" || "$service" == "$host_service_short" ]]; then
       was_enabled=1
     elif [[ -n "$service" ]]; then
       shares_accessibility=1

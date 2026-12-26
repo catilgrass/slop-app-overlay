@@ -13,6 +13,7 @@ function Fail {
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "../../..")).Path
 $hostPackage = "com.catilgrass.slopovl"
 $hostService = "com.catilgrass.slopovl/com.catilgrass.slopovl.SlopAccessibilityService"
+$hostServiceShort = "com.catilgrass.slopovl/.SlopAccessibilityService"
 
 if (-not (Get-Command adb -ErrorAction SilentlyContinue)) {
     Fail "adb was not found on PATH. Install the Android platform tools."
@@ -63,7 +64,8 @@ $wasEnabled = $false
 $sharesAccessibility = $false
 if (($accessibilityEnabled -eq "1") -and $enabledServices -and ($enabledServices -ne "null")) {
     foreach ($service in ($enabledServices -split ":")) {
-        if ($service -eq $hostService) {
+        # Android may persist the accessibility component with an abbreviated class name.
+        if (($service -eq $hostService) -or ($service -eq $hostServiceShort)) {
             $wasEnabled = $true
         } elseif ($service.Trim().Length -gt 0) {
             $sharesAccessibility = $true
