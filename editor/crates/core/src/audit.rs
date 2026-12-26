@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::diagnostic::Diagnostic;
 use crate::parse_screen::ScreenModel;
 use crate::protocol::{
-    ModuleDefinition, ScreenDefinition, ScreenMatch, Selector, State, Step, ValueSource,
+    AuditSelector, ModuleDefinition, ScreenDefinition, ScreenMatch, Selector, State,
 };
 
 /// One named screen snapshot used while auditing selectors.
@@ -24,7 +24,7 @@ pub struct AuditScreen {
 pub fn audit_module(module: &ModuleDefinition, screens: &[AuditScreen]) -> Vec<Diagnostic> {
     let mut warnings = Vec::new();
     audit_reachability(module, &mut warnings);
-    audit_selectors(module, screens, &mut warnings);
+    audit_selectors(&module.audit_selectors, screens, &mut warnings);
     warnings
 }
 
@@ -221,93 +221,12 @@ fn state_value_eq(left: &Value, right: &Value) -> bool {
 }
 
 fn audit_selectors(
-    module: &ModuleDefinition,
+    selectors: &[AuditSelector],
     screens: &[AuditScreen],
     warnings: &mut Vec<Diagnostic>,
 ) {
-    for (screen_index, screen) in module.screens.iter().enumerate() {
-        let Some(view) = &screen.view else {
-            continue;
-        };
-        if let Some(subtitle) = &view.subtitle {
-            check_value_source(
-                subtitle,
-                &format!("screens[{screen_index}].view.subtitle"),
-                screens,
-                warnings,
-            );
-        }
-        for (metric_index, metric) in view.metrics.iter().enumerate() {
-            check_value_source(
-                &metric.value,
-                &format!("screens[{screen_index}].view.metrics[{metric_index}].value"),
-                screens,
-                warnings,
-            );
-            if let Some(progress) = &metric.progress {
-                let base = format!("screens[{screen_index}].view.metrics[{metric_index}].progress");
-                check_value_source(
-                    &progress.current,
-                    &format!("{base}.current"),
-                    screens,
-                    warnings,
-                );
-                check_value_source(&progress.total, &format!("{base}.total"), screens, warnings);
-            }
-        }
-        for (action_index, action) in view.actions.iter().enumerate() {
-            for (step_index, step) in action.steps.iter().enumerate() {
-                check_step(
-                    step,
-                    &format!(
-                        "screens[{screen_index}].view.actions[{action_index}].steps[{step_index}]"
-                    ),
-                    screens,
-                    warnings,
-                );
-            }
-        }
-    }
-}
-
-fn check_value_source(
-    source: &ValueSource,
-    path: &str,
-    screens: &[AuditScreen],
-    warnings: &mut Vec<Diagnostic>,
-) {
-    if let ValueSource::Extract { selector, .. } = source {
-        check_selector(
-            selector,
-            &format!("{path}.extract.select"),
-            screens,
-            warnings,
-        );
-    }
-}
-
-fn check_step(step: &Step, path: &str, screens: &[AuditScreen], warnings: &mut Vec<Diagnostic>) {
-    match step {
-        Step::Click { select } => {
-            check_selector(select, &format!("{path}.click"), screens, warnings);
-        }
-        Step::Tap {
-            select: Some(select),
-            ..
-        } => {
-            check_selector(select, &format!("{path}.tap"), screens, warnings);
-        }
-        Step::WaitFor { select, .. } => {
-            check_selector(select, &format!("{path}.waitFor"), screens, warnings);
-        }
-        Step::Scroll { select, .. } => {
-            check_selector(select, &format!("{path}.scroll"), screens, warnings);
-        }
-        Step::Tap { select: None, .. }
-        | Step::Back
-        | Step::Wait { .. }
-        | Step::Call { .. }
-        | Step::OpenUri { .. } => {}
+    for entry in selectors {
+        check_selector(&entry.selector, &entry.path, screens, warnings);
     }
 }
 
@@ -382,8 +301,8 @@ mod tests {
         ]
     }"#;
 
-    fn parse_valid_module(yaml: &str) -> ModuleDefinition {
-        let result = parse_module(yaml);
+    fn parse_valid_module(yaml: &str, ui: &str) -> ModuleDefinition {
+        let result = parse_module(yaml, ui);
         // PANIC: test modules must be valid; the errors identify the broken test input.
         let Some(module) = result.module else {
             panic!("test module has errors: {:?}", result.errors);
@@ -405,12 +324,18 @@ license: MIT
 description: Audit test
 screens:
   - id: first
+    ui: first
     match: { text: 继续 }
-    view: { title: 第一页 }
   - id: second
+    ui: second
     match: { text: 继续 }
-    view: { title: 第二页 }
 ",
+            r#"
+<ui>
+  <screen id="first"><header title="第一页"/></screen>
+  <screen id="second"><header title="第二页"/></screen>
+</ui>
+"#,
         );
         let warnings = audit_module(&module, &[]);
         assert!(warnings.iter().any(|warning| {
@@ -433,19 +358,27 @@ license: MIT
 description: Audit test
 screens:
   - id: home
+    ui: home
     match: { text: 首页 }
-    view:
-      title: 首页
-      actions:
-        - id: start
-          label: 开始
-          icon: phone
-          state: { flow: start }
+    actions:
+      - id: start
+        state: { flow: start }
   - id: done
+    ui: done
     whenState: { flow: done }
     match: { text: 完成 }
-    view: { title: 完成 }
 ",
+            r#"
+<ui>
+  <screen id="home">
+    <header title="首页"/>
+    <actions layout="list">
+      <action id="start" label="开始" icon="phone"/>
+    </actions>
+  </screen>
+  <screen id="done"><header title="完成"/></screen>
+</ui>
+"#,
         );
         let warnings = audit_module(&module, &[]);
         assert!(warnings.iter().any(|warning| {
@@ -468,14 +401,22 @@ license: MIT
 description: Audit test
 screens:
   - id: home
+    ui: home
     match: { text: 继续 }
-    view:
-      title: Home
-      subtitle:
-        extract:
-          select: { text: 继续 }
-          parse: text
+    data:
+      - id: subtitle
+        value:
+          extract:
+            select: { text: 继续 }
+            parse: text
 ",
+            r#"
+<ui>
+  <screen id="home">
+    <header title="Home" subtitleRef="subtitle"/>
+  </screen>
+</ui>
+"#,
         );
         // UNWRAP: the embedded screen is a valid snapshot for this test.
         let screen = parse_screen_model(SCREEN_WITH_TWO_MATCHES).expect("valid screen");
@@ -485,7 +426,7 @@ screens:
         }];
         let warnings = audit_module(&module, &screens);
         assert!(warnings.iter().any(|warning| {
-            warning.path == "screens[0].view.subtitle.extract.select"
+            warning.path == "screens[0].data[0].value.extract.select"
                 && warning.message.contains("matches 2 nodes")
         }));
     }

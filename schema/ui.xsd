@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:documentation>
+      Structural schema for ui.xml. The core and engine parsers remain authoritative for
+      referenced ids, uniqueness, flow behavior, action limits by layout and selector warnings.
+      A header cannot combine subtitle and subtitleRef; that rule is checked by the parsers.
+    </xs:documentation>
+  </xs:annotation>
+
+  <xs:simpleType name="nonEmptyString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="titleString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="16"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="subtitleString">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="24"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="actionLabel">
+    <xs:restriction base="xs:string">
+      <xs:minLength value="1"/>
+      <xs:maxLength value="12"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="precision">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="icon">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="phone"/>
+      <xs:enumeration value="chat"/>
+      <xs:enumeration value="bolt"/>
+      <xs:enumeration value="home"/>
+      <xs:enumeration value="back"/>
+      <xs:enumeration value="close"/>
+      <xs:enumeration value="family"/>
+      <xs:enumeration value="confirm"/>
+      <xs:enumeration value="help"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="tone">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="normal"/>
+      <xs:enumeration value="ok"/>
+      <xs:enumeration value="warn"/>
+      <xs:enumeration value="danger"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="actionStyle">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="normal"/>
+      <xs:enumeration value="primary"/>
+      <xs:enumeration value="danger"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="actionLayout">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="list"/>
+      <xs:enumeration value="grid"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="header">
+    <xs:attribute name="title" type="titleString" use="required"/>
+    <xs:attribute name="subtitle" type="subtitleString" use="optional"/>
+    <xs:attribute name="subtitleRef" type="nonEmptyString" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="progress">
+    <xs:attribute name="currentRef" type="nonEmptyString" use="required"/>
+    <xs:attribute name="totalRef" type="nonEmptyString" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="metric">
+    <xs:sequence>
+      <xs:element name="progress" type="progress" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="nonEmptyString" use="required"/>
+    <xs:attribute name="label" type="nonEmptyString" use="required"/>
+    <xs:attribute name="valueRef" type="nonEmptyString" use="required"/>
+    <xs:attribute name="unit" type="nonEmptyString" use="required"/>
+    <xs:attribute name="precision" type="precision" use="required"/>
+    <xs:attribute name="tone" type="tone" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="metrics">
+    <xs:sequence>
+      <xs:element name="metric" type="metric" minOccurs="1" maxOccurs="4"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="confirm">
+    <xs:attribute name="title" type="nonEmptyString" use="required"/>
+    <xs:attribute name="body" type="nonEmptyString" use="required"/>
+    <xs:attribute name="ok" type="nonEmptyString" use="required"/>
+    <xs:attribute name="cancel" type="nonEmptyString" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="action">
+    <xs:sequence>
+      <xs:element name="confirm" type="confirm" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="nonEmptyString" use="required"/>
+    <xs:attribute name="label" type="actionLabel" use="required"/>
+    <xs:attribute name="icon" type="icon" use="required"/>
+    <xs:attribute name="style" type="actionStyle" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="actions">
+    <xs:sequence>
+      <xs:element name="action" type="action" minOccurs="1" maxOccurs="6"/>
+    </xs:sequence>
+    <xs:attribute name="layout" type="actionLayout" use="optional"/>
+  </xs:complexType>
+
+  <xs:complexType name="screen">
+    <xs:sequence>
+      <xs:element name="header" type="header"/>
+      <xs:element name="metrics" type="metrics" minOccurs="0" maxOccurs="1"/>
+      <xs:element name="actions" type="actions" minOccurs="0" maxOccurs="1"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="nonEmptyString" use="required"/>
+  </xs:complexType>
+
+  <xs:element name="ui">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="screen" type="screen" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

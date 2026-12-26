@@ -29,13 +29,19 @@ Usage:
   slop --help
 
 Commands:
-  validate  validate one module file or module directory.
+  validate  validate one module directory or one of its files.
   pack      validate one module and write a .slop archive.
 
 Options for pack:
   --output FILE  write the archive to FILE. The default is ID.slop in the current directory.
   -o FILE        the short form of --output.
 ";
+
+struct ModuleFiles {
+    directory: PathBuf,
+    module_file: PathBuf,
+    ui_file: PathBuf,
+}
 
 fn main() -> ExitCode {
     let mut arguments = std::env::args().skip(1);
@@ -64,15 +70,19 @@ fn run_validate(args: &[String]) -> ExitCode {
         Ok(path) => path,
         Err(message) => return usage_error(&message),
     };
-    let file = match resolve_validate_file(Path::new(&path)) {
-        Ok(file) => file,
+    let files = match resolve_module_files(Path::new(&path)) {
+        Ok(files) => files,
         Err(message) => return fail(&message),
     };
-    let yaml = match read_module_file(&file) {
+    let yaml = match read_module_file(&files.module_file) {
         Ok(yaml) => yaml,
         Err(message) => return fail(&message),
     };
-    let result = parse_module(&yaml);
+    let ui = match read_module_file(&files.ui_file) {
+        Ok(ui) => ui,
+        Err(message) => return fail(&message),
+    };
+    let result = parse_module(&yaml, &ui);
     let mut stdout = std::io::stdout().lock();
     if let Err(error) = write_diagnostics(&mut stdout, &result) {
         return fail(&format!("cannot write output: {error}"));
@@ -84,7 +94,7 @@ fn run_validate(args: &[String]) -> ExitCode {
         return ExitCode::from(1);
     };
     let summary = module.summary();
-    let screens = load_audit_screens(&file, &summary);
+    let screens = load_audit_screens(&files.module_file, &summary);
     let audit_warnings = audit_module(module, &screens);
     if let Err(error) = write_audit_warnings(&mut stdout, &audit_warnings) {
         return fail(&format!("cannot write output: {error}"));
@@ -100,15 +110,27 @@ fn run_pack(args: &[String]) -> ExitCode {
         Ok(parsed) => parsed,
         Err(message) => return usage_error(&message),
     };
-    let (module_dir, module_file) = match resolve_pack_source(Path::new(&path)) {
-        Ok(source) => source,
+    if Path::new(&path).is_file()
+        && !matches!(
+            Path::new(&path).file_name().and_then(OsStr::to_str),
+            Some("module.yaml" | "ui.xml")
+        )
+    {
+        return fail(&format!("{path} is not module.yaml or ui.xml"));
+    }
+    let files = match resolve_module_files(Path::new(&path)) {
+        Ok(files) => files,
         Err(message) => return fail(&message),
     };
-    let yaml = match read_module_file(&module_file) {
+    let yaml = match read_module_file(&files.module_file) {
         Ok(yaml) => yaml,
         Err(message) => return fail(&message),
     };
-    let result = parse_module(&yaml);
+    let ui = match read_module_file(&files.ui_file) {
+        Ok(ui) => ui,
+        Err(message) => return fail(&message),
+    };
+    let result = parse_module(&yaml, &ui);
     let summary = {
         let mut stderr = std::io::stderr().lock();
         if let Err(error) = write_diagnostics(&mut stderr, &result) {
@@ -121,7 +143,7 @@ fn run_pack(args: &[String]) -> ExitCode {
             return ExitCode::from(1);
         };
         let summary = module.summary();
-        let screens = load_audit_screens(&module_file, &summary);
+        let screens = load_audit_screens(&files.module_file, &summary);
         let audit_warnings = audit_module(module, &screens);
         if let Err(error) = write_audit_warnings(&mut stderr, &audit_warnings) {
             return fail(&format!("cannot write output: {error}"));
@@ -133,14 +155,14 @@ fn run_pack(args: &[String]) -> ExitCode {
         Some(path) => PathBuf::from(path),
         None => PathBuf::from(format!("{}.slop", summary.id)),
     };
-    if let Err(message) = ensure_output_safe(&output, &module_file, &module_dir) {
+    if let Err(message) = ensure_output_safe(&output, &files) {
         return fail(&message);
     }
-    let icon = match read_icon(&module_dir.join("icon.png")) {
+    let icon = match read_icon(&files.directory.join("icon.png")) {
         Ok(icon) => icon,
         Err(message) => return fail(&message),
     };
-    let bytes = match build_archive(&yaml, icon.as_deref()) {
+    let bytes = match build_archive(&yaml, &ui, icon.as_deref()) {
         Ok(bytes) => bytes,
         Err(message) => return fail(&message),
     };
@@ -201,39 +223,46 @@ fn ensure_no_unmatched(unmatched: Option<UnmatchedArgs>) -> Result<(), String> {
     Err(format!("unexpected arguments: {words}"))
 }
 
-fn resolve_validate_file(path: &Path) -> Result<PathBuf, String> {
-    if path.is_file() {
-        return Ok(path.to_path_buf());
-    }
-    if path.is_dir() {
-        let file = path.join("module.yaml");
-        if file.is_file() {
-            return Ok(file);
-        }
-        return Err(format!("{} has no module.yaml", path.display()));
-    }
-    Err(format!("{} does not exist", path.display()))
-}
-
-fn resolve_pack_source(path: &Path) -> Result<(PathBuf, PathBuf), String> {
-    if path.is_file() {
-        if path.file_name() != Some(OsStr::new("module.yaml")) {
-            return Err(format!("{} is not module.yaml", path.display()));
-        }
-        let parent = path
+fn resolve_module_files(path: &Path) -> Result<ModuleFiles, String> {
+    let (directory, module_file, ui_file) = if path.is_dir() {
+        (
+            path.to_path_buf(),
+            path.join("module.yaml"),
+            path.join("ui.xml"),
+        )
+    } else if path.is_file() {
+        let directory = path
             .parent()
             .filter(|parent| !parent.as_os_str().is_empty())
-            .unwrap_or_else(|| Path::new("."));
-        return Ok((parent.to_path_buf(), path.to_path_buf()));
-    }
-    if path.is_dir() {
-        let file = path.join("module.yaml");
-        if file.is_file() {
-            return Ok((path.to_path_buf(), file));
+            .unwrap_or_else(|| Path::new("."))
+            .to_path_buf();
+        if path.file_name() == Some(OsStr::new("ui.xml")) {
+            (
+                directory.clone(),
+                directory.join("module.yaml"),
+                path.to_path_buf(),
+            )
+        } else {
+            (
+                directory.clone(),
+                path.to_path_buf(),
+                directory.join("ui.xml"),
+            )
         }
-        return Err(format!("{} has no module.yaml", path.display()));
+    } else {
+        return Err(format!("{} does not exist", path.display()));
+    };
+    if !module_file.is_file() {
+        return Err(format!("{} has no module.yaml", directory.display()));
     }
-    Err(format!("{} does not exist", path.display()))
+    if !ui_file.is_file() {
+        return Err(format!("{} has no ui.xml", directory.display()));
+    }
+    Ok(ModuleFiles {
+        directory,
+        module_file,
+        ui_file,
+    })
 }
 
 fn read_module_file(file: &Path) -> Result<String, String> {
@@ -294,7 +323,7 @@ fn load_audit_screens(module_file: &Path, summary: &ModuleSummary) -> Vec<AuditS
     screens
 }
 
-fn ensure_output_safe(output: &Path, module_file: &Path, module_dir: &Path) -> Result<(), String> {
+fn ensure_output_safe(output: &Path, files: &ModuleFiles) -> Result<(), String> {
     if output.is_dir() {
         return Err(format!("{} is a directory", output.display()));
     }
@@ -303,12 +332,17 @@ fn ensure_output_safe(output: &Path, module_file: &Path, module_dir: &Path) -> R
     }
     let output_canonical = fs::canonicalize(output)
         .map_err(|error| format!("cannot resolve {}: {error}", output.display()))?;
-    let module_canonical = fs::canonicalize(module_file)
-        .map_err(|error| format!("cannot resolve {}: {error}", module_file.display()))?;
+    let module_canonical = fs::canonicalize(&files.module_file)
+        .map_err(|error| format!("cannot resolve {}: {error}", files.module_file.display()))?;
     if output_canonical == module_canonical {
         return Err("refusing to overwrite module.yaml".to_string());
     }
-    let icon = module_dir.join("icon.png");
+    let ui_canonical = fs::canonicalize(&files.ui_file)
+        .map_err(|error| format!("cannot resolve {}: {error}", files.ui_file.display()))?;
+    if output_canonical == ui_canonical {
+        return Err("refusing to overwrite ui.xml".to_string());
+    }
+    let icon = files.directory.join("icon.png");
     if icon.is_file() {
         let icon_canonical = fs::canonicalize(&icon)
             .map_err(|error| format!("cannot resolve {}: {error}", icon.display()))?;
@@ -331,7 +365,7 @@ fn read_icon(path: &Path) -> Result<Option<Vec<u8>>, String> {
         .map_err(|error| format!("cannot read {}: {error}", path.display()))
 }
 
-fn build_archive(yaml: &str, icon: Option<&[u8]>) -> Result<Vec<u8>, String> {
+fn build_archive(yaml: &str, ui: &str, icon: Option<&[u8]>) -> Result<Vec<u8>, String> {
     let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
     let options = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
     writer
@@ -340,6 +374,12 @@ fn build_archive(yaml: &str, icon: Option<&[u8]>) -> Result<Vec<u8>, String> {
     writer
         .write_all(yaml.as_bytes())
         .map_err(|error| format!("cannot write module.yaml into the archive: {error}"))?;
+    writer
+        .start_file("ui.xml", options)
+        .map_err(|error| format!("cannot write ui.xml into the archive: {error}"))?;
+    writer
+        .write_all(ui.as_bytes())
+        .map_err(|error| format!("cannot write ui.xml into the archive: {error}"))?;
     if let Some(icon) = icon {
         writer
             .start_file("icon.png", options)

@@ -144,6 +144,13 @@ pub struct ModuleDefinition {
     pub(crate) license: String,
     pub(crate) description: String,
     pub(crate) screens: Vec<ScreenDefinition>,
+    pub(crate) audit_selectors: Vec<AuditSelector>,
+}
+
+#[derive(Debug, Clone)]
+pub struct AuditSelector {
+    pub(crate) path: String,
+    pub(crate) selector: Selector,
 }
 
 #[derive(Debug, Clone)]

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui>
+  <screen id="home">
+    <header title="你想做什么？" subtitle="这些乱七八糟的东西我先帮你收起来"/>
+    <actions layout="list">
+      <action id="pay_bill" label="交这个月的电费" icon="bolt" style="primary"/>
+      <action id="call_daughter" label="给女儿打电话" icon="phone"/>
+    </actions>
+  </screen>
+  <screen id="confirm_pay">
+    <header title="电费 50 元" subtitle="交了不能退"/>
+    <actions layout="list">
+      <action id="do_pay" label="确认交 50 元" icon="confirm" style="danger">
+        <confirm title="真的交吗？" body="电费 50 元，交了不能退。" ok="确认交" cancel="先不交"/>
+      </action>
+      <action id="cancel_pay" label="先不交" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="pay_done">
+    <header title="电费交好了" subtitle="已经交好 50 元"/>
+  </screen>
+  <screen id="dashboard">
+    <header title="中国移动" subtitleRef="account"/>
+    <metrics>
+      <metric id="balance" label="话费余额" valueRef="balance" unit="元" precision="2" tone="normal"/>
+      <metric id="data" label="通用流量剩余" valueRef="data" unit="GB" precision="2" tone="normal">
+        <progress currentRef="data" totalRef="data_total"/>
+      </metric>
+      <metric id="voice" label="通用通话剩余" valueRef="voice" unit="分钟" precision="0" tone="normal">
+        <progress currentRef="voice" totalRef="voice_total"/>
+      </metric>
+    </metrics>
+    <actions layout="grid">
+      <action id="topup_30" label="充 30 元" icon="bolt"/>
+      <action id="topup_50" label="充 50 元" icon="bolt"/>
+      <action id="topup_100" label="充 100 元" icon="bolt"/>
+      <action id="topup_200" label="充 200 元" icon="bolt"/>
+      <action id="topup_300" label="充 300 元" icon="bolt"/>
+      <action id="topup_500" label="充 500 元" icon="bolt"/>
+    </actions>
+  </screen>
+  <screen id="topup_confirm">
+    <header title="已经到充值页" subtitle="点看原页面，核对金额再充"/>
+  </screen>
+</ui>

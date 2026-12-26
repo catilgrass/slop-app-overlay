@@ -25,10 +25,16 @@ pub struct ModuleEntry {
     pub directory: String,
     /// Path to the module YAML file.
     pub path: PathBuf,
-    /// Current editor buffer.
+    /// Current YAML editor buffer.
     pub source: String,
-    /// Last successfully saved buffer.
+    /// Last successfully saved YAML buffer.
     pub saved_source: String,
+    /// Path to the module interface XML file.
+    pub ui_path: PathBuf,
+    /// Current XML editor buffer.
+    pub ui_source: String,
+    /// Last successfully saved XML buffer.
+    pub saved_ui_source: String,
     /// Current validation errors.
     pub errors: Vec<Diagnostic>,
     /// Current validation warnings.
@@ -40,12 +46,21 @@ pub struct ModuleEntry {
 }
 
 impl ModuleEntry {
-    fn new(directory: String, path: PathBuf, source: String) -> Self {
+    fn new(
+        directory: String,
+        path: PathBuf,
+        source: String,
+        ui_path: PathBuf,
+        ui_source: String,
+    ) -> Self {
         let mut entry = Self {
             directory,
             path,
             saved_source: source.clone(),
             source,
+            ui_path,
+            saved_ui_source: ui_source.clone(),
+            ui_source,
             errors: Vec::new(),
             warnings: Vec::new(),
             summary: None,
@@ -57,7 +72,7 @@ impl ModuleEntry {
 
     /// Re-runs parsing and validation for the current buffer.
     pub fn revalidate(&mut self) {
-        let result: ModuleParseResult = parse_module(&self.source);
+        let result: ModuleParseResult = parse_module(&self.source, &self.ui_source);
         self.summary = result.module.as_ref().map(ModuleDefinition::summary);
         self.runner = result.module.map(ModuleRunner::new);
         self.errors = result.errors;
@@ -67,7 +82,7 @@ impl ModuleEntry {
     /// Returns whether the buffer differs from the last saved file.
     #[must_use]
     pub fn is_dirty(&self) -> bool {
-        self.source != self.saved_source
+        self.source != self.saved_source || self.ui_source != self.saved_ui_source
     }
 
     /// Returns whether validation produced a runner.
@@ -176,15 +191,33 @@ impl Project {
         let mut errors = Vec::new();
         for directory in candidates {
             let file = directory.join("module.yaml");
+            let ui_file = directory.join("ui.xml");
             let directory_name = directory
                 .file_name()
                 .and_then(OsStr::to_str)
                 .unwrap_or("module")
                 .to_owned();
-            match fs::read_to_string(&file) {
-                Ok(source) => modules.push(ModuleEntry::new(directory_name, file, source)),
-                Err(error) => errors.push(format!("cannot read {}: {error}", file.display())),
-            }
+            let source = match fs::read_to_string(&file) {
+                Ok(source) => source,
+                Err(error) => {
+                    errors.push(format!("cannot read {}: {error}", file.display()));
+                    continue;
+                }
+            };
+            let ui_source = match fs::read_to_string(&ui_file) {
+                Ok(ui_source) => ui_source,
+                Err(error) => {
+                    errors.push(format!("cannot read {}: {error}", ui_file.display()));
+                    continue;
+                }
+            };
+            modules.push(ModuleEntry::new(
+                directory_name,
+                file,
+                source,
+                ui_file,
+                ui_source,
+            ));
         }
         if modules.is_empty() && errors.is_empty() {
             errors.push(format!("No modules found under {}.", modules_dir.display()));

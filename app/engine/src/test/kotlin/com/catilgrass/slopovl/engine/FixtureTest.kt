@@ -60,8 +60,10 @@ class FixtureTest {
         val modules = LinkedHashMap<String, ModuleDefinition>()
         for (directory in moduleDirs) {
             val file = File(directory, "module.yaml")
+            val uiFile = File(directory, "ui.xml")
             assertTrue("${directory.path} has no module.yaml", file.isFile)
-            val result = ModuleParser.parse(file.readText())
+            assertTrue("${directory.path} has no ui.xml", uiFile.isFile)
+            val result = ModuleParser.parse(file.readText(), uiFile.readText())
             assertTrue(
                 "${file.path} has errors: ${result.errors.joinToString("; ")}",
                 result.isValid,

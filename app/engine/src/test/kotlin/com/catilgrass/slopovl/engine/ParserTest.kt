@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ParserTest {
-    private val header =
+    private val yamlHeader =
         """
         id: com.example.test
         name: Test
@@ -18,49 +18,73 @@ class ParserTest {
         description: test module
         screens:
           - id: home
+            ui: home
             match: { text: Home }
-            view:
-              title: Home
         """.trimIndent()
 
-    private fun parse(yaml: String): ModuleParseResult = ModuleParser.parse(yaml)
+    private fun action(
+        id: String,
+        label: String = id,
+        icon: String = "home",
+        attributes: String = "",
+    ): String = """<action id="$id" label="$label" icon="$icon"$attributes/>"""
+
+    private fun ui(
+        title: String = "Home",
+        actions: List<String> = emptyList(),
+        later: Boolean = false,
+    ): String {
+        val actionBlock =
+            if (actions.isEmpty()) {
+                ""
+            } else {
+                """<actions layout="list">${actions.joinToString("")}</actions>"""
+            }
+        val laterBlock =
+            if (later) """<screen id="later"><header title="Later"/></screen>""" else ""
+        return """<ui><screen id="home"><header title="$title"/>$actionBlock</screen>$laterBlock</ui>"""
+    }
+
+    private fun parse(yaml: String, xml: String): ModuleParseResult = ModuleParser.parse(yaml, xml)
 
     @Test
     fun acceptsBareBackStep() {
         val yaml =
-            header +
-                "\n      actions:\n" +
-                "        - id: leave\n" +
-                "          label: Leave\n" +
-                "          icon: back\n" +
-                "          steps:\n" +
-                "            - back\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: leave\n" +
+                "        steps:\n" +
+                "          - back\n"
+        val result = parse(yaml, ui(actions = listOf(action("leave", "Leave", "back"))))
         assertTrue(result.errors.joinToString("; "), result.isValid)
         assertTrue(result.warnings.joinToString("; "), result.warnings.isEmpty())
         val module = result.module ?: throw AssertionError("missing module")
         val view = module.screens[0].view ?: throw AssertionError("missing view")
-        val action = view.actions.single()
-        assertEquals(listOf<Step>(Step.Back), action.steps)
+        val behavior = view.actions.single()
+        assertEquals(listOf<Step>(Step.Back), behavior.steps)
     }
 
     @Test
     fun acceptsDangerActionWithConfirmAndOpenUri() {
         val yaml =
-            header +
-                "\n      actions:\n" +
-                "        - id: open\n" +
-                "          label: Open\n" +
-                "          icon: confirm\n" +
-                "          style: danger\n" +
-                "          confirm: { title: \"Open?\", body: \"Really open this?\", ok: Open, cancel: \"No\" }\n" +
-                "          steps:\n" +
-                "            - waitFor: { text: Done }\n" +
-                "            - openUri: \"https://example.com\"\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: open\n" +
+                "        steps:\n" +
+                "          - waitFor: { text: Done }\n" +
+                "          - openUri: \"https://example.com\"\n"
+        val xml =
+            ui(
+                actions =
+                    listOf(
+                        """<action id="open" label="Open" icon="confirm" style="danger"><confirm title="Open?" body="Really open this?" ok="Open" cancel="No"/></action>""",
+                    ),
+            )
+        val result = parse(yaml, xml)
         assertTrue(result.errors.joinToString("; "), result.isValid)
         assertTrue(result.warnings.joinToString("; "), result.warnings.isEmpty())
         val action = result.module?.screens?.get(0)?.view?.actions?.single()
+        assertEquals("Really open this?", action?.confirm?.body)
         val waitFor = action?.steps?.firstOrNull() as? Step.WaitFor
         assertTrue("waitFor did not parse", waitFor != null)
         assertEquals(DEFAULT_WAIT_FOR_MS, waitFor?.timeout ?: -1)
@@ -68,14 +92,14 @@ class ParserTest {
 
     @Test
     fun rejectsUnknownRootField() {
-        val result = parse("$header\nscript: logic.js\n")
+        val result = parse("$yamlHeader\nscript: logic.js\n", ui())
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("unknown field") })
     }
 
     @Test
     fun rejectsUnsupportedApi() {
-        val result = parse(header.replace("api: 1", "api: 2"))
+        val result = parse(yamlHeader.replace("api: 1", "api: 2"), ui())
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("unsupported api") })
     }
@@ -85,12 +109,10 @@ class ParserTest {
         val longTitle = "一二三四五六七八九十一二三四五六七"
         val longLabel = "一二三四五六七八九十一二三"
         val yaml =
-            header.replace("title: Home", "title: $longTitle") +
-                "\n      actions:\n" +
-                "        - id: go\n" +
-                "          label: $longLabel\n" +
-                "          icon: home\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: go\n"
+        val result = parse(yaml, ui(title = longTitle, actions = listOf(action("go", longLabel, "home"))))
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("title must be at most") })
         assertTrue(result.errors.any { it.message.contains("label must be at most") })
@@ -99,14 +121,23 @@ class ParserTest {
     @Test
     fun rejectsTooManyListActions() {
         val yaml =
-            header +
-                "\n      layout: list\n" +
-                "      actions:\n" +
-                "        - { id: a, label: A, icon: home }\n" +
-                "        - { id: b, label: B, icon: home }\n" +
-                "        - { id: c, label: C, icon: home }\n" +
-                "        - { id: d, label: D, icon: home }\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: a\n" +
+                "      - id: b\n" +
+                "      - id: c\n" +
+                "      - id: d\n"
+        val xml =
+            ui(
+                actions =
+                    listOf(
+                        action("a", "A"),
+                        action("b", "B"),
+                        action("c", "C"),
+                        action("d", "D"),
+                    ),
+            )
+        val result = parse(yaml, xml)
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("at most 3 actions") })
     }
@@ -114,13 +145,12 @@ class ParserTest {
     @Test
     fun rejectsDangerWithoutConfirm() {
         val yaml =
-            header +
-                "\n      actions:\n" +
-                "        - id: pay\n" +
-                "          label: Pay\n" +
-                "          icon: bolt\n" +
-                "          style: danger\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: pay\n"
+        val xml =
+            ui(actions = listOf(action("pay", "Pay", "bolt", " style=\"danger\"")))
+        val result = parse(yaml, xml)
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("danger action needs a confirm") })
     }
@@ -128,20 +158,17 @@ class ParserTest {
     @Test
     fun rejectsOpenUriWithoutConfirmAndNonTerminalCall() {
         val yaml =
-            header +
-                "\n      actions:\n" +
-                "        - id: open\n" +
-                "          label: Open\n" +
-                "          icon: home\n" +
-                "          steps:\n" +
-                "            - openUri: \"https://example.com\"\n" +
-                "        - id: call\n" +
-                "          label: Call\n" +
-                "          icon: phone\n" +
-                "          steps:\n" +
-                "            - call: \"10086\"\n" +
-                "            - wait: 100\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: open\n" +
+                "        steps:\n" +
+                "          - openUri: \"https://example.com\"\n" +
+                "      - id: call\n" +
+                "        steps:\n" +
+                "          - call: \"10086\"\n" +
+                "          - wait: 100\n"
+        val xml = ui(actions = listOf(action("open", "Open", "home"), action("call", "Call", "phone")))
+        val result = parse(yaml, xml)
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("openUri needs a confirm") })
         assertTrue(result.errors.any { it.message.contains("must be the last step") })
@@ -150,16 +177,14 @@ class ParserTest {
     @Test
     fun warnsOnPointTapAndRejectsBadSteps() {
         val yaml =
-            header +
-                "\n      actions:\n" +
-                "        - id: bad\n" +
-                "          label: Bad\n" +
-                "          icon: home\n" +
-                "          steps:\n" +
-                "            - jump: 10\n" +
-                "            - wait: 6000\n" +
-                "            - tap: { point: [10, 20] }\n"
-        val result = parse(yaml)
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: bad\n" +
+                "        steps:\n" +
+                "          - jump: 10\n" +
+                "          - wait: 6000\n" +
+                "          - tap: { point: [10, 20] }\n"
+        val result = parse(yaml, ui(actions = listOf(action("bad", "Bad"))))
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("unknown step operation") })
         assertTrue(result.errors.any { it.message.contains("between 0 and 5000") })
@@ -169,18 +194,17 @@ class ParserTest {
     @Test
     fun warnsAboutUnreachableStateAndDisabledSelector() {
         val yaml =
-            header +
-                "\n      actions:\n" +
-                "        - id: go\n" +
-                "          label: Go\n" +
-                "          icon: home\n" +
-                "          steps:\n" +
-                "            - click: { text: Go, enabled: false }\n" +
+            yamlHeader +
+                "\n    actions:\n" +
+                "      - id: go\n" +
+                "        steps:\n" +
+                "          - click: { text: Go, enabled: false }\n" +
                 "  - id: later\n" +
+                "    ui: later\n" +
                 "    whenState: { flow: missing }\n" +
-                "    match: { text: Later }\n" +
-                "    view: { title: Later }\n"
-        val result = parse(yaml)
+                "    match: { text: Later }\n"
+        val xml = ui(actions = listOf(action("go", "Go")), later = true)
+        val result = parse(yaml, xml)
         assertTrue(result.errors.joinToString("; "), result.isValid)
         assertTrue(result.warnings.any { it.message.contains("never set by an action") })
         assertTrue(result.warnings.any { it.message.contains("enabled: false") })
@@ -190,15 +214,67 @@ class ParserTest {
     fun rejectsStateOverLimitAndEmptyPackages() {
         val big = "x".repeat(3000)
         val yaml =
-            header.replace("packages: [com.example.test]", "packages: []") +
-                "\n      actions:\n" +
-                "        - id: go\n" +
-                "          label: Go\n" +
-                "          icon: home\n" +
-                "          state: { flow: \"$big\" }\n"
-        val result = parse(yaml)
+            yamlHeader.replace("packages: [com.example.test]", "packages: []") +
+                "\n    actions:\n" +
+                "      - id: go\n" +
+                "        state: { flow: \"$big\" }\n"
+        val result = parse(yaml, ui(actions = listOf(action("go", "Go"))))
         assertFalse(result.isValid)
         assertTrue(result.errors.any { it.message.contains("must not be empty") })
         assertTrue(result.errors.any { it.message.contains("larger than") })
+    }
+
+    @Test
+    fun rejectsInvalidXmlAndDoctype() {
+        val invalid = parse(yamlHeader, "<ui>")
+        assertFalse(invalid.isValid)
+        assertTrue(invalid.errors.any { it.message.contains("invalid XML") })
+        val doctype = parse(yamlHeader, "<!DOCTYPE ui><ui/>")
+        assertFalse(doctype.isValid)
+        assertTrue(doctype.errors.any { it.message.contains("DOCTYPE") })
+    }
+
+    @Test
+    fun rejectsUnknownUiScreen() {
+        val yaml = yamlHeader.replace("ui: home", "ui: missing")
+        val result = parse(yaml, ui())
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { it.message.contains("unknown UI screen") })
+    }
+
+    @Test
+    fun rejectsUnknownDataAndActionReferences() {
+        val xml =
+            """
+            <ui>
+              <screen id="home">
+                <header title="Home"/>
+                <metrics>
+                  <metric id="balance" label="Balance" valueRef="balance" unit="元" precision="2"/>
+                </metrics>
+                <actions layout="list">
+                  <action id="go" label="Go" icon="home"/>
+                </actions>
+              </screen>
+            </ui>
+            """.trimIndent()
+        val result = parse(yamlHeader, xml)
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { it.message.contains("unknown data id") })
+        assertTrue(result.errors.any { it.message.contains("unknown action id") })
+    }
+
+    @Test
+    fun warnsAboutUnusedDataAndActions() {
+        val yaml =
+            yamlHeader +
+                "\n    data:\n" +
+                "      - id: unused\n" +
+                "        value: unused\n" +
+                "    actions:\n" +
+                "      - id: unused\n"
+        val result = parse(yaml, ui())
+        assertTrue(result.errors.joinToString("; "), result.isValid)
+        assertTrue(result.warnings.any { it.message.contains("is not used") })
     }
 }

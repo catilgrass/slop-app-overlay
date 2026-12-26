@@ -5,14 +5,16 @@ import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
 import org.yaml.snakeyaml.error.YAMLException
 
-private const val MAX_MODULE_CODE_POINTS = 262_144
+internal const val MAX_MODULE_CODE_POINTS = 262_144
 private const val MAX_SELECTOR_DEPTH = 6
 private val MODULE_ID_PATTERN = Regex("^[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*$")
 private val CALL_NUMBER_PATTERN = Regex("^[0-9+*#\\- ]{3,32}$")
 
 private val MODULE_KEYS =
     setOf("id", "name", "version", "api", "packages", "author", "license", "description", "screens")
-private val SCREEN_KEYS = setOf("id", "match", "whenState", "view")
+private val SCREEN_KEYS = setOf("id", "match", "whenState", "ui", "data", "actions")
+private val DATA_KEYS = setOf("id", "value")
+private val ACTION_BEHAVIOR_KEYS = setOf("id", "steps", "state")
 private val MATCH_KEYS =
     setOf(
         "text",
@@ -42,24 +44,20 @@ private val SELECTOR_KEYS =
         "cardWith",
         "index",
     )
-private val VIEW_KEYS = setOf("title", "subtitle", "metrics", "actions", "layout")
-private val METRIC_KEYS = setOf("id", "label", "value", "unit", "precision", "tone", "progress")
-private val PROGRESS_KEYS = setOf("current", "total")
 private val EXTRACT_KEYS = setOf("select", "parse")
-private val ACTION_KEYS = setOf("id", "label", "icon", "style", "confirm", "steps", "state")
-private val CONFIRM_KEYS = setOf("title", "body", "ok", "cancel")
 
 /** Parses and validates a module YAML document without running any code. */
 object ModuleParser {
-    /** Parses `yaml` and returns the module plus every error and warning found. */
-    fun parse(yaml: String): ModuleParseResult {
+    /** Parses the YAML module and its XML interface, returning every diagnostic. */
+    fun parse(yaml: String, ui: String): ModuleParseResult {
         val diagnostics = Diagnostics()
         val root = loadDocument(yaml, diagnostics)
+        val uiScreens = UiParser(diagnostics).parse(ui)
         val module =
-            if (root == null) {
+            if (root == null || uiScreens == null) {
                 null
             } else {
-                ModuleBuilder(diagnostics).build(root)
+                ModuleBuilder(diagnostics, uiScreens).build(root)
             }
         return ModuleParseResult(
             module = module?.takeIf { diagnostics.errors.isEmpty() },
@@ -100,7 +98,7 @@ object ModuleParser {
     }
 }
 
-private class Diagnostics {
+internal class Diagnostics {
     val errors = mutableListOf<Diagnostic>()
     val warnings = mutableListOf<Diagnostic>()
 
@@ -113,7 +111,21 @@ private class Diagnostics {
     }
 }
 
-private class ModuleBuilder(private val diagnostics: Diagnostics) {
+private data class DataBehavior(val id: String, val value: ValueSource, val path: String)
+
+private data class ActionBehavior(
+    val id: String,
+    val steps: List<Step>,
+    val state: State,
+    val path: String,
+)
+
+private class ModuleBuilder(
+    private val diagnostics: Diagnostics,
+    private val uiScreens: Map<String, UiScreen>,
+) {
+    private val usedUiScreens = mutableSetOf<String>()
+
     fun build(root: Map<*, *>): ModuleDefinition {
         checkKeys(root, MODULE_KEYS, "")
         val id = requiredString(root, "id", "") ?: ""
@@ -151,6 +163,11 @@ private class ModuleBuilder(private val diagnostics: Diagnostics) {
                         "state key `$key` is never set by an action",
                     )
                 }
+            }
+        }
+        for (id in uiScreens.keys) {
+            if (id !in usedUiScreens) {
+                warning(uiScreenPath(id), "is not referenced by any screen")
             }
         }
 
@@ -199,13 +216,190 @@ private class ModuleBuilder(private val diagnostics: Diagnostics) {
                 screenMatch(value["match"], "$path.match")
             }
         val whenState = stateMap(value, "whenState", path)
-        val view =
-            if (value.containsKey("view") && value["view"] != null) {
-                viewDefinition(value["view"], "$path.view")
-            } else {
-                null
+        val ui = optionalString(value, "ui", path)
+        val data = dataField(value, path)
+        val behaviors = actionBehaviorField(value, path)
+        if (ui == null) {
+            if (data.isNotEmpty() || behaviors.isNotEmpty()) {
+                error("$path.ui", "is required when data or actions are declared")
             }
+            return ScreenDefinition(id, match, whenState, null)
+        }
+        usedUiScreens += ui
+        val uiScreen = uiScreens[ui]
+        if (uiScreen == null) {
+            error("$path.ui", "unknown UI screen `$ui`")
+            return ScreenDefinition(id, match, whenState, null)
+        }
+        val view = mergeView(uiScreen, data, behaviors)
         return ScreenDefinition(id, match, whenState, view)
+    }
+
+    private fun dataField(screen: Map<*, *>, path: String): List<DataBehavior> {
+        if (!screen.containsKey("data") || screen["data"] == null) return emptyList()
+        val raw = screen["data"]
+        if (raw !is List<*>) {
+            error("$path.data", "must be a list")
+            return emptyList()
+        }
+        val result = mutableListOf<DataBehavior>()
+        val ids = mutableSetOf<String>()
+        raw.forEachIndexed { index, item ->
+            val itemPath = "$path.data[$index]"
+            if (item !is Map<*, *>) {
+                error(itemPath, "data entry must be a mapping")
+                return@forEachIndexed
+            }
+            checkKeys(item, DATA_KEYS, itemPath)
+            val id = requiredString(item, "id", itemPath) ?: ""
+            val value = requiredValueSource(item, "value", itemPath)
+            if (id.isNotEmpty() && !ids.add(id)) {
+                error("$itemPath.id", "duplicate data id `$id`")
+            }
+            result += DataBehavior(id, value, itemPath)
+        }
+        return result
+    }
+
+    private fun actionBehaviorField(screen: Map<*, *>, path: String): List<ActionBehavior> {
+        if (!screen.containsKey("actions") || screen["actions"] == null) return emptyList()
+        val raw = screen["actions"]
+        if (raw !is List<*>) {
+            error("$path.actions", "must be a list")
+            return emptyList()
+        }
+        val result = mutableListOf<ActionBehavior>()
+        val ids = mutableSetOf<String>()
+        raw.forEachIndexed { index, item ->
+            val itemPath = "$path.actions[$index]"
+            if (item !is Map<*, *>) {
+                error(itemPath, "action behavior must be a mapping")
+                return@forEachIndexed
+            }
+            checkKeys(item, ACTION_BEHAVIOR_KEYS, itemPath)
+            val id = requiredString(item, "id", itemPath) ?: ""
+            val steps = stepsField(item, itemPath)
+            val state = stateMap(item, "state", itemPath)
+            if (state.isNotEmpty() && stateBytes(state) > MAX_STATE_BYTES) {
+                error("$itemPath.state", "state is larger than $MAX_STATE_BYTES bytes")
+            }
+            if (id.isNotEmpty() && !ids.add(id)) {
+                error("$itemPath.id", "duplicate action id `$id`")
+            }
+            result += ActionBehavior(id, steps, state, itemPath)
+        }
+        return result
+    }
+
+    private fun mergeView(
+        uiScreen: UiScreen,
+        data: List<DataBehavior>,
+        behaviors: List<ActionBehavior>,
+    ): ViewDefinition {
+        val base = uiScreenPath(uiScreen.id)
+        val dataById = data.associateBy { it.id }
+        val behaviorById = behaviors.associateBy { it.id }
+        val usedData = mutableSetOf<String>()
+        val usedActions = mutableSetOf<String>()
+        val subtitle =
+            when (val source = uiScreen.subtitle) {
+                null -> null
+                is UiSubtitle.Literal -> ValueSource.Literal(source.text)
+                is UiSubtitle.Reference -> {
+                    usedData += source.dataId
+                    val entry = dataById[source.dataId]
+                    if (entry == null) {
+                        error("$base.header.subtitleRef", "unknown data id `${source.dataId}`")
+                        ValueSource.Literal("")
+                    } else {
+                        entry.value
+                    }
+                }
+            }
+        val metrics =
+            uiScreen.metrics.mapIndexed { index, metric ->
+                usedData += metric.valueRef
+                val valueEntry = dataById[metric.valueRef]
+                if (valueEntry == null) {
+                    error("$base.metrics[$index].valueRef", "unknown data id `${metric.valueRef}`")
+                }
+                val progress =
+                    metric.progress?.let { progress ->
+                        usedData += progress.currentRef
+                        usedData += progress.totalRef
+                        val current = dataById[progress.currentRef]
+                        val total = dataById[progress.totalRef]
+                        if (current == null) {
+                            error(
+                                "$base.metrics[$index].progress.currentRef",
+                                "unknown data id `${progress.currentRef}`",
+                            )
+                        }
+                        if (total == null) {
+                            error(
+                                "$base.metrics[$index].progress.totalRef",
+                                "unknown data id `${progress.totalRef}`",
+                            )
+                        }
+                        if (current != null && !isNumericSource(current.value)) {
+                            error("${current.path}.value", "must be a number or a number extract")
+                        }
+                        if (total != null && !isNumericSource(total.value)) {
+                            error("${total.path}.value", "must be a number or a number extract")
+                        }
+                        ProgressDefinition(
+                            current?.value ?: ValueSource.Literal(""),
+                            total?.value ?: ValueSource.Literal(""),
+                        )
+                    }
+                MetricDefinition(
+                    id = metric.id,
+                    label = metric.label,
+                    value = valueEntry?.value ?: ValueSource.Literal(""),
+                    unit = metric.unit,
+                    precision = metric.precision,
+                    tone = metric.tone,
+                    progress = progress,
+                )
+            }
+        val actions =
+            uiScreen.actions.mapIndexed { index, presentation ->
+                usedActions += presentation.id
+                val behavior = behaviorById[presentation.id]
+                if (behavior == null) {
+                    error("$base.actions[$index].id", "unknown action id `${presentation.id}`")
+                }
+                val steps = behavior?.steps ?: emptyList()
+                if (presentation.confirm == null && steps.any { it is Step.OpenUri }) {
+                    error("$base.actions[$index]", "openUri needs a confirm block")
+                }
+                ActionDefinition(
+                    id = presentation.id,
+                    label = presentation.label,
+                    icon = presentation.icon,
+                    style = presentation.style,
+                    confirm = presentation.confirm,
+                    steps = steps,
+                    state = behavior?.state ?: emptyMap(),
+                )
+            }
+        for (entry in data) {
+            if (entry.id !in usedData) {
+                warning(entry.path + ".id", "data `${entry.id}` is not used by `$base`")
+            }
+        }
+        for (behavior in behaviors) {
+            if (behavior.id !in usedActions) {
+                warning(behavior.path + ".id", "action `${behavior.id}` is not used by `$base`")
+            }
+        }
+        return ViewDefinition(
+            title = uiScreen.title,
+            subtitle = subtitle,
+            metrics = metrics,
+            actions = actions,
+            layout = uiScreen.layout,
+        )
     }
 
     private fun screenMatch(value: Any?, path: String): ScreenMatch {
@@ -242,115 +436,6 @@ private class ModuleBuilder(private val diagnostics: Diagnostics) {
             warning(path, "has no positive field; it matches pages that merely lack the forbidden text")
         }
         return match
-    }
-
-    private fun viewDefinition(value: Any?, path: String): ViewDefinition? {
-        if (value == null) return null
-        if (value !is Map<*, *>) {
-            error(path, "view must be a mapping or null")
-            return null
-        }
-        checkKeys(value, VIEW_KEYS, path)
-        val title = requiredString(value, "title", path) ?: ""
-        checkLength(title, MAX_TITLE_CHARS, "$path.title", "title")
-        val subtitle = subtitleSource(value, path)
-        val layout = layoutField(value, path)
-        val metrics = metricsField(value, path)
-        val actions = actionsField(value, path, layout)
-        return ViewDefinition(title, subtitle, metrics, actions, layout)
-    }
-
-    private fun subtitleSource(value: Map<*, *>, path: String): ValueSource? {
-        if (!value.containsKey("subtitle") || value["subtitle"] == null) return null
-        val raw = value["subtitle"]
-        if (raw is String) {
-            if (raw.isBlank()) {
-                error("$path.subtitle", "must not be empty")
-                return null
-            }
-            checkLength(raw, MAX_SUBTITLE_CHARS, "$path.subtitle", "subtitle")
-            return ValueSource.Literal(raw)
-        }
-        if (raw is Map<*, *>) return extractSource(raw, "$path.subtitle")
-        error("$path.subtitle", "must be a string or an extract mapping")
-        return null
-    }
-
-    private fun layoutField(value: Map<*, *>, path: String): Layout =
-        when (val raw = value["layout"]) {
-            null, "list" -> Layout.List
-            "grid" -> Layout.Grid
-            else -> {
-                error("$path.layout", "must be `list` or `grid`")
-                Layout.List
-            }
-        }
-
-    private fun metricsField(view: Map<*, *>, path: String): List<MetricDefinition> {
-        if (!view.containsKey("metrics") || view["metrics"] == null) return emptyList()
-        val raw = view["metrics"]
-        if (raw !is List<*>) {
-            error("$path.metrics", "must be a list")
-            return emptyList()
-        }
-        if (raw.size > MAX_METRICS) error("$path.metrics", "at most $MAX_METRICS metrics")
-        val metrics = mutableListOf<MetricDefinition>()
-        val ids = mutableSetOf<String>()
-        raw.forEachIndexed { index, item ->
-            val metric = metricDefinition(item, "$path.metrics[$index]") ?: return@forEachIndexed
-            if (metric.id.isNotEmpty() && !ids.add(metric.id)) {
-                error("$path.metrics[$index].id", "duplicate metric id `${metric.id}`")
-            }
-            metrics += metric
-        }
-        return metrics
-    }
-
-    private fun metricDefinition(value: Any?, path: String): MetricDefinition? {
-        if (value !is Map<*, *>) {
-            error(path, "metric must be a mapping")
-            return null
-        }
-        checkKeys(value, METRIC_KEYS, path)
-        val id = requiredString(value, "id", path) ?: ""
-        val label = requiredString(value, "label", path) ?: ""
-        val valueSource = requiredValueSource(value, "value", path)
-        val unit = requiredString(value, "unit", path) ?: ""
-        val precision = intField(value, "precision", path, required = true, min = 0, max = 2) ?: 0
-        val tone = toneField(value, path)
-        val progress = progressField(value, path)
-        return MetricDefinition(id, label, valueSource, unit, precision, tone, progress)
-    }
-
-    private fun toneField(value: Map<*, *>, path: String): Tone =
-        when (val raw = value["tone"]) {
-            null, "normal" -> Tone.Normal
-            "ok" -> Tone.Ok
-            "warn" -> Tone.Warn
-            "danger" -> Tone.Danger
-            else -> {
-                error("$path.tone", "must be normal, ok, warn or danger")
-                Tone.Normal
-            }
-        }
-
-    private fun progressField(metric: Map<*, *>, path: String): ProgressDefinition? {
-        if (!metric.containsKey("progress") || metric["progress"] == null) return null
-        val raw = metric["progress"]
-        if (raw !is Map<*, *>) {
-            error("$path.progress", "must be a mapping")
-            return null
-        }
-        checkKeys(raw, PROGRESS_KEYS, "$path.progress")
-        val current = requiredValueSource(raw, "current", "$path.progress")
-        val total = requiredValueSource(raw, "total", "$path.progress")
-        if (!isNumericSource(current)) {
-            error("$path.progress.current", "must be a number or a number extract")
-        }
-        if (!isNumericSource(total)) {
-            error("$path.progress.total", "must be a number or a number extract")
-        }
-        return ProgressDefinition(current, total)
     }
 
     private fun isNumericSource(source: ValueSource): Boolean =
@@ -427,84 +512,6 @@ private class ModuleBuilder(private val diagnostics: Diagnostics) {
             }
         if (selector == null || parse == null) return null
         return ValueSource.Extract(selector, parse)
-    }
-
-    private fun actionsField(view: Map<*, *>, path: String, layout: Layout): List<ActionDefinition> {
-        if (!view.containsKey("actions") || view["actions"] == null) return emptyList()
-        val raw = view["actions"]
-        if (raw !is List<*>) {
-            error("$path.actions", "must be a list")
-            return emptyList()
-        }
-        val limit = if (layout == Layout.Grid) MAX_GRID_ACTIONS else MAX_LIST_ACTIONS
-        if (raw.size > limit) {
-            error("$path.actions", "at most $limit actions in ${layout.name.lowercase()} layout")
-        }
-        val actions = mutableListOf<ActionDefinition>()
-        val ids = mutableSetOf<String>()
-        raw.forEachIndexed { index, item ->
-            val action = actionDefinition(item, "$path.actions[$index]") ?: return@forEachIndexed
-            if (action.id.isNotEmpty() && !ids.add(action.id)) {
-                error("$path.actions[$index].id", "duplicate action id `${action.id}`")
-            }
-            actions += action
-        }
-        return actions
-    }
-
-    private fun actionDefinition(value: Any?, path: String): ActionDefinition? {
-        if (value !is Map<*, *>) {
-            error(path, "action must be a mapping")
-            return null
-        }
-        checkKeys(value, ACTION_KEYS, path)
-        val id = requiredString(value, "id", path) ?: ""
-        val label = requiredString(value, "label", path) ?: ""
-        checkLength(label, MAX_ACTION_LABEL_CHARS, "$path.label", "label")
-        val icon = requiredString(value, "icon", path) ?: ""
-        if (icon.isNotEmpty() && icon !in SUPPORTED_ICONS) {
-            error("$path.icon", "unknown icon `$icon`")
-        }
-        val style = actionStyle(value, path)
-        val confirm = confirmField(value, path)
-        val steps = stepsField(value, path)
-        val state = stateMap(value, "state", path)
-        if (state.isNotEmpty() && stateBytes(state) > MAX_STATE_BYTES) {
-            error("$path.state", "state is larger than $MAX_STATE_BYTES bytes")
-        }
-        if (style == ActionStyle.Danger && confirm == null) {
-            error("$path.confirm", "a danger action needs a confirm block")
-        }
-        if (confirm == null && steps.any { it is Step.OpenUri }) {
-            error("$path.steps", "openUri needs a confirm block")
-        }
-        return ActionDefinition(id, label, icon, style, confirm, steps, state)
-    }
-
-    private fun actionStyle(value: Map<*, *>, path: String): ActionStyle =
-        when (val raw = value["style"]) {
-            null, "normal" -> ActionStyle.Normal
-            "primary" -> ActionStyle.Primary
-            "danger" -> ActionStyle.Danger
-            else -> {
-                error("$path.style", "must be normal, primary or danger")
-                ActionStyle.Normal
-            }
-        }
-
-    private fun confirmField(value: Map<*, *>, path: String): ConfirmDefinition? {
-        if (!value.containsKey("confirm") || value["confirm"] == null) return null
-        val raw = value["confirm"]
-        if (raw !is Map<*, *>) {
-            error("$path.confirm", "must be a mapping")
-            return null
-        }
-        checkKeys(raw, CONFIRM_KEYS, "$path.confirm")
-        val title = requiredString(raw, "title", "$path.confirm") ?: ""
-        val body = requiredString(raw, "body", "$path.confirm") ?: ""
-        val ok = requiredString(raw, "ok", "$path.confirm") ?: ""
-        val cancel = requiredString(raw, "cancel", "$path.confirm") ?: ""
-        return ConfirmDefinition(title, body, ok, cancel)
     }
 
     private fun stepsField(value: Map<*, *>, path: String): List<Step> {

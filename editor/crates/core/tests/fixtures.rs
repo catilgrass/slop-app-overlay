@@ -94,9 +94,12 @@ fn load_modules(root: &Path) -> Result<HashMap<String, ModuleRunner>, String> {
     let mut runners = HashMap::new();
     for directory in module_dirs {
         let file = directory.join("module.yaml");
+        let ui_file = directory.join("ui.xml");
         let yaml = fs::read_to_string(&file)
             .map_err(|error| format!("cannot read {}: {error}", file.display()))?;
-        let result = parse_module(&yaml);
+        let ui = fs::read_to_string(&ui_file)
+            .map_err(|error| format!("cannot read {}: {error}", ui_file.display()))?;
+        let result = parse_module(&yaml, &ui);
         if !result.errors.is_empty() {
             return Err(format!(
                 "{} has errors: {}",

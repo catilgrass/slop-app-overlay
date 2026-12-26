@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui>
+  <screen id="cmcc_home">
+    <header title="中国移动" subtitleRef="account"/>
+    <metrics>
+      <metric id="balance" label="话费余额" valueRef="balance" unit="元" precision="2" tone="normal"/>
+      <metric id="data" label="通用流量剩余" valueRef="data" unit="GB" precision="2" tone="normal"/>
+      <metric id="voice" label="通用通话剩余" valueRef="voice" unit="分钟" precision="0" tone="normal"/>
+    </metrics>
+    <actions layout="list">
+      <action id="topup" label="充话费" icon="bolt" style="primary"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge_10">
+    <header title="已选 10 元" subtitle="点上方看原页面完成支付"/>
+    <actions layout="list">
+      <action id="choose_again" label="重新选金额" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge_20">
+    <header title="已选 20 元" subtitle="点上方看原页面完成支付"/>
+    <actions layout="list">
+      <action id="choose_again" label="重新选金额" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge_50">
+    <header title="已选 50 元" subtitle="点上方看原页面完成支付"/>
+    <actions layout="list">
+      <action id="choose_again" label="重新选金额" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge_100">
+    <header title="已选 100 元" subtitle="点上方看原页面完成支付"/>
+    <actions layout="list">
+      <action id="choose_again" label="重新选金额" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge_300">
+    <header title="已选 300 元" subtitle="点上方看原页面完成支付"/>
+    <actions layout="list">
+      <action id="choose_again" label="重新选金额" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge_500">
+    <header title="已选 500 元" subtitle="点上方看原页面完成支付"/>
+    <actions layout="list">
+      <action id="choose_again" label="重新选金额" icon="back"/>
+    </actions>
+  </screen>
+  <screen id="cmcc_recharge">
+    <header title="选择充值金额" subtitle="选好后点上方看原页面支付"/>
+    <actions layout="grid">
+      <action id="topup_10" label="10 元" icon="bolt"/>
+      <action id="topup_20" label="20 元" icon="bolt"/>
+      <action id="topup_50" label="50 元" icon="bolt"/>
+      <action id="topup_100" label="100 元" icon="bolt"/>
+      <action id="topup_300" label="300 元" icon="bolt"/>
+      <action id="topup_500" label="500 元" icon="bolt"/>
+    </actions>
+  </screen>
+</ui>

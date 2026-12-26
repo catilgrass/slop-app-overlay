@@ -13,6 +13,7 @@ mod parse_module;
 mod parse_screen;
 mod protocol;
 mod selector;
+mod ui;
 
 pub use audit::{AuditScreen, audit_module};
 pub use diagnostic::{Diagnostic, ModuleParseResult};

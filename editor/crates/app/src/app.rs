@@ -30,10 +30,17 @@ enum StatusMessage {
     Error(String),
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum EditorFile {
+    Module,
+    Ui,
+}
+
 /// Main view of the module editor.
 pub struct EditorView {
     project: Project,
     selected: usize,
+    active_file: EditorFile,
     editor: Entity<TextareaState>,
     fixtures: FixtureState,
     status: Option<StatusMessage>,
@@ -86,6 +93,7 @@ impl EditorView {
         Self {
             project,
             selected: 0,
+            active_file: EditorFile::Module,
             editor,
             fixtures,
             status: None,
@@ -111,16 +119,30 @@ impl EditorView {
             return;
         }
         let source = state.read(cx).value().to_string();
+        let active_file = self.active_file;
         let changed = {
             let Some(module) = self.project.modules.get_mut(self.selected) else {
                 return;
             };
-            if module.source == source {
-                false
-            } else {
-                module.source = source;
-                module.revalidate();
-                true
+            match active_file {
+                EditorFile::Module => {
+                    if module.source == source {
+                        false
+                    } else {
+                        module.source = source;
+                        module.revalidate();
+                        true
+                    }
+                }
+                EditorFile::Ui => {
+                    if module.ui_source == source {
+                        false
+                    } else {
+                        module.ui_source = source;
+                        module.revalidate();
+                        true
+                    }
+                }
             }
         };
         if !changed {
@@ -140,6 +162,7 @@ impl EditorView {
         };
         let source = module.source.clone();
         self.selected = index;
+        self.active_file = EditorFile::Module;
         self.editor.update(cx, |state, cx| {
             state.set_value(source, window, cx);
             state.focus(window, cx);
@@ -147,6 +170,33 @@ impl EditorView {
         self.fixtures = FixtureState::default();
         self.status = None;
         self.ensure_fixtures(cx);
+        cx.notify();
+    }
+
+    fn select_editor_file(
+        &mut self,
+        file: EditorFile,
+        window: &mut Window,
+        cx: &mut Context<'_, Self>,
+    ) {
+        if self.active_file == file {
+            return;
+        }
+        let source = {
+            let Some(module) = self.project.modules.get(self.selected) else {
+                return;
+            };
+            match file {
+                EditorFile::Module => module.source.clone(),
+                EditorFile::Ui => module.ui_source.clone(),
+            }
+        };
+        self.active_file = file;
+        self.editor.update(cx, |state, cx| {
+            state.set_value(source, window, cx);
+            state.focus(window, cx);
+        });
+        self.status = None;
         cx.notify();
     }
 
@@ -160,20 +210,36 @@ impl EditorView {
 
     fn save_selected(&mut self, cx: &mut Context<'_, Self>) {
         let source = self.editor.read(cx).value().to_string();
+        let active_file = self.active_file;
         let status = {
             let Some(module) = self.project.modules.get_mut(self.selected) else {
                 return;
             };
-            if module.source != source {
-                module.source = source;
-                module.revalidate();
+            match active_file {
+                EditorFile::Module => {
+                    if module.source != source {
+                        module.source = source;
+                        module.revalidate();
+                    }
+                }
+                EditorFile::Ui => {
+                    if module.ui_source != source {
+                        module.ui_source = source;
+                        module.revalidate();
+                    }
+                }
             }
-            match fs::write(&module.path, &module.source) {
-                Ok(()) => {
+            let yaml_written = fs::write(&module.path, &module.source);
+            let ui_written = fs::write(&module.ui_path, &module.ui_source);
+            match (yaml_written, ui_written) {
+                (Ok(()), Ok(())) => {
                     module.saved_source = module.source.clone();
+                    module.saved_ui_source = module.ui_source.clone();
                     StatusMessage::Info("Saved.".to_string())
                 }
-                Err(error) => StatusMessage::Error(format!("Save failed: {error}")),
+                (Err(error), _) | (_, Err(error)) => {
+                    StatusMessage::Error(format!("Save failed: {error}"))
+                }
             }
         };
         self.status = Some(status);
@@ -502,15 +568,43 @@ impl EditorView {
             .into_any_element()
     }
 
-    fn render_editor_panel(&self, cx: &Context<'_, Self>) -> AnyElement {
-        let Some(module) = self.project.modules.get(self.selected) else {
-            return no_module_panel(self.project.load_error.as_deref());
+    fn render_file_tab(
+        &self,
+        file: EditorFile,
+        label: &'static str,
+        cx: &Context<'_, Self>,
+    ) -> AnyElement {
+        let active = self.active_file == file;
+        div()
+            .id(label)
+            .flex_none()
+            .px(px(7.))
+            .py(px(3.))
+            .rounded(px(4.))
+            .cursor_pointer()
+            .text_size(px(11.))
+            .text_color(rgb(if active {
+                theme::fg_strong()
+            } else {
+                theme::fg_dim()
+            }))
+            .when(active, |this| this.bg(rgb(theme::bg_active())))
+            .child(label)
+            .on_click(cx.listener(move |this, _event: &ClickEvent, window, cx| {
+                this.select_editor_file(file, window, cx);
+            }))
+            .into_any_element()
+    }
+
+    fn render_editor_toolbar(&self, module: &ModuleEntry, cx: &Context<'_, Self>) -> AnyElement {
+        let active_path = match self.active_file {
+            EditorFile::Module => module.path.as_path(),
+            EditorFile::Ui => module.ui_path.as_path(),
         };
-        let path = module
-            .path
+        let path = active_path
             .strip_prefix(&self.project.root)
-            .unwrap_or(module.path.as_path());
-        let toolbar = div()
+            .unwrap_or(active_path);
+        div()
             .h(px(40.))
             .flex_none()
             .flex()
@@ -537,6 +631,15 @@ impl EditorView {
                             .text_color(rgb(theme::fg_strong()))
                             .child(module_display_name(module)),
                     ),
+            )
+            .child(
+                div()
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap(px(4.))
+                    .child(self.render_file_tab(EditorFile::Module, "module.yaml", cx))
+                    .child(self.render_file_tab(EditorFile::Ui, "ui.xml", cx)),
             )
             .child(
                 div()
@@ -576,12 +679,24 @@ impl EditorView {
                     .on_click(cx.listener(|this, _event: &ClickEvent, _window, cx| {
                         this.save_selected(cx);
                     })),
-            );
+            )
+            .into_any_element()
+    }
+
+    fn render_editor_panel(&self, cx: &Context<'_, Self>) -> AnyElement {
+        let Some(module) = self.project.modules.get(self.selected) else {
+            return no_module_panel(self.project.load_error.as_deref());
+        };
+        let toolbar = self.render_editor_toolbar(module, cx);
+        let aria_label = match self.active_file {
+            EditorFile::Module => "Module YAML",
+            EditorFile::Ui => "Interface XML",
+        };
         let editor = div().flex_1().min_h_0().p(px(12.)).child(
             Textarea::new(&self.editor)
                 .h_full()
                 .w_full()
-                .aria_label("Module YAML"),
+                .aria_label(aria_label),
         );
         div()
             .flex_1()

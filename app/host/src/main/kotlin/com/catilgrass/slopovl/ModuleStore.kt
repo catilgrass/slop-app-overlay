@@ -45,6 +45,7 @@ internal class ModuleStore(root: File) {
         if (!incoming.mkdirs()) throw ModuleFileException("不能写入模块目录。")
         try {
             File(incoming, "module.yaml").writeBytes(modulePackage.yaml)
+            File(incoming, "ui.xml").writeBytes(modulePackage.ui)
             modulePackage.iconPng?.let { File(incoming, "icon.png").writeBytes(it) }
             File(incoming, "enabled").writeText("enabled\n")
             if (target.exists() && !target.deleteRecursively()) {
@@ -87,30 +88,55 @@ internal class ModuleStore(root: File) {
 
     private fun readInstalled(directory: File): InstalledModule {
         val yamlFile = File(directory, "module.yaml")
+        val uiFile = File(directory, "ui.xml")
         val iconFile = File(directory, "icon.png").takeIf { it.isFile }
         if (!yamlFile.isFile) {
             return InstalledModule(
                 directoryName = directory.name,
                 definition = null,
-                errors = listOf(Diagnostic("", "module.yaml is missing")),
+                errors = listOf(Diagnostic("", "缺少 module.yaml。")),
                 warnings = emptyList(),
                 enabled = false,
                 iconFile = iconFile,
             )
         }
-        val result =
+        if (!uiFile.isFile) {
+            return InstalledModule(
+                directoryName = directory.name,
+                definition = null,
+                errors = listOf(Diagnostic("", "缺少 ui.xml。")),
+                warnings = emptyList(),
+                enabled = false,
+                iconFile = iconFile,
+            )
+        }
+        val yaml =
             try {
-                ModuleParser.parse(yamlFile.readText())
+                yamlFile.readText()
             } catch (error: IOException) {
                 return InstalledModule(
                     directoryName = directory.name,
                     definition = null,
-                    errors = listOf(Diagnostic("", "module.yaml cannot be read")),
+                    errors = listOf(Diagnostic("", "无法读取 module.yaml。")),
                     warnings = emptyList(),
                     enabled = false,
                     iconFile = iconFile,
                 )
             }
+        val ui =
+            try {
+                uiFile.readText()
+            } catch (error: IOException) {
+                return InstalledModule(
+                    directoryName = directory.name,
+                    definition = null,
+                    errors = listOf(Diagnostic("", "无法读取 ui.xml。")),
+                    warnings = emptyList(),
+                    enabled = false,
+                    iconFile = iconFile,
+                )
+            }
+        val result = ModuleParser.parse(yaml, ui)
         return InstalledModule(
             directoryName = directory.name,
             definition = result.module.takeIf { result.isValid },

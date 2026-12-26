@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Slop App Overlay module",
-  "description": "Structural schema for module.yaml after YAML has been converted to JSON. The core and engine parsers remain authoritative for duplicate ids, state byte limits, terminal step ordering, combined action rules and selector warnings.",
+  "description": "Structural schema for module.yaml after YAML has been converted to JSON. The interface lives in ui.xml. The core and engine parsers remain authoritative for references, duplicate ids, state byte limits, terminal step ordering, selector warnings and cross-file safety checks.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -119,31 +119,6 @@
         }
       }
     },
-    "extractNumberSource": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "extract"
-      ],
-      "properties": {
-        "extract": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "select",
-            "parse"
-          ],
-          "properties": {
-            "select": {
-              "$ref": "#/$defs/selector"
-            },
-            "parse": {
-              "const": "number"
-            }
-          }
-        }
-      }
-    },
     "valueSource": {
       "oneOf": [
         {
@@ -157,15 +132,21 @@
         }
       ]
     },
-    "numberSource": {
-      "oneOf": [
-        {
-          "type": "number"
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "value"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonEmptyString"
         },
-        {
-          "$ref": "#/$defs/extractNumberSource"
+        "value": {
+          "$ref": "#/$defs/valueSource"
         }
-      ]
+      }
     },
     "selectorFields": {
       "type": "object",
@@ -403,85 +384,15 @@
         }
       ]
     },
-    "confirm": {
+    "actionBehavior": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "title",
-        "body",
-        "ok",
-        "cancel"
-      ],
-      "properties": {
-        "title": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "body": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "ok": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "cancel": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
-      }
-    },
-    "action": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "label",
-        "icon"
+        "id"
       ],
       "properties": {
         "id": {
           "$ref": "#/$defs/nonEmptyString"
-        },
-        "label": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 12,
-          "pattern": "\\S"
-        },
-        "icon": {
-          "type": "string",
-          "enum": [
-            "phone",
-            "chat",
-            "bolt",
-            "home",
-            "back",
-            "close",
-            "family",
-            "confirm",
-            "help"
-          ]
-        },
-        "style": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "enum": [
-                "normal",
-                "primary",
-                "danger"
-              ]
-            }
-          ]
-        },
-        "confirm": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/confirm"
-            }
-          ]
         },
         "steps": {
           "oneOf": [
@@ -507,235 +418,7 @@
             }
           ]
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "style"
-            ],
-            "properties": {
-              "style": {
-                "const": "danger"
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "confirm"
-            ],
-            "properties": {
-              "confirm": {
-                "$ref": "#/$defs/confirm"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "steps"
-            ],
-            "properties": {
-              "steps": {
-                "type": "array",
-                "contains": {
-                  "type": "object",
-                  "required": [
-                    "openUri"
-                  ],
-                  "properties": {
-                    "openUri": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "confirm"
-            ],
-            "properties": {
-              "confirm": {
-                "$ref": "#/$defs/confirm"
-              }
-            }
-          }
-        }
-      ]
-    },
-    "progress": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "current",
-        "total"
-      ],
-      "properties": {
-        "current": {
-          "$ref": "#/$defs/numberSource"
-        },
-        "total": {
-          "$ref": "#/$defs/numberSource"
-        }
       }
-    },
-    "metric": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "label",
-        "value",
-        "unit",
-        "precision"
-      ],
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "label": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "value": {
-          "$ref": "#/$defs/valueSource"
-        },
-        "unit": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "precision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 2
-        },
-        "tone": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "enum": [
-                "normal",
-                "ok",
-                "warn",
-                "danger"
-              ]
-            }
-          ]
-        },
-        "progress": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/progress"
-            }
-          ]
-        }
-      }
-    },
-    "view": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "title"
-      ],
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16,
-          "pattern": "\\S"
-        },
-        "subtitle": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 24,
-              "pattern": "\\S"
-            },
-            {
-              "$ref": "#/$defs/extractSource"
-            }
-          ]
-        },
-        "layout": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "enum": [
-                "list",
-                "grid"
-              ]
-            }
-          ]
-        },
-        "metrics": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "array",
-              "maxItems": 4,
-              "items": {
-                "$ref": "#/$defs/metric"
-              }
-            }
-          ]
-        },
-        "actions": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "array",
-              "maxItems": 6,
-              "items": {
-                "$ref": "#/$defs/action"
-              }
-            }
-          ]
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "layout"
-            ],
-            "properties": {
-              "layout": {
-                "const": "grid"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "actions": {
-                "maxItems": 6
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "actions": {
-                "maxItems": 3
-              }
-            }
-          }
-        }
-      ]
     },
     "screenMatch": {
       "type": "object",
@@ -812,13 +495,32 @@
             }
           ]
         },
-        "view": {
+        "ui": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "data": {
           "oneOf": [
             {
               "type": "null"
             },
             {
-              "$ref": "#/$defs/view"
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/data"
+              }
+            }
+          ]
+        },
+        "actions": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/actionBehavior"
+              }
             }
           ]
         }

@@ -13,6 +13,7 @@ internal class ModuleFileException(message: String) : Exception(message)
 
 internal data class ParsedModulePackage(
     val yaml: ByteArray,
+    val ui: ByteArray,
     val iconPng: ByteArray?,
     val definition: ModuleDefinition,
     val warnings: List<Diagnostic>,
@@ -22,6 +23,7 @@ internal data class ParsedModulePackage(
 internal object SlopArchive {
     private const val MAX_ARCHIVE_BYTES = 1_048_576
     private const val MAX_YAML_BYTES = 262_144
+    private const val MAX_XML_BYTES = 262_144
     private const val MAX_ICON_BYTES = 262_144
     private const val MAX_TOTAL_BYTES = 524_288
     private const val MAX_ICON_EDGE = 128
@@ -42,6 +44,7 @@ internal object SlopArchive {
 
     private fun readEntries(bytes: ByteArray): ParsedModulePackage {
         var yaml: ByteArray? = null
+        var ui: ByteArray? = null
         var icon: ByteArray? = null
         var total = 0
         ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
@@ -52,8 +55,12 @@ internal object SlopArchive {
                 val limit =
                     when (name) {
                         "module.yaml" -> MAX_YAML_BYTES
+                        "ui.xml" -> MAX_XML_BYTES
                         "icon.png" -> MAX_ICON_BYTES
-                        else -> throw ModuleFileException("模块包里只能有 module.yaml 和 icon.png。")
+                        else ->
+                            throw ModuleFileException(
+                                "模块包里只能有 module.yaml、ui.xml 和 icon.png。",
+                            )
                     }
                 val data = readLimited(zip, limit, name)
                 zip.closeEntry()
@@ -62,6 +69,9 @@ internal object SlopArchive {
                 if (name == "module.yaml") {
                     if (yaml != null) throw ModuleFileException("模块包里有重复的 module.yaml。")
                     yaml = data
+                } else if (name == "ui.xml") {
+                    if (ui != null) throw ModuleFileException("模块包里有重复的 ui.xml。")
+                    ui = data
                 } else {
                     if (icon != null) throw ModuleFileException("模块包里有重复的 icon.png。")
                     icon = data
@@ -69,8 +79,13 @@ internal object SlopArchive {
             }
         }
         val yamlBytes = yaml ?: throw ModuleFileException("模块包缺少 module.yaml。")
+        val uiBytes = ui ?: throw ModuleFileException("模块包缺少 ui.xml。")
         if (icon != null) validateIcon(icon)
-        val result = ModuleParser.parse(String(yamlBytes, Charsets.UTF_8))
+        val result =
+            ModuleParser.parse(
+                String(yamlBytes, Charsets.UTF_8),
+                String(uiBytes, Charsets.UTF_8),
+            )
         val definition =
             if (result.isValid) {
                 result.module
@@ -81,7 +96,7 @@ internal object SlopArchive {
             val detail = result.errors.take(5).joinToString("\n") { it.toString() }
             throw ModuleFileException("模块有错误：\n$detail")
         }
-        return ParsedModulePackage(yamlBytes, icon, definition, result.warnings)
+        return ParsedModulePackage(yamlBytes, uiBytes, icon, definition, result.warnings)
     }
 
     private fun readLimited(zip: ZipInputStream, limit: Int, name: String): ByteArray {

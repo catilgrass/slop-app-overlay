@@ -29,6 +29,7 @@ fn reports_invalid_module_with_failure_code() {
         "id: com.example.bad\nname: Broken\nversion: 1.0.0\napi: 1\n",
     )
     .expect("write broken module");
+    fs::write(root.path().join("ui.xml"), "<ui/>").expect("write empty interface");
     let output = Command::new(env!("CARGO_BIN_EXE_slop"))
         .arg("validate")
         .arg(&file)
@@ -58,6 +59,7 @@ fn packs_a_module_archive() {
     let file = fs::File::open(&archive).expect("open archive");
     let mut zip = ZipArchive::new(file).expect("read archive");
     assert!(zip.by_name("module.yaml").is_ok());
+    assert!(zip.by_name("ui.xml").is_ok());
 }
 
 #[test]
@@ -91,12 +93,21 @@ license: MIT
 description: Audit test
 screens:
   - id: first
+    ui: first
     match: { text: 继续 }
-    view: { title: First }
   - id: second
+    ui: second
     match: { text: 继续 }
-    view: { title: Second }
 ",
+    )?;
+    fs::write(
+        module_dir.join("ui.xml"),
+        r#"
+<ui>
+  <screen id="first"><header title="First"/></screen>
+  <screen id="second"><header title="Second"/></screen>
+</ui>
+"#,
     )?;
     let output = Command::new(env!("CARGO_BIN_EXE_slop"))
         .arg("validate")
@@ -129,14 +140,25 @@ license: MIT
 description: Audit test
 screens:
   - id: home
+    ui: home
     match: { text: 继续 }
-    view:
-      title: Home
-      subtitle:
-        extract:
-          select: { text: 继续 }
-          parse: text
+    data:
+      - id: subtitle
+        value:
+          extract:
+            select: { text: 继续 }
+            parse: text
 ",
+    )?;
+    fs::write(
+        module_dir.join("ui.xml"),
+        r#"
+<ui>
+  <screen id="home">
+    <header title="Home" subtitleRef="subtitle"/>
+  </screen>
+</ui>
+"#,
     )?;
     fs::write(
         fixture_dir.join("home.screen.json"),
@@ -190,7 +212,7 @@ screens:
         .output()?;
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("warning: screens[0].view.subtitle.extract.select:"));
+    assert!(stdout.contains("warning: screens[0].data[0].value.extract.select:"));
     assert!(stdout.contains("matches 2 nodes in fixture `com.example.audit/home`"));
     Ok(())
 }

@@ -9,177 +9,123 @@ description: 为示例垃圾 App 提供简化覆盖
 
 screens:
   - id: home
+    ui: home
     match:
       allTextContains: ["领福利", "生活缴费"]
-    view:
-      title: 你想做什么？
-      subtitle: 这些乱七八糟的东西我先帮你收起来
-      actions:
-        - id: pay_bill
-          label: 交这个月的电费
-          icon: bolt
-          style: primary
-          state: { flow: pay_bill }
-          steps:
-            - click: { text: "生活缴费" }
-            - wait: 400
-            - click: { text: "电费" }
-            - wait: 400
-            - click: { text: "本月电费" }
-            - wait: 400
-            - waitFor: { text: "确认缴费", timeout: 3000 }
-        - id: call_daughter
-          label: 给女儿打电话
-          icon: phone
-          steps:
-            - call: "13800000000"
+    actions:
+      - id: pay_bill
+        state: { flow: pay_bill }
+        steps:
+          - click: { text: "生活缴费" }
+          - wait: 400
+          - click: { text: "电费" }
+          - wait: 400
+          - click: { text: "本月电费" }
+          - wait: 400
+          - waitFor: { text: "确认缴费", timeout: 3000 }
+      - id: call_daughter
+        steps:
+          - call: "13800000000"
 
   - id: confirm_pay
+    ui: confirm_pay
     whenState: { flow: pay_bill }
     match:
       textContains: "确认缴费"
-    view:
-      title: 电费 50 元
-      subtitle: 交了不能退
-      actions:
-        - id: do_pay
-          label: 确认交 50 元
-          icon: confirm
-          style: danger
-          confirm:
-            title: 真的交吗？
-            body: 电费 50 元，交了不能退。
-            ok: 确认交
-            cancel: 先不交
-          state: { flow: done }
-          steps:
-            - click: { text: "确认缴费" }
-            - wait: 400
-            - waitFor: { text: "缴费成功", timeout: 3000 }
-        - id: cancel_pay
-          label: 先不交
-          icon: back
-          steps:
-            - back
-            - wait: 300
-            - back
-            - wait: 300
-            - back
-            - wait: 300
+    actions:
+      - id: do_pay
+        state: { flow: done }
+        steps:
+          - click: { text: "确认缴费" }
+          - wait: 400
+          - waitFor: { text: "缴费成功", timeout: 3000 }
+      - id: cancel_pay
+        steps:
+          - back
+          - wait: 300
+          - back
+          - wait: 300
+          - back
+          - wait: 300
 
   - id: pay_done
+    ui: pay_done
     whenState: { flow: done }
     match:
       textContains: "缴费成功"
-    view:
-      title: 电费交好了
-      subtitle: 已经交好 50 元
 
   - id: dashboard
+    ui: dashboard
     match:
       allTextContains: ["话费余额", "通用流量剩余", "通用通话剩余"]
-    view:
-      title: 中国移动
-      subtitle:
-        extract:
-          select: { textContains: "****" }
-          parse: text
-      layout: grid
-      metrics:
-        - id: balance
-          label: 话费余额
-          value:
-            extract:
-              select:
-                textContains: "元"
-                clickable: false
-                cardWith: { text: 话费余额 }
-              parse: number
-          unit: 元
-          precision: 2
-          tone: normal
-        - id: data
-          label: 通用流量剩余
-          value:
-            extract:
-              select: { textContains: "GB", cardWith: { text: 通用流量剩余 } }
-              parse: number
-          unit: GB
-          precision: 2
-          progress:
-            current:
-              extract:
-                select: { textContains: "GB", cardWith: { text: 通用流量剩余 } }
-                parse: number
-            total: 60.0
-        - id: voice
-          label: 通用通话剩余
-          value:
-            extract:
-              select: { textContains: "分钟", cardWith: { text: 通用通话剩余 } }
-              parse: number
-          unit: 分钟
-          precision: 0
-          progress:
-            current:
-              extract:
-                select: { textContains: "分钟", cardWith: { text: 通用通话剩余 } }
-                parse: number
-            total: 300.0
-      actions:
-        - id: topup_30
-          label: 充 30 元
-          icon: bolt
-          state: { flow: topup }
-          steps:
-            - click: { text: "30 元" }
-            - wait: 400
-            - waitFor: { text: "确认充值", timeout: 3000 }
-        - id: topup_50
-          label: 充 50 元
-          icon: bolt
-          state: { flow: topup }
-          steps:
-            - click: { text: "50 元" }
-            - wait: 400
-            - waitFor: { text: "确认充值", timeout: 3000 }
-        - id: topup_100
-          label: 充 100 元
-          icon: bolt
-          state: { flow: topup }
-          steps:
-            - click: { text: "100 元" }
-            - wait: 400
-            - waitFor: { text: "确认充值", timeout: 3000 }
-        - id: topup_200
-          label: 充 200 元
-          icon: bolt
-          state: { flow: topup }
-          steps:
-            - click: { text: "200 元" }
-            - wait: 400
-            - waitFor: { text: "确认充值", timeout: 3000 }
-        - id: topup_300
-          label: 充 300 元
-          icon: bolt
-          state: { flow: topup }
-          steps:
-            - click: { text: "300 元" }
-            - wait: 400
-            - waitFor: { text: "确认充值", timeout: 3000 }
-        - id: topup_500
-          label: 充 500 元
-          icon: bolt
-          state: { flow: topup }
-          steps:
-            - click: { text: "500 元" }
-            - wait: 400
-            - waitFor: { text: "确认充值", timeout: 3000 }
+    data:
+      - id: account
+        value:
+          extract:
+            select: { textContains: "****" }
+            parse: text
+      - id: balance
+        value:
+          extract:
+            select:
+              textContains: "元"
+              clickable: false
+              cardWith: { text: 话费余额 }
+            parse: number
+      - id: data
+        value:
+          extract:
+            select: { textContains: "GB", cardWith: { text: 通用流量剩余 } }
+            parse: number
+      - id: data_total
+        value: 60.0
+      - id: voice
+        value:
+          extract:
+            select: { textContains: "分钟", cardWith: { text: 通用通话剩余 } }
+            parse: number
+      - id: voice_total
+        value: 300.0
+    actions:
+      - id: topup_30
+        state: { flow: topup }
+        steps:
+          - click: { text: "30 元" }
+          - wait: 400
+          - waitFor: { text: "确认充值", timeout: 3000 }
+      - id: topup_50
+        state: { flow: topup }
+        steps:
+          - click: { text: "50 元" }
+          - wait: 400
+          - waitFor: { text: "确认充值", timeout: 3000 }
+      - id: topup_100
+        state: { flow: topup }
+        steps:
+          - click: { text: "100 元" }
+          - wait: 400
+          - waitFor: { text: "确认充值", timeout: 3000 }
+      - id: topup_200
+        state: { flow: topup }
+        steps:
+          - click: { text: "200 元" }
+          - wait: 400
+          - waitFor: { text: "确认充值", timeout: 3000 }
+      - id: topup_300
+        state: { flow: topup }
+        steps:
+          - click: { text: "300 元" }
+          - wait: 400
+          - waitFor: { text: "确认充值", timeout: 3000 }
+      - id: topup_500
+        state: { flow: topup }
+        steps:
+          - click: { text: "500 元" }
+          - wait: 400
+          - waitFor: { text: "确认充值", timeout: 3000 }
 
   - id: topup_confirm
+    ui: topup_confirm
     whenState: { flow: topup }
     match:
       textContains: "确认充值"
-    view:
-      title: 已经到充值页
-      subtitle: 点看原页面，核对金额再充

@@ -1,19 +1,17 @@
 //! YAML parsing and validation for module documents.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
 use crate::diagnostic::{Diagnostics, ModuleParseResult};
 use crate::protocol::{
-    ActionDefinition, ActionStyle, ConfirmDefinition, DEFAULT_WAIT_FOR_MS, Layout, LiteralValue,
-    MAX_ACTION_LABEL_CHARS, MAX_GRID_ACTIONS, MAX_LIST_ACTIONS, MAX_METRICS,
-    MAX_MODULE_CODE_POINTS, MAX_SELECTOR_DEPTH, MAX_STATE_BYTES, MAX_STEPS, MAX_SUBTITLE_CHARS,
-    MAX_TITLE_CHARS, MAX_WAIT_FOR_MS, MAX_WAIT_MS, MetricDefinition, ModuleDefinition,
-    PROTOCOL_API, ParseMode, ProgressDefinition, SUPPORTED_ICONS, ScreenDefinition, ScreenMatch,
-    ScrollDirection, Selector, State, Step, TapPoint, Tone, ValueSource, ViewDefinition,
-    state_bytes,
+    ActionDefinition, AuditSelector, DEFAULT_WAIT_FOR_MS, LiteralValue, MAX_MODULE_CODE_POINTS,
+    MAX_SELECTOR_DEPTH, MAX_STATE_BYTES, MAX_STEPS, MAX_WAIT_FOR_MS, MAX_WAIT_MS, MetricDefinition,
+    ModuleDefinition, PROTOCOL_API, ParseMode, ProgressDefinition, ScreenDefinition, ScreenMatch,
+    ScrollDirection, Selector, State, Step, TapPoint, ValueSource, ViewDefinition, state_bytes,
 };
+use crate::ui::{UiDocument, UiScreen, UiSubtitle, parse_ui, ui_screen_path};
 
 const MODULE_KEYS: [&str; 9] = [
     "id",
@@ -26,7 +24,9 @@ const MODULE_KEYS: [&str; 9] = [
     "description",
     "screens",
 ];
-const SCREEN_KEYS: [&str; 4] = ["id", "match", "whenState", "view"];
+const SCREEN_KEYS: [&str; 6] = ["id", "match", "whenState", "ui", "data", "actions"];
+const DATA_KEYS: [&str; 2] = ["id", "value"];
+const ACTION_BEHAVIOR_KEYS: [&str; 3] = ["id", "steps", "state"];
 const MATCH_KEYS: [&str; 10] = [
     "text",
     "textContains",
@@ -54,20 +54,7 @@ const SELECTOR_KEYS: [&str; 13] = [
     "cardWith",
     "index",
 ];
-const VIEW_KEYS: [&str; 5] = ["title", "subtitle", "metrics", "actions", "layout"];
-const METRIC_KEYS: [&str; 7] = [
-    "id",
-    "label",
-    "value",
-    "unit",
-    "precision",
-    "tone",
-    "progress",
-];
-const PROGRESS_KEYS: [&str; 2] = ["current", "total"];
 const EXTRACT_KEYS: [&str; 2] = ["select", "parse"];
-const ACTION_KEYS: [&str; 7] = ["id", "label", "icon", "style", "confirm", "steps", "state"];
-const CONFIRM_KEYS: [&str; 4] = ["title", "body", "ok", "cancel"];
 
 /// Summary of a parsed module for listings and the CLI report.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -128,15 +115,22 @@ impl ModuleDefinition {
 /// The result contains every error and warning found. `module` is present
 /// only when no errors were recorded.
 #[must_use]
-pub fn parse_module(yaml: &str) -> ModuleParseResult {
+pub fn parse_module(yaml: &str, ui: &str) -> ModuleParseResult {
     let mut diagnostics = Diagnostics::default();
     let root = load_document(yaml, &mut diagnostics);
-    let built = root.map(|root| {
-        Parser {
-            diagnostics: &mut diagnostics,
+    let ui_document = parse_ui(ui, &mut diagnostics);
+    let built = match (root, ui_document) {
+        (Some(root), Some(ui_document)) => {
+            let mut parser = Parser {
+                diagnostics: &mut diagnostics,
+                ui: &ui_document,
+                used_ui_screens: HashSet::new(),
+                audit_selectors: Vec::new(),
+            };
+            Some(parser.build(&root))
         }
-        .build(&root)
-    });
+        _ => None,
+    };
     let errors = diagnostics.errors;
     let warnings = diagnostics.warnings;
     let module = if errors.is_empty() { built } else { None };
@@ -174,8 +168,24 @@ fn load_document(yaml: &str, diagnostics: &mut Diagnostics) -> Option<Map<String
     }
 }
 
-struct Parser<'diagnostics> {
-    diagnostics: &'diagnostics mut Diagnostics,
+struct DataBehavior {
+    id: String,
+    value: ValueSource,
+    path: String,
+}
+
+struct ActionBehavior {
+    id: String,
+    steps: Vec<Step>,
+    state: State,
+    path: String,
+}
+
+struct Parser<'a> {
+    diagnostics: &'a mut Diagnostics,
+    ui: &'a UiDocument,
+    used_ui_screens: HashSet<String>,
+    audit_selectors: Vec<AuditSelector>,
 }
 
 impl Parser<'_> {
@@ -247,6 +257,16 @@ impl Parser<'_> {
                 }
             }
         }
+        let unused_ui: Vec<String> = self
+            .ui
+            .screens
+            .iter()
+            .filter(|screen| !self.used_ui_screens.contains(&screen.id))
+            .map(|screen| screen.id.clone())
+            .collect();
+        for id in unused_ui {
+            self.warning(ui_screen_path(&id), "is not referenced by any screen");
+        }
 
         ModuleDefinition {
             id,
@@ -258,6 +278,7 @@ impl Parser<'_> {
             license,
             description,
             screens,
+            audit_selectors: std::mem::take(&mut self.audit_selectors),
         }
     }
 
@@ -303,9 +324,29 @@ impl Parser<'_> {
             }
         };
         let when_state = self.state_map(map, "whenState", path);
-        let view = match map.get("view") {
-            Some(raw) if !raw.is_null() => self.view_definition(raw, &join(path, "view")),
-            _ => None,
+        let ui_id = self.optional_string(map, "ui", path);
+        let data = self.data_field(map, path);
+        let behaviors = self.action_behavior_field(map, path);
+        let view = match ui_id {
+            None => {
+                if !data.is_empty() || !behaviors.is_empty() {
+                    self.error(
+                        join(path, "ui"),
+                        "is required when data or actions are declared",
+                    );
+                }
+                None
+            }
+            Some(ui_id) => {
+                self.used_ui_screens.insert(ui_id.clone());
+                match self.ui.find(&ui_id).cloned() {
+                    None => {
+                        self.error(join(path, "ui"), format!("unknown UI screen `{ui_id}`"));
+                        None
+                    }
+                    Some(ui_screen) => Some(self.merge_view(&ui_screen, &data, &behaviors)),
+                }
+            }
         };
         Some(ScreenDefinition {
             id,
@@ -313,6 +354,289 @@ impl Parser<'_> {
             when_state,
             view,
         })
+    }
+
+    fn data_field(&mut self, screen: &Map<String, Value>, path: &str) -> Vec<DataBehavior> {
+        let Some(raw) = screen.get("data") else {
+            return Vec::new();
+        };
+        if raw.is_null() {
+            return Vec::new();
+        }
+        let data_path = join(path, "data");
+        let Some(list) = raw.as_array() else {
+            self.error(&data_path, "must be a list");
+            return Vec::new();
+        };
+        let mut result = Vec::new();
+        let mut ids = HashSet::new();
+        for (index, item) in list.iter().enumerate() {
+            let item_path = format!("{data_path}[{index}]");
+            let Some(item_map) = item.as_object() else {
+                self.error(&item_path, "data entry must be a mapping");
+                continue;
+            };
+            self.check_keys(item_map, &DATA_KEYS, &item_path);
+            let id = self
+                .required_string(item_map, "id", &item_path)
+                .unwrap_or_default();
+            let value = self.required_value_source(item_map, "value", &item_path);
+            if !id.is_empty() && !ids.insert(id.clone()) {
+                self.error(
+                    format!("{item_path}.id"),
+                    format!("duplicate data id `{id}`"),
+                );
+            }
+            if let ValueSource::Extract { selector, .. } = &value {
+                self.audit_selectors.push(AuditSelector {
+                    path: format!("{item_path}.value.extract.select"),
+                    selector: selector.clone(),
+                });
+            }
+            result.push(DataBehavior {
+                id,
+                value,
+                path: item_path,
+            });
+        }
+        result
+    }
+
+    fn action_behavior_field(
+        &mut self,
+        screen: &Map<String, Value>,
+        path: &str,
+    ) -> Vec<ActionBehavior> {
+        let Some(raw) = screen.get("actions") else {
+            return Vec::new();
+        };
+        if raw.is_null() {
+            return Vec::new();
+        }
+        let actions_path = join(path, "actions");
+        let Some(list) = raw.as_array() else {
+            self.error(&actions_path, "must be a list");
+            return Vec::new();
+        };
+        let mut result = Vec::new();
+        let mut ids = HashSet::new();
+        for (index, item) in list.iter().enumerate() {
+            let item_path = format!("{actions_path}[{index}]");
+            let Some(item_map) = item.as_object() else {
+                self.error(&item_path, "action behavior must be a mapping");
+                continue;
+            };
+            self.check_keys(item_map, &ACTION_BEHAVIOR_KEYS, &item_path);
+            let id = self
+                .required_string(item_map, "id", &item_path)
+                .unwrap_or_default();
+            let steps = self.steps_field(item_map, &item_path);
+            let state = self.state_map(item_map, "state", &item_path);
+            if !state.is_empty() && state_bytes(&state) > MAX_STATE_BYTES {
+                self.error(
+                    format!("{item_path}.state"),
+                    format!("state is larger than {MAX_STATE_BYTES} bytes"),
+                );
+            }
+            if !id.is_empty() && !ids.insert(id.clone()) {
+                self.error(
+                    format!("{item_path}.id"),
+                    format!("duplicate action id `{id}`"),
+                );
+            }
+            for (step_index, step) in steps.iter().enumerate() {
+                let (selector, operation) = match step {
+                    Step::Click { select } => (select, "click"),
+                    Step::Tap {
+                        select: Some(select),
+                        ..
+                    } => (select, "tap"),
+                    Step::WaitFor { select, .. } => (select, "waitFor"),
+                    Step::Scroll { select, .. } => (select, "scroll"),
+                    Step::Tap { select: None, .. }
+                    | Step::Back
+                    | Step::Wait { .. }
+                    | Step::Call { .. }
+                    | Step::OpenUri { .. } => continue,
+                };
+                self.audit_selectors.push(AuditSelector {
+                    path: format!("{item_path}.steps[{step_index}].{operation}"),
+                    selector: selector.clone(),
+                });
+            }
+            result.push(ActionBehavior {
+                id,
+                steps,
+                state,
+                path: item_path,
+            });
+        }
+        result
+    }
+
+    // Merging stays in one place so every UI reference reports through the same base path.
+    #[allow(clippy::too_many_lines)]
+    fn merge_view(
+        &mut self,
+        ui_screen: &UiScreen,
+        data: &[DataBehavior],
+        behaviors: &[ActionBehavior],
+    ) -> ViewDefinition {
+        let base = ui_screen_path(&ui_screen.id);
+        let data_by_id: HashMap<&str, &DataBehavior> = data
+            .iter()
+            .map(|entry| (entry.id.as_str(), entry))
+            .collect();
+        let behavior_by_id: HashMap<&str, &ActionBehavior> = behaviors
+            .iter()
+            .map(|behavior| (behavior.id.as_str(), behavior))
+            .collect();
+        let mut used_data = HashSet::new();
+        let mut used_actions = HashSet::new();
+        let subtitle = match &ui_screen.subtitle {
+            None => None,
+            Some(UiSubtitle::Literal(text)) => {
+                Some(ValueSource::Literal(LiteralValue::Text(text.clone())))
+            }
+            Some(UiSubtitle::Reference(id)) => {
+                used_data.insert(id.as_str());
+                data_by_id.get(id.as_str()).map_or_else(
+                    || {
+                        self.error(
+                            format!("{base}.header.subtitleRef"),
+                            format!("unknown data id `{id}`"),
+                        );
+                        None
+                    },
+                    |entry| Some(entry.value.clone()),
+                )
+            }
+        };
+        let mut metrics = Vec::with_capacity(ui_screen.metrics.len());
+        for (index, metric) in ui_screen.metrics.iter().enumerate() {
+            used_data.insert(metric.value_ref.as_str());
+            let value = data_by_id.get(metric.value_ref.as_str()).map_or_else(
+                || {
+                    self.error(
+                        format!("{base}.metrics[{index}].valueRef"),
+                        format!("unknown data id `{}`", metric.value_ref),
+                    );
+                    ValueSource::Literal(LiteralValue::Text(String::new()))
+                },
+                |entry| entry.value.clone(),
+            );
+            let progress: Option<ProgressDefinition> = metric.progress.as_ref().map_or_else(
+                || None,
+                |progress| {
+                    used_data.insert(progress.current_ref.as_str());
+                    used_data.insert(progress.total_ref.as_str());
+                    let current = data_by_id.get(progress.current_ref.as_str()).copied();
+                    let total = data_by_id.get(progress.total_ref.as_str()).copied();
+                    if current.is_none() {
+                        self.error(
+                            format!("{base}.metrics[{index}].progress.currentRef"),
+                            format!("unknown data id `{}`", progress.current_ref),
+                        );
+                    }
+                    if total.is_none() {
+                        self.error(
+                            format!("{base}.metrics[{index}].progress.totalRef"),
+                            format!("unknown data id `{}`", progress.total_ref),
+                        );
+                    }
+                    if let Some(entry) = current
+                        && !is_numeric_source(&entry.value)
+                    {
+                        self.error(
+                            format!("{}.value", entry.path),
+                            "must be a number or a number extract",
+                        );
+                    }
+                    if let Some(entry) = total
+                        && !is_numeric_source(&entry.value)
+                    {
+                        self.error(
+                            format!("{}.value", entry.path),
+                            "must be a number or a number extract",
+                        );
+                    }
+                    Some(ProgressDefinition {
+                        current: current.map_or_else(
+                            || ValueSource::Literal(LiteralValue::Text(String::new())),
+                            |entry| entry.value.clone(),
+                        ),
+                        total: total.map_or_else(
+                            || ValueSource::Literal(LiteralValue::Text(String::new())),
+                            |entry| entry.value.clone(),
+                        ),
+                    })
+                },
+            );
+            metrics.push(MetricDefinition {
+                id: metric.id.clone(),
+                label: metric.label.clone(),
+                value,
+                unit: metric.unit.clone(),
+                precision: metric.precision,
+                tone: metric.tone,
+                progress,
+            });
+        }
+        let mut actions = Vec::with_capacity(ui_screen.actions.len());
+        for (index, action) in ui_screen.actions.iter().enumerate() {
+            used_actions.insert(action.id.as_str());
+            let behavior = behavior_by_id.get(action.id.as_str()).copied();
+            if behavior.is_none() {
+                self.error(
+                    format!("{base}.actions[{index}].id"),
+                    format!("unknown action id `{}`", action.id),
+                );
+            }
+            let steps = behavior.map_or_default(|entry| entry.steps.clone());
+            let state = behavior.map_or_default(|entry| entry.state.clone());
+            if action.confirm.is_none()
+                && steps
+                    .iter()
+                    .any(|step| matches!(step, Step::OpenUri { .. }))
+            {
+                self.error(
+                    format!("{base}.actions[{index}]"),
+                    "openUri needs a confirm block",
+                );
+            }
+            actions.push(ActionDefinition {
+                id: action.id.clone(),
+                label: action.label.clone(),
+                icon: action.icon.clone(),
+                style: action.style,
+                confirm: action.confirm.clone(),
+                steps,
+                state,
+            });
+        }
+        for entry in data {
+            if !used_data.contains(entry.id.as_str()) {
+                self.warning(
+                    format!("{}.id", entry.path),
+                    format!("data `{}` is not used by `{base}`", entry.id),
+                );
+            }
+        }
+        for behavior in behaviors {
+            if !used_actions.contains(behavior.id.as_str()) {
+                self.warning(
+                    format!("{}.id", behavior.path),
+                    format!("action `{}` is not used by `{base}`", behavior.id),
+                );
+            }
+        }
+        ViewDefinition {
+            title: ui_screen.title.clone(),
+            subtitle,
+            metrics,
+            actions,
+            layout: ui_screen.layout,
+        }
     }
 
     fn screen_match(&mut self, value: &Value, path: &str) -> ScreenMatch {
@@ -352,168 +676,6 @@ impl Parser<'_> {
             );
         }
         matcher
-    }
-
-    fn view_definition(&mut self, value: &Value, path: &str) -> Option<ViewDefinition> {
-        let Some(map) = value.as_object() else {
-            self.error(path, "view must be a mapping or null");
-            return None;
-        };
-        self.check_keys(map, &VIEW_KEYS, path);
-        let title = self.required_string(map, "title", path).unwrap_or_default();
-        self.check_length(&title, MAX_TITLE_CHARS, &join(path, "title"), "title");
-        let subtitle = self.subtitle_source(map, path);
-        let layout = self.layout_field(map, path);
-        let metrics = self.metrics_field(map, path);
-        let actions = self.actions_field(map, path, layout);
-        Some(ViewDefinition {
-            title,
-            subtitle,
-            metrics,
-            actions,
-            layout,
-        })
-    }
-
-    fn subtitle_source(&mut self, map: &Map<String, Value>, path: &str) -> Option<ValueSource> {
-        let raw = map.get("subtitle")?;
-        if raw.is_null() {
-            return None;
-        }
-        let subtitle_path = join(path, "subtitle");
-        match raw {
-            Value::String(text) => {
-                if text.trim().is_empty() {
-                    self.error(subtitle_path, "must not be empty");
-                    return None;
-                }
-                self.check_length(text, MAX_SUBTITLE_CHARS, &subtitle_path, "subtitle");
-                Some(ValueSource::Literal(LiteralValue::Text(text.clone())))
-            }
-            Value::Object(_) => self.extract_source(raw, &subtitle_path),
-            _ => {
-                self.error(subtitle_path, "must be a string or an extract mapping");
-                None
-            }
-        }
-    }
-
-    fn layout_field(&mut self, map: &Map<String, Value>, path: &str) -> Layout {
-        match map.get("layout") {
-            None | Some(Value::Null) => Layout::List,
-            Some(Value::String(value)) if value == "list" => Layout::List,
-            Some(Value::String(value)) if value == "grid" => Layout::Grid,
-            Some(_) => {
-                self.error(join(path, "layout"), "must be `list` or `grid`");
-                Layout::List
-            }
-        }
-    }
-
-    fn metrics_field(&mut self, view: &Map<String, Value>, path: &str) -> Vec<MetricDefinition> {
-        let Some(raw) = view.get("metrics") else {
-            return Vec::new();
-        };
-        if raw.is_null() {
-            return Vec::new();
-        }
-        let metrics_path = join(path, "metrics");
-        let Some(list) = raw.as_array() else {
-            self.error(metrics_path, "must be a list");
-            return Vec::new();
-        };
-        if list.len() > MAX_METRICS {
-            self.error(&metrics_path, format!("at most {MAX_METRICS} metrics"));
-        }
-        let mut metrics = Vec::new();
-        let mut ids = HashSet::new();
-        for (index, item) in list.iter().enumerate() {
-            let metric_path = format!("{metrics_path}[{index}]");
-            let Some(metric) = self.metric_definition(item, &metric_path) else {
-                continue;
-            };
-            if !metric.id.is_empty() && !ids.insert(metric.id.clone()) {
-                self.error(
-                    format!("{metric_path}.id"),
-                    format!("duplicate metric id `{}`", metric.id),
-                );
-            }
-            metrics.push(metric);
-        }
-        metrics
-    }
-
-    fn metric_definition(&mut self, value: &Value, path: &str) -> Option<MetricDefinition> {
-        let Some(map) = value.as_object() else {
-            self.error(path, "metric must be a mapping");
-            return None;
-        };
-        self.check_keys(map, &METRIC_KEYS, path);
-        let id = self.required_string(map, "id", path).unwrap_or_default();
-        let label = self.required_string(map, "label", path).unwrap_or_default();
-        let source = self.required_value_source(map, "value", path);
-        let unit = self.required_string(map, "unit", path).unwrap_or_default();
-        let precision = self
-            .int_field(map, "precision", path, true, Some(0), Some(2))
-            .and_then(|value| u8::try_from(value).ok())
-            .unwrap_or(0);
-        let tone = self.tone_field(map, path);
-        let progress = self.progress_field(map, path);
-        Some(MetricDefinition {
-            id,
-            label,
-            value: source,
-            unit,
-            precision,
-            tone,
-            progress,
-        })
-    }
-
-    fn tone_field(&mut self, map: &Map<String, Value>, path: &str) -> Tone {
-        match map.get("tone") {
-            None | Some(Value::Null) => Tone::Normal,
-            Some(Value::String(value)) if value == "normal" => Tone::Normal,
-            Some(Value::String(value)) if value == "ok" => Tone::Ok,
-            Some(Value::String(value)) if value == "warn" => Tone::Warn,
-            Some(Value::String(value)) if value == "danger" => Tone::Danger,
-            Some(_) => {
-                self.error(join(path, "tone"), "must be normal, ok, warn or danger");
-                Tone::Normal
-            }
-        }
-    }
-
-    fn progress_field(
-        &mut self,
-        metric: &Map<String, Value>,
-        path: &str,
-    ) -> Option<ProgressDefinition> {
-        let raw = metric.get("progress")?;
-        if raw.is_null() {
-            return None;
-        }
-        let progress_path = join(path, "progress");
-        let Some(progress) = raw.as_object() else {
-            self.error(&progress_path, "must be a mapping");
-            return None;
-        };
-        self.check_keys(progress, &PROGRESS_KEYS, &progress_path);
-        let current = self.required_value_source(progress, "current", &progress_path);
-        let total = self.required_value_source(progress, "total", &progress_path);
-        if !is_numeric_source(&current) {
-            self.error(
-                join(&progress_path, "current"),
-                "must be a number or a number extract",
-            );
-        }
-        if !is_numeric_source(&total) {
-            self.error(
-                join(&progress_path, "total"),
-                "must be a number or a number extract",
-            );
-        }
-        Some(ProgressDefinition { current, total })
     }
 
     fn required_value_source(
@@ -617,148 +779,6 @@ impl Parser<'_> {
         Some(ValueSource::Extract {
             selector: selector?,
             parse: parse?,
-        })
-    }
-
-    fn actions_field(
-        &mut self,
-        view: &Map<String, Value>,
-        path: &str,
-        layout: Layout,
-    ) -> Vec<ActionDefinition> {
-        let Some(raw) = view.get("actions") else {
-            return Vec::new();
-        };
-        if raw.is_null() {
-            return Vec::new();
-        }
-        let actions_path = join(path, "actions");
-        let Some(list) = raw.as_array() else {
-            self.error(actions_path, "must be a list");
-            return Vec::new();
-        };
-        let (limit, layout_name) = if layout == Layout::Grid {
-            (MAX_GRID_ACTIONS, "grid")
-        } else {
-            (MAX_LIST_ACTIONS, "list")
-        };
-        if list.len() > limit {
-            self.error(
-                &actions_path,
-                format!("at most {limit} actions in {layout_name} layout"),
-            );
-        }
-        let mut actions = Vec::new();
-        let mut ids = HashSet::new();
-        for (index, item) in list.iter().enumerate() {
-            let action_path = format!("{actions_path}[{index}]");
-            let Some(action) = self.action_definition(item, &action_path) else {
-                continue;
-            };
-            if !action.id.is_empty() && !ids.insert(action.id.clone()) {
-                self.error(
-                    format!("{action_path}.id"),
-                    format!("duplicate action id `{}`", action.id),
-                );
-            }
-            actions.push(action);
-        }
-        actions
-    }
-
-    fn action_definition(&mut self, value: &Value, path: &str) -> Option<ActionDefinition> {
-        let Some(map) = value.as_object() else {
-            self.error(path, "action must be a mapping");
-            return None;
-        };
-        self.check_keys(map, &ACTION_KEYS, path);
-        let id = self.required_string(map, "id", path).unwrap_or_default();
-        let label = self.required_string(map, "label", path).unwrap_or_default();
-        self.check_length(
-            &label,
-            MAX_ACTION_LABEL_CHARS,
-            &join(path, "label"),
-            "label",
-        );
-        let icon = self.required_string(map, "icon", path).unwrap_or_default();
-        if !icon.is_empty() && !SUPPORTED_ICONS.contains(&icon.as_str()) {
-            self.error(join(path, "icon"), format!("unknown icon `{icon}`"));
-        }
-        let style = self.action_style(map, path);
-        let confirm = self.confirm_field(map, path);
-        let steps = self.steps_field(map, path);
-        let state = self.state_map(map, "state", path);
-        if !state.is_empty() && state_bytes(&state) > MAX_STATE_BYTES {
-            self.error(
-                join(path, "state"),
-                format!("state is larger than {MAX_STATE_BYTES} bytes"),
-            );
-        }
-        if style == ActionStyle::Danger && confirm.is_none() {
-            self.error(
-                join(path, "confirm"),
-                "a danger action needs a confirm block",
-            );
-        }
-        if confirm.is_none()
-            && steps
-                .iter()
-                .any(|step| matches!(step, Step::OpenUri { .. }))
-        {
-            self.error(join(path, "steps"), "openUri needs a confirm block");
-        }
-        Some(ActionDefinition {
-            id,
-            label,
-            icon,
-            style,
-            confirm,
-            steps,
-            state,
-        })
-    }
-
-    fn action_style(&mut self, map: &Map<String, Value>, path: &str) -> ActionStyle {
-        match map.get("style") {
-            None | Some(Value::Null) => ActionStyle::Normal,
-            Some(Value::String(value)) if value == "normal" => ActionStyle::Normal,
-            Some(Value::String(value)) if value == "primary" => ActionStyle::Primary,
-            Some(Value::String(value)) if value == "danger" => ActionStyle::Danger,
-            Some(_) => {
-                self.error(join(path, "style"), "must be normal, primary or danger");
-                ActionStyle::Normal
-            }
-        }
-    }
-
-    fn confirm_field(&mut self, map: &Map<String, Value>, path: &str) -> Option<ConfirmDefinition> {
-        let raw = map.get("confirm")?;
-        if raw.is_null() {
-            return None;
-        }
-        let confirm_path = join(path, "confirm");
-        let Some(confirm) = raw.as_object() else {
-            self.error(&confirm_path, "must be a mapping");
-            return None;
-        };
-        self.check_keys(confirm, &CONFIRM_KEYS, &confirm_path);
-        let title = self
-            .required_string(confirm, "title", &confirm_path)
-            .unwrap_or_default();
-        let body = self
-            .required_string(confirm, "body", &confirm_path)
-            .unwrap_or_default();
-        let ok = self
-            .required_string(confirm, "ok", &confirm_path)
-            .unwrap_or_default();
-        let cancel = self
-            .required_string(confirm, "cancel", &confirm_path)
-            .unwrap_or_default();
-        Some(ConfirmDefinition {
-            title,
-            body,
-            ok,
-            cancel,
         })
     }
 
@@ -1303,12 +1323,6 @@ impl Parser<'_> {
             return None;
         }
         value
-    }
-
-    fn check_length(&mut self, text: &str, max: usize, path: &str, label: &str) {
-        if text.chars().count() > max {
-            self.error(path, format!("{label} must be at most {max} characters"));
-        }
     }
 }
 
