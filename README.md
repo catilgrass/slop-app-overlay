@@ -44,6 +44,32 @@ cargo test --workspace
 cargo run -p slop-editor
 ```
 
+## Script runner
+
+The repository includes its script runner. Run `./run.sh` or `.\run.ps1` to
+list the tasks, or pass a task name. The tasks live in `.run/src/bin/`.
+
+```sh
+./run.sh run       # start the desktop editor
+./run.sh install   # build and install the Android debug apps on the phone
+./run.sh hot       # sync the current module files to the phone
+```
+
+`install` builds the host and sample debug APKs, installs both on the connected
+phone, and opens the host. It ignores Waydroid and emulators. If the overlay
+accessibility service was already the only enabled accessibility service, it
+refreshes that binding after installing. Other accessibility services are left
+alone. Pass a serial as the task argument or set `ANDROID_SERIAL` when more
+than one phone is connected.
+
+`hot` copies every module under `modules/` into the debug host's private module
+store, marks it enabled, and opens the host. It requires the debug host from
+`install`, leaves other installed modules untouched, and does not rebuild the
+APK. Module changes appear after the host reloads its modules.
+
+`run` starts `slop-editor` from the Rust workspace. The PowerShell tasks are the
+Windows equivalents of the Shell tasks.
+
 ## Modules
 
 A module directory contains:
