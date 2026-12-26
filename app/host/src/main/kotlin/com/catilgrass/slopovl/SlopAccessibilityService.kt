@@ -68,6 +68,7 @@ class SlopAccessibilityService : AccessibilityService() {
         private const val REFRESH_DELAY_MS = 100L
         private const val RECOGNITION_DELAY_MS = 300L
         private const val OPENING_DELAY_MS = 260L
+        private const val SETTLE_REFRESH_MS = 600L
         private const val LEAVING_FALLBACK_MS = 1500L
     }
 
@@ -86,11 +87,13 @@ class SlopAccessibilityService : AccessibilityService() {
     private var currentRunner: ModuleRunner? = null
     private var currentRender: RenderResult? = null
     private var currentScreenId: String? = null
+    private var lastMatchedScreenId: String? = null
     private var pendingConfirm: PendingConfirm? = null
     private var activeRunner: AutomationRunner? = null
     private var activeSteps: List<Step> = emptyList()
     private var leavingPackage: String? = null
     private var refreshRunnable: Runnable? = null
+    private var settleRunnable: Runnable? = null
     private var leavingRunnable: Runnable? = null
     private var lastInspector: InspectorSnapshot? = null
     private var receiverRegistered = false
@@ -218,6 +221,7 @@ class SlopAccessibilityService : AccessibilityService() {
                 Mode.AUTO -> {
                     if (overlays.isPageVisible()) {
                         scheduleAutoRefresh(REFRESH_DELAY_MS)
+                        scheduleSettleRefresh()
                     } else {
                         showRecognition(packageName)
                     }
@@ -259,6 +263,7 @@ class SlopAccessibilityService : AccessibilityService() {
         clearState()
         clearCurrent()
         removePendingAutoRefresh()
+        removeSettleRefresh()
         removePendingLeaving()
         mode = Mode.OFF
         overlays.hideEverything()
@@ -267,6 +272,7 @@ class SlopAccessibilityService : AccessibilityService() {
     override fun onDestroy() {
         cancelActiveRunner(AutomationFailure.LEFT_APP)
         removePendingAutoRefresh()
+        removeSettleRefresh()
         removePendingLeaving()
         unregisterScreenReceiver()
         if (::overlays.isInitialized) overlays.destroy()
@@ -366,6 +372,7 @@ class SlopAccessibilityService : AccessibilityService() {
         clearState()
         clearCurrent()
         removePendingAutoRefresh()
+        removeSettleRefresh()
         removePendingLeaving()
         mode = Mode.OFF
         activePackage = null
@@ -390,6 +397,7 @@ class SlopAccessibilityService : AccessibilityService() {
         clearState()
         clearCurrent()
         removePendingAutoRefresh()
+        removeSettleRefresh()
         removePendingLeaving()
         mode = Mode.OWN_APP
         activePackage = null
@@ -432,6 +440,22 @@ class SlopAccessibilityService : AccessibilityService() {
     private fun removePendingAutoRefresh() {
         refreshRunnable?.let { handler.removeCallbacks(it) }
         refreshRunnable = null
+    }
+
+    private fun scheduleSettleRefresh() {
+        removeSettleRefresh()
+        val runnable =
+            Runnable {
+                settleRunnable = null
+                refreshAuto()
+            }
+        settleRunnable = runnable
+        handler.postDelayed(runnable, SETTLE_REFRESH_MS)
+    }
+
+    private fun removeSettleRefresh() {
+        settleRunnable?.let { handler.removeCallbacks(it) }
+        settleRunnable = null
     }
 
     private fun showRecognition(packageName: String) {
@@ -529,8 +553,22 @@ class SlopAccessibilityService : AccessibilityService() {
         for (runner in runners) {
             if (!runner.module.packages.contains(screen.packageName)) continue
             val result = runner.render(screen, moduleState) ?: continue
-            return ModuleMatch(runner, result)
+            var matched = result
+            if (
+                result.matched == runner.module.home &&
+                    lastMatchedScreenId != result.matched &&
+                    moduleState.isNotEmpty()
+            ) {
+                val cleared = runner.render(screen, emptyMap())
+                if (cleared?.matched == result.matched) {
+                    clearState()
+                    matched = cleared
+                }
+            }
+            lastMatchedScreenId = matched.matched
+            return ModuleMatch(runner, matched)
         }
+        lastMatchedScreenId = null
         return null
     }
 
@@ -552,6 +590,7 @@ class SlopAccessibilityService : AccessibilityService() {
                     label = action.label,
                     icon = action.icon,
                     style = action.style,
+                    hue = action.hue,
                     onClick = { onActionPressed(runner, action.id) },
                 )
             }
@@ -567,8 +606,7 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun standardBottom(): List<OverlayButton> =
         listOf(
-            OverlayButton("原页面", "eye", ActionStyle.Normal) { onOriginalPressed() },
-            OverlayButton("家人", "family", ActionStyle.Normal) { openFamily() },
+            OverlayButton("联系家人", "family", ActionStyle.Normal) { openFamily() },
         )
 
     private fun maybeSaveInspector(screen: ScreenModel) {
@@ -969,58 +1007,92 @@ class SlopAccessibilityService : AccessibilityService() {
             bottomButtons = standardBottom(),
         )
 
-    private fun onOriginalPressed() {
+    private fun backFromOverlay() {
         when (mode) {
+            Mode.AUTO -> {
+                if (atModuleHome()) {
+                    closePanelAtHome()
+                } else {
+                    navigateBackInApp()
+                }
+            }
+            Mode.CONFIRM -> confirmCancelled()
+            Mode.FAMILY -> closeHostPage()
             Mode.RUNNING -> {
                 cancelActiveRunner(AutomationFailure.LEFT_APP)
                 clearState()
+                closeHostPage()
             }
-            Mode.CONFIRM -> {
-                pendingConfirm = null
-            }
-            Mode.ERROR, Mode.COMPLETION, Mode.QUICK -> {
-                clearState()
-            }
-            Mode.AUTO,
-            Mode.OPENING,
-            Mode.SUPPRESSED,
-            Mode.FAMILY,
-            Mode.LEAVING,
-            Mode.OWN_APP,
-            Mode.OFF -> {}
+            Mode.ERROR, Mode.COMPLETION -> closeHostPage()
+            Mode.QUICK -> navigateBackInApp()
+            else -> return
         }
-        pendingConfirm = null
-        clearCurrent()
-        mode = Mode.SUPPRESSED
-        overlays.showBallOnly()
     }
 
-    private fun backFromOverlay() {
+    private fun goHome() {
+        if (mode == Mode.AUTO && atModuleHome()) return
+        val from = activePackage ?: foregroundPackage
         cancelActiveRunner(AutomationFailure.LEFT_APP)
         pendingConfirm = null
         clearState()
         clearCurrent()
         mode = Mode.AUTO
-        overlays.showHintAndBall("正在返回")
+        val launch = from
+        if (launch != null && launch != packageName) {
+            val intent = packageManager.getLaunchIntentForPackage(launch)
+            if (intent != null) {
+                intent.addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP,
+                )
+                if (startExternal(intent)) {
+                    scheduleAutoRefresh(OPENING_DELAY_MS)
+                    return
+                }
+            }
+        }
+        prepareLeaving(from, "正在回主页")
+        val fallback =
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (!startExternal(fallback)) {
+            mode = Mode.AUTO
+            scheduleAutoRefresh(0)
+        }
+    }
+
+    private fun atModuleHome(): Boolean {
+        val runner = currentRunner ?: return false
+        val screenId = currentScreenId ?: return false
+        return runner.module.home == screenId
+    }
+
+    private fun closePanelAtHome() {
+        cancelActiveRunner(AutomationFailure.LEFT_APP)
+        pendingConfirm = null
+        clearState()
+        clearCurrent()
+        removePendingAutoRefresh()
+        mode = Mode.SUPPRESSED
+        overlays.showBallOnly()
+    }
+
+    private fun navigateBackInApp() {
+        pendingConfirm = null
+        clearCurrent()
+        mode = Mode.AUTO
         if (!performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)) {
-            overlays.showBallOnly()
             scheduleAutoRefresh(0)
             return
         }
         scheduleAutoRefresh(RECOGNITION_DELAY_MS)
     }
 
-    private fun goHome() {
-        val from = activePackage
-        prepareLeaving(from, "正在回主页")
-        val intent =
-            Intent(Intent.ACTION_MAIN)
-                .addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (!startExternal(intent)) {
-            mode = Mode.AUTO
-            scheduleAutoRefresh(0)
-        }
+    private fun closeHostPage() {
+        pendingConfirm = null
+        clearCurrent()
+        mode = Mode.AUTO
+        scheduleAutoRefresh(0)
     }
 
     private fun openFamily() {

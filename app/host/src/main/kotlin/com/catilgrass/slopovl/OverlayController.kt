@@ -23,6 +23,7 @@ import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -38,6 +39,7 @@ internal data class OverlayAction(
     val detail: String? = null,
     val icon: String,
     val style: ActionStyle,
+    val hue: Int? = null,
     val onClick: () -> Unit,
 )
 
@@ -424,7 +426,7 @@ internal class OverlayController(
         if (pillView != null) return
         val view =
             buildButton(
-                label = "家人",
+                label = "联系家人",
                 detail = null,
                 icon = "family",
                 style = ActionStyle.Primary,
@@ -617,7 +619,7 @@ internal class OverlayController(
                 gravity = Gravity.CENTER_VERTICAL
             }
         row.addView(
-            buildNavIconButton("back", "返回上一页", onBack),
+            buildNavIconButton("back", "返回上一级", onBack),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -628,7 +630,7 @@ internal class OverlayController(
             LinearLayout.LayoutParams(0, 1, 1f),
         )
         row.addView(
-            buildNavIconButton("home", "回到主页", onHome),
+            buildNavIconButton("home", "回到软件主页", onHome),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -1040,7 +1042,9 @@ internal class OverlayController(
         contentWidth: Int,
     ) {
         if (actions.isEmpty()) return
-        if (layout == Layout.Grid) {
+        if (layout == Layout.Pager) {
+            addActionPager(container, actions, contentWidth)
+        } else if (layout == Layout.Grid) {
             val labelWidth =
                 ((contentWidth - service.dp(24)) / 3 - service.dp(8))
                     .coerceAtLeast(service.dp(40))
@@ -1066,6 +1070,7 @@ internal class OverlayController(
                                 // Grid actions are homogeneous choices; repeated icons add noise.
                                 icon = null,
                                 style = action.style,
+                                hue = action.hue,
                                 horizontal = false,
                                 textSizeSp =
                                     fitGridLabelSize(
@@ -1110,6 +1115,7 @@ internal class OverlayController(
                         detail = action.detail,
                         icon = action.icon,
                         style = action.style,
+                        hue = action.hue,
                         horizontal = true,
                         textSizeSp = UiTokens.ACTION_LABEL_SP,
                         iconSizeDp = 22,
@@ -1133,6 +1139,125 @@ internal class OverlayController(
                     ).apply { topMargin = service.dp(UiTokens.COMPACT_GAP_DP) },
                 )
             }
+        }
+    }
+
+    private fun addActionPager(
+        container: LinearLayout,
+        actions: List<OverlayAction>,
+        contentWidth: Int,
+    ) {
+        val scroller =
+            HorizontalScrollView(service).apply {
+                isHorizontalScrollBarEnabled = false
+                overScrollMode = View.OVER_SCROLL_NEVER
+                isFillViewport = true
+            }
+        val pages =
+            LinearLayout(service).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+        for (action in actions) {
+            val page =
+                buildButton(
+                    label = action.label,
+                    detail = action.detail,
+                    // Pager pages are homogeneous functions; the page label carries the choice.
+                    icon = null,
+                    style = action.style,
+                    hue = action.hue,
+                    horizontal = false,
+                    textSizeSp = UiTokens.PAGER_LABEL_SP,
+                    iconSizeDp = 0,
+                    paddingHorizontalDp = 16,
+                    paddingVerticalDp = 16,
+                    onClick = action.onClick,
+                )
+            page.minimumHeight = service.dp(UiTokens.PAGER_PAGE_MIN_HEIGHT_DP)
+            pages.addView(
+                page,
+                LinearLayout.LayoutParams(
+                    contentWidth,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+        }
+        scroller.addView(
+            pages,
+            FrameLayout.LayoutParams(
+                contentWidth * actions.size,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
+        container.addView(
+            scroller,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = service.dp(UiTokens.COMPACT_GAP_DP) },
+        )
+        if (actions.size <= 1) return
+        val dotSize = service.dp(8)
+        val dotGap = service.dp(4)
+        val dots = mutableListOf<View>()
+        val dotsRow =
+            LinearLayout(service).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+        for (index in actions.indices) {
+            val dot =
+                View(service).apply {
+                    background =
+                        service.roundedDrawable(
+                            if (index == 0) Palette.PRIMARY else Palette.PAGER_DOT_INACTIVE,
+                            4,
+                        )
+                }
+            dots += dot
+            dotsRow.addView(
+                dot,
+                LinearLayout.LayoutParams(dotSize, dotSize).apply {
+                    setMargins(dotGap, 0, dotGap, 0)
+                },
+            )
+        }
+        container.addView(
+            dotsRow,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = service.dp(8) },
+        )
+        var activePage = 0
+        fun setActive(page: Int) {
+            if (page == activePage) return
+            activePage = page
+            dots.forEachIndexed { index, dot ->
+                dot.background =
+                    service.roundedDrawable(
+                        if (index == page) Palette.PRIMARY else Palette.PAGER_DOT_INACTIVE,
+                        4,
+                    )
+            }
+        }
+        val snap =
+            Runnable {
+                val page =
+                    ((scroller.scrollX + contentWidth / 2) / contentWidth)
+                        .coerceIn(0, actions.lastIndex)
+                setActive(page)
+                val targetX = page * contentWidth
+                if (scroller.scrollX != targetX) scroller.smoothScrollTo(targetX, 0)
+            }
+        scroller.setOnScrollChangeListener { _, scrollX, _, _, _ ->
+            val page =
+                ((scrollX + contentWidth / 2) / contentWidth)
+                    .coerceIn(0, actions.lastIndex)
+            setActive(page)
+            scroller.removeCallbacks(snap)
+            scroller.postDelayed(snap, 120L)
         }
     }
 
@@ -1213,45 +1338,13 @@ internal class OverlayController(
         paddingHorizontalDp: Int,
         paddingVerticalDp: Int,
         fitLabel: Boolean = false,
+        hue: Int? = null,
         onClick: () -> Unit,
     ): LinearLayout {
-        val normalStart: Int
-        val normalEnd: Int
-        val pressedStart: Int
-        val pressedEnd: Int
-        val textColor: Int
-        val rippleColor: Int
-        val strokeColor: Int?
-        when (style) {
-            ActionStyle.Primary -> {
-                normalStart = Palette.PRIMARY_GRADIENT_START
-                normalEnd = Palette.PRIMARY_GRADIENT_END
-                pressedStart = Palette.PRIMARY_PRESSED_START
-                pressedEnd = Palette.PRIMARY_PRESSED_END
-                textColor = Palette.WHITE
-                rippleColor = Palette.RIPPLE_LIGHT
-                strokeColor = null
-            }
-            ActionStyle.Danger -> {
-                normalStart = Palette.DANGER_GRADIENT_START
-                normalEnd = Palette.DANGER_GRADIENT_END
-                pressedStart = Palette.DANGER_PRESSED_START
-                pressedEnd = Palette.DANGER_PRESSED_END
-                textColor = Palette.WHITE
-                rippleColor = Palette.RIPPLE_LIGHT
-                strokeColor = null
-            }
-            ActionStyle.Normal -> {
-                normalStart = Palette.NORMAL_GRADIENT_START
-                normalEnd = Palette.NORMAL_GRADIENT_END
-                pressedStart = Palette.NORMAL_PRESSED_START
-                pressedEnd = Palette.NORMAL_PRESSED_END
-                textColor = Palette.FG
-                rippleColor = Palette.RIPPLE_DARK
-                strokeColor = Palette.BORDER
-            }
-        }
-        val detailColor = if (style == ActionStyle.Normal) Palette.MUTED else 0xE6FFFFFF.toInt()
+        val colors = buttonColors(style, hue)
+        val textColor = colors.textColor
+        val detailColor =
+            if (textColor == Palette.WHITE) 0xE6FFFFFF.toInt() else Palette.MUTED
         val root =
             LinearLayout(service).apply {
                 orientation = if (horizontal) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
@@ -1264,18 +1357,18 @@ internal class OverlayController(
                 )
                 background =
                     service.buttonGradient(
-                        normalStart,
-                        normalEnd,
-                        pressedStart,
-                        pressedEnd,
+                        colors.normalStart,
+                        colors.normalEnd,
+                        colors.pressedStart,
+                        colors.pressedEnd,
                         UiTokens.BUTTON_RADIUS_DP,
-                        strokeColor,
-                        if (strokeColor != null) 1 else 0,
+                        colors.strokeColor,
+                        if (colors.strokeColor != null) 1 else 0,
                     )
                 foreground =
                     service.rippleForeground(
                         UiTokens.BUTTON_RADIUS_DP,
-                        rippleColor,
+                        colors.rippleColor,
                     )
                 isClickable = true
                 isFocusable = true

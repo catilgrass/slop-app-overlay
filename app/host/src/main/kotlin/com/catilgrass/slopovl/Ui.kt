@@ -2,6 +2,7 @@ package com.catilgrass.slopovl
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.drawable.GradientDrawable
@@ -15,6 +16,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import com.catilgrass.slopovl.engine.ActionStyle
 
 internal object Palette {
     const val BG = 0xFFF6F2E8.toInt()
@@ -41,6 +43,7 @@ internal object Palette {
     const val WHITE = 0xFFFFFFFF.toInt()
     const val RIPPLE_LIGHT = 0x66FFFFFF.toInt()
     const val RIPPLE_DARK = 0x331565C0.toInt()
+    const val PAGER_DOT_INACTIVE = 0x338A8375
 }
 
 internal object UiTokens {
@@ -58,6 +61,8 @@ internal object UiTokens {
     const val ACTION_HEIGHT_DP = 68
     const val DETAIL_ACTION_HEIGHT_DP = 80
     const val BOTTOM_ACTION_HEIGHT_DP = 64
+    const val PAGER_PAGE_MIN_HEIGHT_DP = 128
+    const val PAGER_LABEL_SP = 26f
     const val COMPACT_GAP_DP = 8
     const val PRIMARY_TOUCH_DP = 72
     const val GAP_DP = 12
@@ -73,6 +78,83 @@ internal object UiTokens {
     const val BALL_DP = 64
     const val HINT_GAP_DP = 6
     const val HINT_MAX_WIDTH_DP = 140
+}
+
+internal data class ButtonColors(
+    val normalStart: Int,
+    val normalEnd: Int,
+    val pressedStart: Int,
+    val pressedEnd: Int,
+    val textColor: Int,
+    val rippleColor: Int,
+    val strokeColor: Int?,
+)
+
+/** Derives a complete button palette from a hue; the module never picks saturation or lightness. */
+internal fun buttonColors(style: ActionStyle, hue: Int?): ButtonColors {
+    if (hue == null) {
+        return when (style) {
+            ActionStyle.Primary ->
+                ButtonColors(
+                    Palette.PRIMARY_GRADIENT_START,
+                    Palette.PRIMARY_GRADIENT_END,
+                    Palette.PRIMARY_PRESSED_START,
+                    Palette.PRIMARY_PRESSED_END,
+                    Palette.WHITE,
+                    Palette.RIPPLE_LIGHT,
+                    null,
+                )
+            ActionStyle.Danger ->
+                ButtonColors(
+                    Palette.DANGER_GRADIENT_START,
+                    Palette.DANGER_GRADIENT_END,
+                    Palette.DANGER_PRESSED_START,
+                    Palette.DANGER_PRESSED_END,
+                    Palette.WHITE,
+                    Palette.RIPPLE_LIGHT,
+                    null,
+                )
+            ActionStyle.Normal ->
+                ButtonColors(
+                    Palette.NORMAL_GRADIENT_START,
+                    Palette.NORMAL_GRADIENT_END,
+                    Palette.NORMAL_PRESSED_START,
+                    Palette.NORMAL_PRESSED_END,
+                    Palette.FG,
+                    Palette.RIPPLE_DARK,
+                    Palette.BORDER,
+                )
+        }
+    }
+    val hueValue = hue.coerceIn(0, 359).toFloat()
+    fun hsv(saturation: Float, value: Float): Int =
+        Color.HSVToColor(floatArrayOf(hueValue, saturation, value))
+    if (style == ActionStyle.Normal) {
+        return ButtonColors(
+            normalStart = hsv(0.16f, 1.0f),
+            normalEnd = hsv(0.22f, 0.94f),
+            pressedStart = hsv(0.28f, 0.88f),
+            pressedEnd = hsv(0.34f, 0.80f),
+            textColor = Palette.FG,
+            rippleColor = Palette.RIPPLE_DARK,
+            strokeColor = hsv(0.30f, 0.55f),
+        )
+    }
+    val background = hsv(0.74f, 0.66f)
+    val backgroundEnd = hsv(0.88f, 0.46f)
+    val brightness =
+        (Color.red(background) * 299 + Color.green(background) * 587 + Color.blue(background) * 114) /
+            1000
+    val ink = if (brightness >= 160) Palette.FG else Palette.WHITE
+    return ButtonColors(
+        normalStart = background,
+        normalEnd = backgroundEnd,
+        pressedStart = backgroundEnd,
+        pressedEnd = hsv(0.94f, 0.32f),
+        textColor = ink,
+        rippleColor = if (ink == Palette.WHITE) Palette.RIPPLE_LIGHT else Palette.RIPPLE_DARK,
+        strokeColor = null,
+    )
 }
 
 internal fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
