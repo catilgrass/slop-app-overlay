@@ -7,43 +7,50 @@
       <metric id="data" label="通用流量剩余" valueRef="data" unit="GB" precision="2" tone="normal"/>
       <metric id="voice" label="通用通话剩余" valueRef="voice" unit="分钟" precision="0" tone="normal"/>
     </metrics>
-    <actions layout="list">
+    <actions layout="pager">
       <action id="topup" label="充话费" icon="bolt" style="primary"/>
+      <action id="data_topup" label="充流量" icon="phone" style="primary"/>
     </actions>
   </screen>
   <screen id="cmcc_recharge_10">
     <header title="已选 10 元"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="choose_again" label="重新选金额" icon="back"/>
     </actions>
   </screen>
   <screen id="cmcc_recharge_20">
     <header title="已选 20 元"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="choose_again" label="重新选金额" icon="back"/>
     </actions>
   </screen>
   <screen id="cmcc_recharge_50">
     <header title="已选 50 元"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="choose_again" label="重新选金额" icon="back"/>
     </actions>
   </screen>
   <screen id="cmcc_recharge_100">
     <header title="已选 100 元"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="choose_again" label="重新选金额" icon="back"/>
     </actions>
   </screen>
   <screen id="cmcc_recharge_300">
     <header title="已选 300 元"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="choose_again" label="重新选金额" icon="back"/>
     </actions>
   </screen>
   <screen id="cmcc_recharge_500">
     <header title="已选 500 元"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="choose_again" label="重新选金额" icon="back"/>
     </actions>
   </screen>

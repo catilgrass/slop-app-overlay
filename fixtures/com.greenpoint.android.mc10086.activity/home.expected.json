@@ -6,7 +6,7 @@
     "view": {
       "title": "中国移动",
       "subtitle": "138****0000",
-      "layout": "list",
+      "layout": "pager",
       "metrics": [
         {
           "id": "balance",
@@ -38,6 +38,12 @@
           "id": "topup",
           "label": "充话费",
           "icon": "bolt",
+          "style": "primary"
+        },
+        {
+          "id": "data_topup",
+          "label": "充流量",
+          "icon": "phone",
           "style": "primary"
         }
       ]
@@ -74,8 +80,31 @@
           }
         ],
         "state": {
-          "amount": 0
+          "editing": true,
+          "paying": false
         }
+      }
+    },
+    {
+      "action": "data_topup",
+      "result": {
+        "steps": [
+          {
+            "op": "click",
+            "select": {
+              "viewId": "new_code_table_btn_text0"
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "流量专区",
+              "viewId": "title_name_txt"
+            },
+            "timeout": 8000
+          }
+        ],
+        "state": {}
       }
     }
   ]

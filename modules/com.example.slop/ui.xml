@@ -10,6 +10,7 @@
   <screen id="confirm_pay">
     <header title="电费 50 元" subtitle="交了不能退"/>
     <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
       <action id="do_pay" label="确认交 50 元" icon="confirm" style="danger">
         <confirm title="真的交吗？" body="电费 50 元，交了不能退。" ok="确认交" cancel="先不交"/>
       </action>
@@ -41,5 +42,8 @@
   </screen>
   <screen id="topup_confirm">
     <header title="已经到充值页"/>
+    <actions layout="list">
+      <action id="go_pay" label="去支付" icon="confirm" style="primary" hue="140"/>
+    </actions>
   </screen>
 </ui>

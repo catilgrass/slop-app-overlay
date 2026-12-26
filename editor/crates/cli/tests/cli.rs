@@ -17,7 +17,7 @@ fn validates_a_shipped_module() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("module: com.example.slop"));
     assert!(stdout.contains("name: 示例垃圾应用"));
-    assert!(stdout.contains("actions: 10"));
+    assert!(stdout.contains("actions: 12"));
 }
 
 #[test]

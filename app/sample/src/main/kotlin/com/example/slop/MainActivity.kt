@@ -40,6 +40,7 @@ class MainActivity : Activity() {
         LIFE,
         ELECTRICITY,
         BILL,
+        PAY,
         PAY_DONE,
         DASHBOARD,
         TOPUP,
@@ -48,7 +49,11 @@ class MainActivity : Activity() {
         BANK,
     }
 
-    private data class Screen(val page: Page, val amount: Int = 0)
+    private data class Screen(
+        val page: Page,
+        val amount: Int = 0,
+        val afterPay: Page? = null,
+    )
 
     private data class GridEntry(val label: String, val color: Int, val onClick: () -> Unit)
 
@@ -167,6 +172,7 @@ class MainActivity : Activity() {
             Page.LIFE -> buildLife()
             Page.ELECTRICITY -> buildElectricity()
             Page.BILL -> buildBill()
+            Page.PAY -> buildPay()
             Page.PAY_DONE -> buildPayDone()
             Page.DASHBOARD -> buildDashboard()
             Page.TOPUP -> buildTopup()
@@ -559,7 +565,32 @@ class MainActivity : Activity() {
         )
         addContent(amountBox, leftMarginDp = 16, topMarginDp = 14, rightMarginDp = 16)
         addBanner("安全缴费", "不收取手续费，也不保存支付信息。", SAMPLE_GREEN)
-        bigButton("确认缴费", SAMPLE_ORANGE) { navigate(Screen(Page.PAY_DONE)) }
+        bigButton("确认缴费", SAMPLE_ORANGE) {
+            navigate(Screen(Page.PAY, 50, Page.PAY_DONE))
+        }
+    }
+
+    private fun buildPay() {
+        topBar("支付")
+        val box =
+            LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(dp(16), dp(24), dp(16), dp(24))
+                background = background(SAMPLE_CARD, 16)
+            }
+        box.addView(makeText("应付金额", 14f, SAMPLE_MUTED))
+        box.addView(
+            makeText("${current.amount} 元", 28f, SAMPLE_TEXT, bold = true),
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(8) },
+        )
+        addContent(box, leftMarginDp = 16, topMarginDp = 18, rightMarginDp = 16)
+        bigButton("确认支付", SAMPLE_GREEN) {
+            navigate(Screen(current.afterPay ?: Page.PAY_DONE, current.amount))
+        }
     }
 
     private fun buildPayDone() {
@@ -698,7 +729,7 @@ class MainActivity : Activity() {
         )
         addContent(box, leftMarginDp = 16, topMarginDp = 18, rightMarginDp = 16)
         bigButton("确认充值", SAMPLE_ORANGE) {
-            navigate(Screen(Page.TOPUP_DONE, current.amount))
+            navigate(Screen(Page.PAY, current.amount, Page.TOPUP_DONE))
         }
         val cancel =
             makeText("先不充", 18f, SAMPLE_TEXT, bold = true).apply {

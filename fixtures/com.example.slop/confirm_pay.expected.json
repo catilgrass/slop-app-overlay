@@ -12,6 +12,13 @@
       "metrics": [],
       "actions": [
         {
+          "id": "go_pay",
+          "label": "去支付",
+          "icon": "confirm",
+          "style": "primary",
+          "hue": 140
+        },
+        {
           "id": "do_pay",
           "label": "确认交 50 元",
           "icon": "confirm",
@@ -28,6 +35,33 @@
   },
   "acts": [
     {
+      "action": "go_pay",
+      "result": {
+        "steps": [
+          {
+            "op": "click",
+            "select": {
+              "text": "确认缴费"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "确认支付"
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "flow": "pay_bill"
+        }
+      }
+    },
+    {
       "action": "do_pay",
       "result": {
         "confirm": {
@@ -41,6 +75,23 @@
             "op": "click",
             "select": {
               "text": "确认缴费"
+            }
+          },
+          {
+            "op": "wait",
+            "ms": 400
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "text": "确认支付"
+            },
+            "timeout": 3000
+          },
+          {
+            "op": "click",
+            "select": {
+              "text": "确认支付"
             }
           },
           {

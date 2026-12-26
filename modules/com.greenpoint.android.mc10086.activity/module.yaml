@@ -5,7 +5,8 @@ api: 1
 packages: [com.greenpoint.android.mc10086.activity]
 author: catilgrass
 license: MIT
-description: 为中国移动 App 首页提供简化覆盖
+description: 为中国移动 App 首页提供简化覆盖；基于 2026.12.26 中国移动最新版状态，未做后续更新适配
+home: cmcc_home
 
 screens:
   - id: cmcc_home
@@ -41,71 +42,168 @@ screens:
             parse: number
     actions:
       - id: topup
-        state: { amount: 0 }
+        state: { editing: true, paying: false }
         steps:
           - click: { viewId: new_code_table_btn_text1 }
           - waitFor: { text: 充值中心, viewId: title_name_txt, timeout: 8000 }
           - waitFor: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true, timeout: 10000 }
+      - id: data_topup
+        steps:
+          - click: { viewId: new_code_table_btn_text0 }
+          - waitFor: { text: 流量专区, viewId: title_name_txt, timeout: 8000 }
 
-  - id: cmcc_recharge_10
-    ui: cmcc_recharge_10
-    whenState: { amount: 10 }
+  - id: cmcc_paying
+    whenState: { paying: true }
+    match:
+      clickable: false
+
+  - id: cmcc_pay
+    match:
+      textContains: "请您完成以下校验"
+
+  - id: cmcc_data_zone
+    match:
+      text: 流量专区
+      viewId: title_name_txt
+
+  - id: cmcc_data_tab
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+      allTextContains: ["我的国内通用流量"]
+
+  - id: cmcc_recharge_editing
+    ui: cmcc_recharge
+    whenState: { editing: true }
     match:
       text: 充值中心
       viewId: title_name_txt
     actions:
+      - id: topup_10
+        state: { editing: false }
+        steps:
+          - waitFor: { textContains: "10元", cls: RadioButton, clickable: true, timeout: 5000 }
+          - tap: { textContains: "10元", cls: RadioButton, clickable: true }
+          - waitFor: { cls: Button, textContains: "10.00", clickable: true, timeout: 3000 }
+      - id: topup_20
+        state: { editing: false }
+        steps:
+          - waitFor: { textContains: "20元", cls: RadioButton, clickable: true, timeout: 5000 }
+          - tap: { textContains: "20元", cls: RadioButton, clickable: true }
+          - waitFor: { cls: Button, textContains: "20.00", clickable: true, timeout: 3000 }
+      - id: topup_50
+        state: { editing: false }
+        steps:
+          - waitFor: { textContains: "50元", cls: RadioButton, clickable: true, timeout: 5000 }
+          - tap: { textContains: "50元", cls: RadioButton, clickable: true }
+          - waitFor: { cls: Button, textContains: "50.00", clickable: true, timeout: 3000 }
+      - id: topup_100
+        state: { editing: false }
+        steps:
+          - waitFor: { textContains: "100元", cls: RadioButton, clickable: true, timeout: 5000 }
+          - tap: { textContains: "100元", cls: RadioButton, clickable: true }
+          - waitFor: { cls: Button, textContains: "100.00", clickable: true, timeout: 3000 }
+      - id: topup_300
+        state: { editing: false }
+        steps:
+          - waitFor: { textContains: "300元", cls: RadioButton, clickable: true, timeout: 5000 }
+          - tap: { textContains: "300元", cls: RadioButton, clickable: true }
+          - waitFor: { cls: Button, textContains: "300.00", clickable: true, timeout: 3000 }
+      - id: topup_500
+        state: { editing: false }
+        steps:
+          - waitFor: { textContains: "500元", cls: RadioButton, clickable: true, timeout: 5000 }
+          - tap: { textContains: "500元", cls: RadioButton, clickable: true }
+          - waitFor: { cls: Button, textContains: "500.00", clickable: true, timeout: 3000 }
+  - id: cmcc_recharge_10
+    ui: cmcc_recharge_10
+    whenState: { editing: false }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+      allTextContains: ["￥10.00"]
+    actions:
       - id: choose_again
-        state: { amount: 0 }
+        state: { editing: true }
+      - id: go_pay
+        state: { paying: true }
+        steps:
+          - tap: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true }
 
   - id: cmcc_recharge_20
     ui: cmcc_recharge_20
-    whenState: { amount: 20 }
+    whenState: { editing: false }
     match:
       text: 充值中心
       viewId: title_name_txt
+      allTextContains: ["￥20.00"]
     actions:
       - id: choose_again
-        state: { amount: 0 }
+        state: { editing: true }
+      - id: go_pay
+        state: { paying: true }
+        steps:
+          - tap: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true }
 
   - id: cmcc_recharge_50
     ui: cmcc_recharge_50
-    whenState: { amount: 50 }
+    whenState: { editing: false }
     match:
       text: 充值中心
       viewId: title_name_txt
+      allTextContains: ["￥50.00"]
     actions:
       - id: choose_again
-        state: { amount: 0 }
+        state: { editing: true }
+      - id: go_pay
+        state: { paying: true }
+        steps:
+          - tap: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true }
 
   - id: cmcc_recharge_100
     ui: cmcc_recharge_100
-    whenState: { amount: 100 }
+    whenState: { editing: false }
     match:
       text: 充值中心
       viewId: title_name_txt
+      allTextContains: ["￥100.00"]
     actions:
       - id: choose_again
-        state: { amount: 0 }
+        state: { editing: true }
+      - id: go_pay
+        state: { paying: true }
+        steps:
+          - tap: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true }
 
   - id: cmcc_recharge_300
     ui: cmcc_recharge_300
-    whenState: { amount: 300 }
+    whenState: { editing: false }
     match:
       text: 充值中心
       viewId: title_name_txt
+      allTextContains: ["￥300.00"]
     actions:
       - id: choose_again
-        state: { amount: 0 }
+        state: { editing: true }
+      - id: go_pay
+        state: { paying: true }
+        steps:
+          - tap: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true }
 
   - id: cmcc_recharge_500
     ui: cmcc_recharge_500
-    whenState: { amount: 500 }
+    whenState: { editing: false }
     match:
       text: 充值中心
       viewId: title_name_txt
+      allTextContains: ["￥500.00"]
     actions:
       - id: choose_again
-        state: { amount: 0 }
+        state: { editing: true }
+      - id: go_pay
+        state: { paying: true }
+        steps:
+          - tap: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true }
 
   - id: cmcc_recharge
     ui: cmcc_recharge
@@ -114,37 +212,37 @@ screens:
       viewId: title_name_txt
     actions:
       - id: topup_10
-        state: { amount: 10 }
+        state: { editing: false }
         steps:
           - waitFor: { textContains: "10元", cls: RadioButton, clickable: true, timeout: 5000 }
           - tap: { textContains: "10元", cls: RadioButton, clickable: true }
           - waitFor: { cls: Button, textContains: "10.00", clickable: true, timeout: 3000 }
       - id: topup_20
-        state: { amount: 20 }
+        state: { editing: false }
         steps:
           - waitFor: { textContains: "20元", cls: RadioButton, clickable: true, timeout: 5000 }
           - tap: { textContains: "20元", cls: RadioButton, clickable: true }
           - waitFor: { cls: Button, textContains: "20.00", clickable: true, timeout: 3000 }
       - id: topup_50
-        state: { amount: 50 }
+        state: { editing: false }
         steps:
           - waitFor: { textContains: "50元", cls: RadioButton, clickable: true, timeout: 5000 }
           - tap: { textContains: "50元", cls: RadioButton, clickable: true }
           - waitFor: { cls: Button, textContains: "50.00", clickable: true, timeout: 3000 }
       - id: topup_100
-        state: { amount: 100 }
+        state: { editing: false }
         steps:
           - waitFor: { textContains: "100元", cls: RadioButton, clickable: true, timeout: 5000 }
           - tap: { textContains: "100元", cls: RadioButton, clickable: true }
           - waitFor: { cls: Button, textContains: "100.00", clickable: true, timeout: 3000 }
       - id: topup_300
-        state: { amount: 300 }
+        state: { editing: false }
         steps:
           - waitFor: { textContains: "300元", cls: RadioButton, clickable: true, timeout: 5000 }
           - tap: { textContains: "300元", cls: RadioButton, clickable: true }
           - waitFor: { cls: Button, textContains: "300.00", clickable: true, timeout: 3000 }
       - id: topup_500
-        state: { amount: 500 }
+        state: { editing: false }
         steps:
           - waitFor: { textContains: "500元", cls: RadioButton, clickable: true, timeout: 5000 }
           - tap: { textContains: "500元", cls: RadioButton, clickable: true }

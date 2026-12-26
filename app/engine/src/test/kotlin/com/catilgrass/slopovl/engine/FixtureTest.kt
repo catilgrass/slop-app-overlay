@@ -3,10 +3,29 @@ package com.catilgrass.slopovl.engine
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FixtureTest {
+    @Test
+    fun firstRechargeEntryStartsUnselected() {
+        val module =
+            loadModules()["com.greenpoint.android.mc10086.activity"]
+                ?: throw AssertionError("missing China Mobile module")
+        val screen =
+            parseScreenModel(
+                File(
+                    "fixtures/com.greenpoint.android.mc10086.activity/recharge_selected.screen.json",
+                ).readText(),
+            )
+        val render =
+            ModuleRunner(module).render(screen, emptyMap())
+                ?: throw AssertionError("no render for first recharge entry")
+        assertEquals("cmcc_recharge", render.matched)
+        assertEquals("选择充值金额", render.view?.title)
+    }
+
     @Test
     fun fixturesMatchExpectedRendersAndActions() {
         val modules = loadModules()

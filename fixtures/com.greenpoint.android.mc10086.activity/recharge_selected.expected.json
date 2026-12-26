@@ -1,7 +1,7 @@
 {
   "module": "com.greenpoint.android.mc10086.activity",
   "state": {
-    "amount": 10
+    "editing": false
   },
   "render": {
     "matched": "cmcc_recharge_10",
@@ -10,6 +10,13 @@
       "layout": "list",
       "metrics": [],
       "actions": [
+        {
+          "id": "go_pay",
+          "label": "去支付",
+          "icon": "confirm",
+          "style": "primary",
+          "hue": 140
+        },
         {
           "id": "choose_again",
           "label": "重新选金额",
@@ -21,11 +28,31 @@
   },
   "acts": [
     {
+      "action": "go_pay",
+      "result": {
+        "steps": [
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "立即支付",
+              "notTextContains": "￥0.00",
+              "cls": "Button",
+              "clickable": true
+            }
+          }
+        ],
+        "state": {
+          "editing": false,
+          "paying": true
+        }
+      }
+    },
+    {
       "action": "choose_again",
       "result": {
         "steps": [],
         "state": {
-          "amount": 0
+          "editing": true
         }
       }
     }

@@ -79,6 +79,29 @@ fn fixtures_match_expected_renders_and_actions() -> Result<(), String> {
     Ok(())
 }
 
+#[test]
+fn first_recharge_entry_starts_unselected() -> Result<(), String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let runners = load_modules(&root)?;
+    let runner = runners
+        .get("com.greenpoint.android.mc10086.activity")
+        .ok_or_else(|| "missing China Mobile module".to_string())?;
+    let screen = parse_screen_file(
+        &root
+            .join("fixtures/com.greenpoint.android.mc10086.activity/recharge_selected.screen.json"),
+    )?;
+    let state = Default::default();
+    let render = runner
+        .render(&screen, &state)
+        .ok_or_else(|| "no render for first recharge entry".to_string())?;
+    assert_eq!(render.matched, "cmcc_recharge");
+    assert_eq!(
+        render.view.as_ref().map(|view| view.title.as_str()),
+        Some("选择充值金额")
+    );
+    Ok(())
+}
+
 fn load_modules(root: &Path) -> Result<HashMap<String, ModuleRunner>, String> {
     let modules_dir = root.join("modules");
     let mut module_dirs = Vec::new();
