@@ -4,6 +4,10 @@ Slop App Overlay puts a calm, large-button layer over cluttered Android apps. It
 never changes the apps underneath; declarative modules describe screens, values
 and the steps that carry a person through a flow.
 
+A module has two files: `module.yaml` holds behavior, and `ui.xml` describes the
+overlay interface. The host renders the widgets, owns typography and colors,
+and executes the steps through accessibility.
+
 ## Layout
 
 - `app/engine`: protocol, selector resolution, module interpretation and validation, pure JVM Kotlin.
@@ -12,8 +16,9 @@ and the steps that carry a person through a flow.
 - `editor/crates/core`: module parsing, validation and preview, shared by the editor and the CLI.
 - `editor/crates/app`: the GPUI desktop editor.
 - `editor/crates/cli`: module validation and packing.
-- `modules/`, `fixtures/`, `schema/`: shipped modules, screen fixtures and the module schema.
-- `docs/`: documentation and the changelog.
+- `modules/`: shipped modules. The China Mobile module is the real-device reference.
+- `fixtures/`, `schema/`: screen fixtures, `module.schema.json` and `ui.xsd`.
+- `docs/`: the module authoring guide and the changelog.
 
 ## Build
 
@@ -26,7 +31,8 @@ cd app
 ./gradlew :host:assembleDebug :sample:assembleDebug
 ```
 
-The editor builds need the Linux GUI development libraries for GPUI.
+The editor and CLI need the Linux GUI development libraries for GPUI. They live
+in a Cargo workspace under `editor/`.
 
 ```sh
 cd editor
@@ -36,7 +42,43 @@ cargo run -p slop-editor
 
 ## Modules
 
-Modules are YAML files under `modules/<id>/module.yaml`. The host imports them
-as `.slop` archives, validates them before enabling, and renders every screen
-with its own large-button UI. See the module schema and fixtures for the
-shipped contract.
+A module directory contains:
+
+```text
+modules/<id>/module.yaml
+modules/<id>/ui.xml
+modules/<id>/icon.png          optional
+```
+
+The host imports `.slop` archives, which are ZIP files containing `module.yaml`,
+`ui.xml` and an optional icon. It validates both source files before showing the
+import summary and enabling the module.
+
+The shipped [authoring guide](docs/module-authoring.md) covers the full format,
+selectors, steps, state, fixtures and validation. The structural rules are in
+[schema/module.schema.json](schema/module.schema.json) and
+[schema/ui.xsd](schema/ui.xsd).
+
+The [sample module](modules/com.example.slop) and
+[China Mobile module](modules/com.greenpoint.android.mc10086.activity) are the
+working references. The China Mobile module reads the home balance, data and
+voice values, and lets the person pick a recharge amount while leaving payment
+in the original app.
+
+## CLI and editor
+
+The CLI validates a module directory or one of its files and packs a `.slop`
+archive:
+
+```sh
+cd editor
+cargo run -p slop-cli -- validate ../modules/com.example.slop
+cargo run -p slop-cli -- pack ../modules/com.greenpoint.android.mc10086.activity --output /tmp/cmcc.slop
+```
+
+`slop validate` reports parser diagnostics, fixture audit warnings and a module
+summary. `slop pack` includes `module.yaml`, `ui.xml` and the optional icon.
+
+The desktop editor loads the same modules and fixtures. Its two file tabs edit
+`module.yaml` and `ui.xml` together; the previews come from the fixture harness
+shared with both the Rust core and the Android JVM engine.
