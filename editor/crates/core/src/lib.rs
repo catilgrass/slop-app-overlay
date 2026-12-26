@@ -5,6 +5,7 @@
 #![deny(clippy::pedantic)]
 #![deny(clippy::nursery)]
 
+mod audit;
 mod diagnostic;
 mod fixture;
 mod interpreter;
@@ -13,6 +14,7 @@ mod parse_screen;
 mod protocol;
 mod selector;
 
+pub use audit::{AuditScreen, audit_module};
 pub use diagnostic::{Diagnostic, ModuleParseResult};
 pub use fixture::{FixtureAct, FixtureExpectation, parse_fixture_expectation};
 pub use interpreter::ModuleRunner;

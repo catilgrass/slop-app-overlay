@@ -66,6 +66,15 @@ impl Selector {
             .nth(wanted)
     }
 
+    pub(crate) fn match_count(&self, screen: &ScreenModel) -> usize {
+        let index = NodeIndex::new(screen);
+        index
+            .eligible()
+            .iter()
+            .filter(|node| self.matches_node(&index, node))
+            .count()
+    }
+
     fn matches_node(&self, index: &NodeIndex<'_>, node: &ScreenNode) -> bool {
         if !node.enabled.0 {
             return false;
