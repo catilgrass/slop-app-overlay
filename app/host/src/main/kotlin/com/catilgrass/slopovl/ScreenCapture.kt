@@ -18,7 +18,8 @@ internal class LiveSnapshot(
 /** Builds one immutable snapshot of the current app window. */
 internal object ScreenCapture {
     private const val MAX_NODES = 300
-    private const val MAX_DEPTH = 20
+    // Deep home-screen containers can push visible cards beyond 20 levels.
+    private const val MAX_DEPTH = 32
 
     private data class ChosenWindow(
         val window: AccessibilityWindowInfo,
