@@ -3,7 +3,7 @@
 Act as a professional developer for this repository.
 
 - `app/` holds the Android side: the host app, the demo app and the JVM engine.
-- `editor/` holds the desktop module editor in Rust and GPUI, with its shared core and CLI.
+- `editor/` holds the desktop module editor in Rust and GPUI, with its shared core and command lines.
 - `modules/` holds declarative modules, `fixtures/` screen snapshots, and `schema/` the module schema.
 
 ## Language
@@ -64,7 +64,7 @@ Runtime text (anything a program prints or draws) uses only the sentence punctua
 - Android uses Kotlin, platform APIs and native Views. Never add AndroidX, Compose, native libraries or an LLM SDK, and never declare `INTERNET` in the host or demo manifest.
 - Android runtime text is Chinese. JSON uses `org.json`; YAML uses SnakeYAML.
 - The editor GUI uses GPUI and `gpui-component`. Keep versions and features in `editor/Cargo.toml` under `[workspace.dependencies]`.
-- Editor CLI argument parsing uses `arg-picker`; never add `clap`.
+- Editor CLI argument parsing uses `arg-picker` for `slop` and `mingling` for `slop-ovl`; never add `clap`.
 - New Rust crates go in `[workspace] members`; members inherit `version.workspace`, `edition.workspace` and `authors.workspace`.
 - `version.txt` at the repository root is the release version. Android reads it for `versionName`; the editor reads it at build time; Cargo package versions stay at `0.0.0` and are not release versions.
 
@@ -73,9 +73,10 @@ Runtime text (anything a program prints or draws) uses only the sentence punctua
 - `app/engine`: protocol types, selector resolution, module matching and interpretation, validation and step planning. Pure JVM; never imports Android APIs.
 - `app/host`: accessibility service, overlays, settings, module import and the inspector. Never reimplement protocol rules; call the engine.
 - `app/sample`: the deterministic demo app with package `com.example.slop`.
-- `editor/crates/core`: module parsing, validation and preview. No window or UI code.
+- `editor/crates/core`: module parsing, validation, interface document writing and preview. No window or UI code.
 - `editor/crates/app`: the GPUI editor binary.
 - `editor/crates/cli`: module validation and packing.
+- `editor/crates/ovl`: project commands for initialization, fixture runs, validation, packaging and ADB installation. The editor invokes this binary through a child process; it does not share a library implementation for those operations.
 - `modules/`, `fixtures/` and `schema/` are the shipped contract. The Kotlin engine and the Rust core must accept and reject the same fixtures.
 - `__*` paths are local drafts (specs, prototypes, scratch) and stay ignored. `docs/.tmp/` holds changelog scratch and stays ignored.
 

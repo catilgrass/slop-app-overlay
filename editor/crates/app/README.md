@@ -2,8 +2,8 @@
 
 ## Introduction
 
-The GPUI desktop editor for Slop App Overlay modules. It lists the modules in a project, edits their YAML, shows validation diagnostics and previews fixture renders.
+The GPUI desktop editor for Slop App Overlay modules. It opens in visual mode to edit interface screens in `ui.xml`, keeps a source mode for YAML and XML with syntax highlighting, lists project modules, shows validation diagnostics and previews fixture renders. Project commands for fixture runs, tests, builds and ADB installation are invoked through `slop-ovl`.
 
 ## Boundary
 
-It does not run Android apps, execute module steps, import .slop archives or capture device screens. The shared core owns parsing and rendering, and the CLI owns archive packing.
+It does not run Android apps, execute module steps, import `.slop` archives, communicate with ADB or capture device screens. The shared core owns parsing, rendering and interface document write-back, `slop-ovl` owns project commands and deployment, and the Android host owns target-app interaction.

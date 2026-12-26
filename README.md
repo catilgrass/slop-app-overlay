@@ -13,9 +13,10 @@ and executes the steps through accessibility.
 - `app/engine`: protocol, selector resolution, module interpretation and validation, pure JVM Kotlin.
 - `app/host`: the Android host with its accessibility service, overlays, settings, module import and inspector.
 - `app/sample`: the deterministic demo app with package `com.example.slop`.
-- `editor/crates/core`: module parsing, validation and preview, shared by the editor and the CLI.
+- `editor/crates/core`: module parsing, validation, interface document write-back and preview, shared by the editor and the command lines.
 - `editor/crates/app`: the GPUI desktop editor.
 - `editor/crates/cli`: module validation and packing.
+- `editor/crates/ovl`: project commands for initialization, fixture runs, validation, packaging and ADB installation.
 - `modules/`: shipped modules. The China Mobile module is the real-device reference.
 - `fixtures/`, `schema/`: screen fixtures, `module.schema.json` and `ui.xsd`.
 - `docs/`: the module authoring guide and the changelog.
@@ -50,7 +51,7 @@ The repository includes its script runner. Run `./run.sh` or `.\run.ps1` to
 list the tasks, or pass a task name. The tasks live in `.run/src/bin/`.
 
 ```sh
-./run.sh run       # start the desktop editor
+./run.sh run       # build slop-ovl and start the desktop editor
 ./run.sh install   # build and install the Android debug apps on the phone
 ./run.sh hot       # sync the current module files to the phone
 ```
@@ -67,8 +68,8 @@ store, marks it enabled, and opens the host. It requires the debug host from
 `install`, leaves other installed modules untouched, and does not rebuild the
 APK. Module changes appear after the host reloads its modules.
 
-`run` starts `slop-editor` from the Rust workspace. The PowerShell tasks are the
-Windows equivalents of the Shell tasks.
+`run` builds `slop-ovl` and starts `slop-editor` from the Rust workspace. The
+PowerShell tasks are the Windows equivalents of the Shell tasks.
 
 ## Modules
 
@@ -98,7 +99,7 @@ in the original app. It targets the latest China Mobile app state as of
 
 ## CLI and editor
 
-The CLI validates a module directory or one of its files and packs a `.slop`
+The `slop` CLI validates a module directory or one of its files and packs a `.slop`
 archive:
 
 ```sh
@@ -110,6 +111,50 @@ cargo run -p slop-cli -- pack ../modules/com.greenpoint.android.mc10086.activity
 `slop validate` reports parser diagnostics, fixture audit warnings and a module
 summary. `slop pack` includes `module.yaml`, `ui.xml` and the optional icon.
 
-The desktop editor loads the same modules and fixtures. Its two file tabs edit
-`module.yaml` and `ui.xml` together; the previews come from the fixture harness
-shared with both the Rust core and the Android JVM engine.
+The `slop-ovl` CLI manages a project. It finds the project root by looking for
+`modules/`. `init` initializes the current directory and `create PATH` creates a
+project directory. `test` validates modules and their fixtures. `build` writes
+archives under `build/`. `run` renders fixtures without a device, and
+`install` packages a module, deploys it to the debug host through ADB and opens
+the host. `install` skips Waydroid and emulators and requires one phone or an
+explicit `--serial`.
+
+```sh
+cargo run -p slop-ovl -- init
+cargo run -p slop-ovl -- run com.example.slop --fixture confirm_pay
+cargo run -p slop-ovl -- test
+cargo run -p slop-ovl -- build
+cargo run -p slop-ovl -- install com.example.slop --serial PHONE_SERIAL
+```
+
+`slop-ovl --help` lists global output flags such as `--json`, `--quiet`,
+`--verbose`, `--no-pager`, `--no-log` and `--no-color`.
+
+The desktop editor opens in visual mode. It edits the selected screen's
+`ui.xml` fields, including title, subtitle, layout, metric labels, data keys,
+units, tone and precision, action labels, icons, styles and hue. When a fixture
+matches the screen, the preview uses its real render; otherwise it shows a
+design preview. Saving or starting a project command writes `ui.xml` in
+canonical form. This keeps confirmation blocks, progress bindings and
+unexposed fields, but drops XML comments and the previous formatting. Add or
+remove screens and actions, confirmation dialog text, progress bindings and
+behavior steps in source mode. The editor runs project operations through
+`slop-ovl`; it resolves the binary from `SLOP_OVL_BIN`, next to the editor, or
+from `PATH`.
+
+Source mode retains YAML and XML syntax highlighting and both file tabs. The
+toolbar switches modes. The shortcuts are:
+
+| Action | Linux and Windows | macOS |
+| --- | --- | --- |
+| Save | `Ctrl+S` | `Cmd+S` |
+| Show `module.yaml` | `Ctrl+1` | `Cmd+1` |
+| Show `ui.xml` | `Ctrl+2` | `Cmd+2` |
+| Previous module | `Alt+Up` | `Option+Up` |
+| Next module | `Alt+Down` | `Option+Down` |
+| Toggle source and visual | `Ctrl+Shift+M` | `Cmd+Shift+M` |
+| Run the selected fixture | `Ctrl+R` | `Cmd+R` |
+| Test the selected module | `Ctrl+Shift+T` | `Cmd+Shift+T` |
+| Build the selected module | `Ctrl+Shift+B` | `Cmd+Shift+B` |
+| Install the selected module | `Ctrl+Alt+Shift+I` | `Cmd+Option+Shift+I` |
+| Cycle the theme | `Ctrl+Shift+L` | `Cmd+Shift+L` |
