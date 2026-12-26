@@ -39,6 +39,19 @@ archive the individual YAML, XML and icon entries are each limited to 262144
 bytes, the total uncompressed content is limited to 524288 bytes and the archive
 itself is limited to 1048576 bytes.
 
+## Distribution
+
+The host has no network permission and never downloads a URL. Its link action
+opens the system browser; the browser downloads the file, and Android hands the
+download to the host through the open and share flows. The host shows the import
+review and installs only after an explicit tap.
+
+Serve `.slop` files with `Content-Type: application/vnd.slop` and
+`Content-Disposition: attachment` so the browser downloads them and offers
+帮我 for the download. When a file arrives with a generic MIME type, share it
+to 帮我 or select it with 导入文件 in the module section. The host's link field
+accepts HTTPS only.
+
 ## Metadata
 
 Every metadata field is required and must be a non-empty string except `api`
