@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui>
   <screen id="home">
-    <header title="你想做什么？" subtitle="这些乱七八糟的东西我先帮你收起来"/>
+    <header title="选择你要做的事"/>
     <actions layout="list">
       <action id="pay_bill" label="交这个月的电费" icon="bolt" style="primary"/>
       <action id="call_daughter" label="给女儿打电话" icon="phone"/>
@@ -17,7 +17,7 @@
     </actions>
   </screen>
   <screen id="pay_done">
-    <header title="电费交好了" subtitle="已经交好 50 元"/>
+    <header title="电费交好了"/>
   </screen>
   <screen id="dashboard">
     <header title="中国移动" subtitleRef="account"/>
@@ -40,6 +40,6 @@
     </actions>
   </screen>
   <screen id="topup_confirm">
-    <header title="已经到充值页" subtitle="点看原页面，核对金额再充"/>
+    <header title="已经到充值页"/>
   </screen>
 </ui>

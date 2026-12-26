@@ -7,7 +7,6 @@
     "matched": "cmcc_recharge_10",
     "view": {
       "title": "已选 10 元",
-      "subtitle": "点上方看原页面完成支付",
       "layout": "list",
       "metrics": [],
       "actions": [

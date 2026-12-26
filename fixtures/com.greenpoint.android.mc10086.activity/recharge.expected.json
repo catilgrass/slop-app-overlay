@@ -5,7 +5,6 @@
     "matched": "cmcc_recharge",
     "view": {
       "title": "选择充值金额",
-      "subtitle": "选好后点上方看原页面支付",
       "layout": "grid",
       "metrics": [],
       "actions": [

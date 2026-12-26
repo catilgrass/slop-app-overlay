@@ -4,8 +4,7 @@
   "render": {
     "matched": "home",
     "view": {
-      "title": "你想做什么？",
-      "subtitle": "这些乱七八糟的东西我先帮你收起来",
+      "title": "选择你要做的事",
       "layout": "list",
       "metrics": [],
       "actions": [
