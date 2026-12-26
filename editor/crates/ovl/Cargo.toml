@@ -1,0 +1,22 @@
+[package]
+name = "slop-ovl"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "slop-ovl"
+path = "src/main.rs"
+
+[dependencies]
+colored = { workspace = true }
+env_logger = { workspace = true }
+log = { workspace = true }
+mingling = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+slop-core = { workspace = true }
+zip = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
