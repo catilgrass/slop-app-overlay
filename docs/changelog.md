@@ -13,6 +13,7 @@ All notable changes to this project will be documented in this file.
 - Add link install through the system browser, with a review screen, overlap checks and preserved disabled state
 - Add pager layouts, hue-only action colors and target-app navigation
 - Add the `slop-ovl` project CLI for setup, fixture runs, tests, builds and ADB installation
+- Add visual interface editing to the desktop editor, with fixture previews, visual mode by default and canonical `ui.xml` writes that drop comments
 
 ### Changed
 
