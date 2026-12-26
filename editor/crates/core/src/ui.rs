@@ -7,8 +7,8 @@ use roxmltree::{Document, Node};
 use crate::diagnostic::Diagnostics;
 use crate::protocol::{
     ActionStyle, ConfirmDefinition, Layout, MAX_ACTION_LABEL_CHARS, MAX_GRID_ACTIONS,
-    MAX_LIST_ACTIONS, MAX_METRICS, MAX_MODULE_CODE_POINTS, MAX_SUBTITLE_CHARS, MAX_TITLE_CHARS,
-    SUPPORTED_ICONS, Tone,
+    MAX_LIST_ACTIONS, MAX_METRICS, MAX_MODULE_CODE_POINTS, MAX_PAGER_ACTIONS, MAX_SUBTITLE_CHARS,
+    MAX_TITLE_CHARS, SUPPORTED_ICONS, Tone,
 };
 
 pub struct UiDocument {
@@ -60,6 +60,7 @@ pub struct UiAction {
     pub label: String,
     pub icon: String,
     pub style: ActionStyle,
+    pub hue: Option<u16>,
     pub confirm: Option<ConfirmDefinition>,
 }
 
@@ -311,7 +312,7 @@ impl Parser<'_> {
             .required_attribute(element, "unit", path)
             .unwrap_or_default();
         let precision = self
-            .int_attribute(element, "precision", path, 0, 2)
+            .int_attribute(element, "precision", path, true, 0, 2)
             .and_then(|value| u8::try_from(value).ok())
             .unwrap_or_default();
         let tone = self.parse_tone(element, path);
@@ -353,22 +354,15 @@ impl Parser<'_> {
         if children.is_empty() {
             self.error(path, "actions must contain at least one action");
         }
-        let limit = if layout == Layout::Grid {
-            MAX_GRID_ACTIONS
-        } else {
-            MAX_LIST_ACTIONS
+        let (limit, layout_name) = match layout {
+            Layout::List => (MAX_LIST_ACTIONS, "list"),
+            Layout::Grid => (MAX_GRID_ACTIONS, "grid"),
+            Layout::Pager => (MAX_PAGER_ACTIONS, "pager"),
         };
         if children.len() > limit {
             self.error(
                 path,
-                format!(
-                    "at most {limit} actions in {} layout",
-                    if layout == Layout::Grid {
-                        "grid"
-                    } else {
-                        "list"
-                    }
-                ),
+                format!("at most {limit} actions in {layout_name} layout"),
             );
         }
         let mut actions = Vec::new();
@@ -392,7 +386,7 @@ impl Parser<'_> {
     }
 
     fn parse_action(&mut self, element: Node<'_, '_>, path: &str) -> UiAction {
-        self.check_attributes(element, &["id", "label", "icon", "style"], path);
+        self.check_attributes(element, &["id", "label", "icon", "style", "hue"], path);
         let mut confirm = None;
         for child in self.children(element, path) {
             if child.tag_name().name() != "confirm" {
@@ -425,6 +419,9 @@ impl Parser<'_> {
             self.error(format!("{path}.icon"), format!("unknown icon `{icon}`"));
         }
         let style = self.parse_style(element, path);
+        let hue = self
+            .int_attribute(element, "hue", path, false, 0, 359)
+            .and_then(|value| u16::try_from(value).ok());
         if style == ActionStyle::Danger && confirm.is_none() {
             self.error(
                 format!("{path}.confirm"),
@@ -436,6 +433,7 @@ impl Parser<'_> {
             label,
             icon,
             style,
+            hue,
             confirm,
         }
     }
@@ -475,8 +473,12 @@ impl Parser<'_> {
         match raw {
             "list" => Layout::List,
             "grid" => Layout::Grid,
+            "pager" => Layout::Pager,
             _ => {
-                self.error(format!("{path}.layout"), "must be `list` or `grid`");
+                self.error(
+                    format!("{path}.layout"),
+                    "must be `list`, `grid` or `pager`",
+                );
                 Layout::List
             }
         }
@@ -518,11 +520,14 @@ impl Parser<'_> {
         element: Node<'_, '_>,
         name: &str,
         path: &str,
+        required: bool,
         min: i32,
         max: i32,
     ) -> Option<i32> {
         let Some(raw) = element.attribute(name) else {
-            self.error(format!("{path}.{name}"), "is required");
+            if required {
+                self.error(format!("{path}.{name}"), "is required");
+            }
             return None;
         };
         let value = raw.trim().parse::<i32>().ok();

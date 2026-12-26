@@ -13,6 +13,7 @@ pub const MAX_ACTION_LABEL_CHARS: usize = 12;
 pub const MAX_METRICS: usize = 4;
 pub const MAX_LIST_ACTIONS: usize = 3;
 pub const MAX_GRID_ACTIONS: usize = 6;
+pub const MAX_PAGER_ACTIONS: usize = 3;
 pub const MAX_WAIT_MS: i32 = 5000;
 pub const DEFAULT_WAIT_FOR_MS: i32 = 3000;
 pub const MAX_WAIT_FOR_MS: i32 = 10_000;
@@ -37,6 +38,8 @@ pub enum Layout {
     List,
     /// A three-column grid of equal actions.
     Grid,
+    /// A horizontal pager with one action per page.
+    Pager,
 }
 
 /// Visual tone of a value card.
@@ -130,6 +133,9 @@ pub struct RenderAction {
     pub icon: String,
     /// Visual weight.
     pub style: ActionStyle,
+    /// Optional action hue in degrees from 0 to 359.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hue: Option<u16>,
 }
 
 /// Parsed module definition.
@@ -143,6 +149,7 @@ pub struct ModuleDefinition {
     pub(crate) author: String,
     pub(crate) license: String,
     pub(crate) description: String,
+    pub(crate) home: String,
     pub(crate) screens: Vec<ScreenDefinition>,
     pub(crate) audit_selectors: Vec<AuditSelector>,
 }
@@ -259,6 +266,7 @@ pub struct ActionDefinition {
     pub(crate) label: String,
     pub(crate) icon: String,
     pub(crate) style: ActionStyle,
+    pub(crate) hue: Option<u16>,
     pub(crate) confirm: Option<ConfirmDefinition>,
     pub(crate) steps: Vec<Step>,
     pub(crate) state: State,

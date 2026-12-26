@@ -144,6 +144,7 @@ fn actions_section(view: &RenderView) -> AnyElement {
             .children(view.actions.iter().map(action_tile))
             .into_any_element(),
         Layout::Grid => grid_actions(&view.actions),
+        Layout::Pager => pager_actions(&view.actions),
     }
 }
 
@@ -174,7 +175,45 @@ fn grid_actions(actions: &[RenderAction]) -> AnyElement {
         .into_any_element()
 }
 
+fn pager_actions(actions: &[RenderAction]) -> AnyElement {
+    let Some(first) = actions.first() else {
+        return div().into_any_element();
+    };
+    let count = actions.len();
+    let mut dots = div().flex().flex_row().items_center().gap(px(4.));
+    for index in 0..count {
+        let color = if index == 0 {
+            PREVIEW_PRIMARY
+        } else {
+            PREVIEW_LINE
+        };
+        dots = dots.child(div().w(px(6.)).h(px(6.)).rounded(px(3.)).bg(rgb(color)));
+    }
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(6.))
+        .child(action_tile(first))
+        .child(
+            div()
+                .flex()
+                .flex_row()
+                .items_center()
+                .justify_center()
+                .gap(px(6.))
+                .child(dots)
+                .child(
+                    div()
+                        .text_size(px(11.))
+                        .text_color(rgb(PREVIEW_MUTED))
+                        .child(format!("Page 1 of {count}")),
+                ),
+        )
+        .into_any_element()
+}
+
 fn action_tile(action: &RenderAction) -> AnyElement {
+    let (background, foreground) = action_colors(action);
     let base = div()
         .flex()
         .items_center()
@@ -184,32 +223,73 @@ fn action_tile(action: &RenderAction) -> AnyElement {
         .h(px(46.))
         .rounded(px(8.))
         .text_size(px(14.))
-        .font_weight(FontWeight::MEDIUM);
-    let (icon_color, styled) = match action.style {
-        ActionStyle::Primary => (
-            PREVIEW_WHITE,
-            base.bg(rgb(PREVIEW_PRIMARY)).text_color(rgb(PREVIEW_WHITE)),
-        ),
-        ActionStyle::Danger => (
-            PREVIEW_WHITE,
-            base.bg(rgb(PREVIEW_DANGER)).text_color(rgb(PREVIEW_WHITE)),
-        ),
-        ActionStyle::Normal => (
-            PREVIEW_TEXT,
-            base.bg(rgb(PREVIEW_CARD))
-                .text_color(rgb(PREVIEW_TEXT))
-                .border_1()
-                .border_color(rgb(PREVIEW_LINE)),
-        ),
+        .font_weight(FontWeight::MEDIUM)
+        .bg(rgb(background))
+        .text_color(rgb(foreground));
+    let styled = if action.style == ActionStyle::Normal {
+        base.border_1().border_color(rgb(PREVIEW_LINE))
+    } else {
+        base
     };
     styled
         .child(
             action_icon(&action.icon)
                 .size(px(16.))
-                .text_color(rgb(icon_color)),
+                .text_color(rgb(foreground)),
         )
         .child(action.label.clone())
         .into_any_element()
+}
+
+fn action_colors(action: &RenderAction) -> (u32, u32) {
+    let Some(hue) = action.hue else {
+        return match action.style {
+            ActionStyle::Primary => (PREVIEW_PRIMARY, PREVIEW_WHITE),
+            ActionStyle::Danger => (PREVIEW_DANGER, PREVIEW_WHITE),
+            ActionStyle::Normal => (PREVIEW_CARD, PREVIEW_TEXT),
+        };
+    };
+    let (saturation, value) = match action.style {
+        ActionStyle::Normal => (64, 248),
+        ActionStyle::Primary => (196, 224),
+        ActionStyle::Danger => (208, 176),
+    };
+    let background = hsv_color(hue, saturation, value);
+    (background, readable_foreground(background))
+}
+
+fn hsv_color(hue: u16, saturation: u16, value: u16) -> u32 {
+    let chroma = value * saturation / 255;
+    let sector = (hue % 360) / 60;
+    let remainder = hue % 60;
+    let second = match sector {
+        0 | 2 | 4 => chroma * remainder / 60,
+        _ => chroma * (60 - remainder) / 60,
+    };
+    let (red, green, blue) = match sector {
+        0 => (chroma, second, 0),
+        1 => (second, chroma, 0),
+        2 => (0, chroma, second),
+        3 => (0, second, chroma),
+        4 => (second, 0, chroma),
+        _ => (chroma, 0, second),
+    };
+    let minimum = value - chroma;
+    let red = u32::from(red + minimum);
+    let green = u32::from(green + minimum);
+    let blue = u32::from(blue + minimum);
+    (red << 16) | (green << 8) | blue
+}
+
+const fn readable_foreground(color: u32) -> u32 {
+    let red = (color >> 16) & 0xff;
+    let green = (color >> 8) & 0xff;
+    let blue = color & 0xff;
+    if red * 299 + green * 587 + blue * 114 >= 160_000 {
+        PREVIEW_TEXT
+    } else {
+        PREVIEW_WHITE
+    }
 }
 
 fn action_icon(name: &str) -> Icon {

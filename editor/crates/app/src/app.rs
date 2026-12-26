@@ -1143,6 +1143,7 @@ fn preview_result_info(matched: &str, layout: Layout) -> AnyElement {
     let layout_name = match layout {
         Layout::List => "list",
         Layout::Grid => "grid",
+        Layout::Pager => "pager",
     };
     info_line(
         icons::cube(),

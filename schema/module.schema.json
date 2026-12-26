@@ -44,6 +44,9 @@
     "description": {
       "$ref": "#/$defs/nonEmptyString"
     },
+    "home": {
+      "$ref": "#/$defs/nonEmptyString"
+    },
     "screens": {
       "type": "array",
       "minItems": 1,

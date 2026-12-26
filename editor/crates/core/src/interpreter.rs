@@ -57,6 +57,7 @@ impl ModuleRunner {
                 label: action.label.clone(),
                 icon: action.icon.clone(),
                 style: action.style,
+                hue: action.hue,
             })
             .collect();
         Some(RenderResult {

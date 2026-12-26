@@ -13,7 +13,7 @@ use crate::protocol::{
 };
 use crate::ui::{UiDocument, UiScreen, UiSubtitle, parse_ui, ui_screen_path};
 
-const MODULE_KEYS: [&str; 9] = [
+const MODULE_KEYS: [&str; 10] = [
     "id",
     "name",
     "version",
@@ -22,6 +22,7 @@ const MODULE_KEYS: [&str; 9] = [
     "author",
     "license",
     "description",
+    "home",
     "screens",
 ];
 const SCREEN_KEYS: [&str; 6] = ["id", "match", "whenState", "ui", "data", "actions"];
@@ -82,6 +83,12 @@ pub struct ModuleSummary {
 }
 
 impl ModuleDefinition {
+    /// Returns the resolved home screen identifier.
+    #[must_use]
+    pub fn home(&self) -> &str {
+        &self.home
+    }
+
     /// Returns the summary used by listings and the CLI report.
     #[must_use]
     pub fn summary(&self) -> ModuleSummary {
@@ -228,7 +235,20 @@ impl Parser<'_> {
         let description = self
             .required_string(root, "description", "")
             .unwrap_or_default();
+        let home_value = self.optional_string(root, "home", "");
         let screens = self.screens_field(root);
+        let home = home_value.clone().unwrap_or_else(|| {
+            screens
+                .first()
+                .map_or_else(String::new, |screen| screen.id.clone())
+        });
+        if let Some(value) = &home_value
+            && screens
+                .iter()
+                .all(|screen| screen.id.as_str() != value.as_str())
+        {
+            self.error("home", format!("unknown screen id `{value}`"));
+        }
 
         let mut seen = HashSet::new();
         for (index, screen) in screens.iter().enumerate() {
@@ -277,6 +297,7 @@ impl Parser<'_> {
             author,
             license,
             description,
+            home,
             screens,
             audit_selectors: std::mem::take(&mut self.audit_selectors),
         }
@@ -609,6 +630,7 @@ impl Parser<'_> {
                 label: action.label.clone(),
                 icon: action.icon.clone(),
                 style: action.style,
+                hue: action.hue,
                 confirm: action.confirm.clone(),
                 steps,
                 state,

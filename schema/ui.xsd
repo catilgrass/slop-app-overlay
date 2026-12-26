@@ -42,6 +42,13 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="hue">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="359"/>
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:simpleType name="icon">
     <xs:restriction base="xs:string">
       <xs:enumeration value="phone"/>
@@ -77,6 +84,7 @@
     <xs:restriction base="xs:string">
       <xs:enumeration value="list"/>
       <xs:enumeration value="grid"/>
+      <xs:enumeration value="pager"/>
     </xs:restriction>
   </xs:simpleType>
 
@@ -124,6 +132,7 @@
     <xs:attribute name="label" type="actionLabel" use="required"/>
     <xs:attribute name="icon" type="icon" use="required"/>
     <xs:attribute name="style" type="actionStyle" use="optional"/>
+    <xs:attribute name="hue" type="hue" use="optional"/>
   </xs:complexType>
 
   <xs:complexType name="actions">
