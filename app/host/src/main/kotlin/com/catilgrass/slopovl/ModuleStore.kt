@@ -23,66 +23,111 @@ internal class ModuleStore(root: File) {
     private val modulesDir = File(root, "modules")
 
     fun installed(): List<InstalledModule> {
-        val directories =
-            modulesDir
-                .listFiles()
-                ?.filter { it.isDirectory && !it.name.startsWith(".") }
-                ?.sortedBy { it.name }
-                ?: return emptyList()
-        return directories.map { directory -> readInstalled(directory) }
+        return synchronized(lock) {
+            val directories =
+                modulesDir
+                    .listFiles()
+                    ?.filter { it.isDirectory && !it.name.startsWith(".") }
+                    ?.sortedBy { it.name }
+                    ?: emptyList()
+            directories.map { directory -> readInstalled(directory) }
+        }
     }
 
-    fun install(modulePackage: ParsedModulePackage) {
-        if (!modulesDir.exists() && !modulesDir.mkdirs()) {
-            throw ModuleFileException("不能创建模块目录。")
-        }
-        val definition = modulePackage.definition
-        val target = File(modulesDir, definition.id)
-        if (definition.id.isEmpty() || definition.id.contains('/') || definition.id.contains('\\')) {
-            throw ModuleFileException("模块 ID 不能用作目录名。")
-        }
-        val incoming = File(modulesDir, ".incoming-${System.nanoTime()}")
-        if (!incoming.mkdirs()) throw ModuleFileException("不能写入模块目录。")
-        try {
-            File(incoming, "module.yaml").writeBytes(modulePackage.yaml)
-            File(incoming, "ui.xml").writeBytes(modulePackage.ui)
-            modulePackage.iconPng?.let { File(incoming, "icon.png").writeBytes(it) }
-            File(incoming, "enabled").writeText("enabled\n")
-            if (target.exists() && !target.deleteRecursively()) {
-                throw ModuleFileException("不能替换原来的模块。")
+    fun install(modulePackage: ParsedModulePackage, enabled: Boolean = true) {
+        synchronized(lock) {
+            if (!modulesDir.exists() && !modulesDir.mkdirs()) {
+                throw ModuleFileException("不能创建模块目录。")
             }
-            if (!incoming.renameTo(target)) {
+            val definition = modulePackage.definition
+            val target = File(modulesDir, definition.id)
+            if (definition.id.isEmpty() || definition.id.contains('/') || definition.id.contains('\\')) {
+                throw ModuleFileException("模块 ID 不能用作目录名。")
+            }
+            if (target.exists() && readInstalled(target).definition == null) {
+                throw ModuleFileException("同名模块已经损坏，请先在设置里删除它。")
+            }
+            if (enabled) {
+                val overlapping = enabledOverlaps(definition.packages, definition.id)
+                if (overlapping.isNotEmpty()) {
+                    throw ModuleFileException(
+                        "先停用${overlapping.joinToString("、") { "“${it.displayName()}”" }}，再启用这个模块。",
+                    )
+                }
+            }
+            val incoming = File(modulesDir, ".incoming-${System.nanoTime()}")
+            if (!incoming.mkdirs()) throw ModuleFileException("不能写入模块目录。")
+            try {
+                File(incoming, "module.yaml").writeBytes(modulePackage.yaml)
+                File(incoming, "ui.xml").writeBytes(modulePackage.ui)
+                modulePackage.iconPng?.let { File(incoming, "icon.png").writeBytes(it) }
+                if (enabled) File(incoming, "enabled").writeText("enabled\n")
+            } catch (error: IOException) {
+                incoming.deleteRecursively()
                 throw ModuleFileException("不能保存模块。")
             }
-        } catch (error: IOException) {
-            incoming.deleteRecursively()
-            throw ModuleFileException("不能保存模块。")
-        } catch (error: ModuleFileException) {
-            incoming.deleteRecursively()
-            throw error
+            val backup = File(modulesDir, ".backup-${System.nanoTime()}")
+            var movedTarget = false
+            try {
+                if (target.exists()) {
+                    if (!target.renameTo(backup)) throw ModuleFileException("不能替换原来的模块。")
+                    movedTarget = true
+                }
+                if (!incoming.renameTo(target)) {
+                    if (movedTarget && !target.exists()) backup.renameTo(target)
+                    throw ModuleFileException("不能保存模块。")
+                }
+            } catch (error: ModuleFileException) {
+                incoming.deleteRecursively()
+                throw error
+            } finally {
+                if (movedTarget && target.exists() && backup.exists()) backup.deleteRecursively()
+            }
         }
     }
 
-    fun setEnabled(module: InstalledModule, enabled: Boolean) {
-        val directory = File(modulesDir, module.directoryName)
-        val marker = File(directory, "enabled")
-        try {
-            if (enabled) {
-                if (!marker.isFile && !marker.createNewFile()) {
-                    throw ModuleFileException("不能启用这个模块。")
-                }
-            } else if (marker.exists() && !marker.delete()) {
-                throw ModuleFileException("不能停用这个模块。")
+    internal fun enabledOverlaps(packages: List<String>, excludingId: String): List<InstalledModule> =
+        synchronized(lock) {
+            installed().filter { module ->
+                module.directoryName != excludingId &&
+                    module.definition?.id != excludingId &&
+                    module.effectiveEnabled &&
+                    module.definition?.packages?.any { name -> name in packages } == true
             }
-        } catch (error: IOException) {
-            throw ModuleFileException("不能修改这个模块。")
+        }
+
+    fun setEnabled(module: InstalledModule, enabled: Boolean) {
+        synchronized(lock) {
+            val directory = File(modulesDir, module.directoryName)
+            val marker = File(directory, "enabled")
+            try {
+                if (enabled) {
+                    val definition = module.definition ?: throw ModuleFileException("这个模块不能用。")
+                    val overlapping =
+                        enabledOverlaps(definition.packages, module.directoryName)
+                    if (overlapping.isNotEmpty()) {
+                        throw ModuleFileException(
+                            "先停用${overlapping.joinToString("、") { "“${it.displayName()}”" }}，再启用这个模块。",
+                        )
+                    }
+                    if (!marker.isFile && !marker.createNewFile()) {
+                        throw ModuleFileException("不能启用这个模块。")
+                    }
+                } else if (marker.exists() && !marker.delete()) {
+                    throw ModuleFileException("不能停用这个模块。")
+                }
+            } catch (error: IOException) {
+                throw ModuleFileException("不能修改这个模块。")
+            }
         }
     }
 
     fun delete(module: InstalledModule) {
-        val directory = File(modulesDir, module.directoryName)
-        if (directory.exists() && !directory.deleteRecursively()) {
-            throw ModuleFileException("不能删除这个模块。")
+        synchronized(lock) {
+            val directory = File(modulesDir, module.directoryName)
+            if (directory.exists() && !directory.deleteRecursively()) {
+                throw ModuleFileException("不能删除这个模块。")
+            }
         }
     }
 
@@ -145,5 +190,9 @@ internal class ModuleStore(root: File) {
             enabled = result.isValid && File(directory, "enabled").isFile,
             iconFile = iconFile,
         )
+    }
+
+    private companion object {
+        val lock = Any()
     }
 }

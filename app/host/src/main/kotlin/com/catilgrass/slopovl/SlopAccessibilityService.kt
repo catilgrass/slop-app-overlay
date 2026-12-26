@@ -142,7 +142,11 @@ class SlopAccessibilityService : AccessibilityService() {
         val className = event.className?.toString().orEmpty()
 
         if (packageName == this.packageName) {
-            if (isWindowState && className == MainActivity::class.java.name) {
+            if (
+                isWindowState &&
+                (className == MainActivity::class.java.name ||
+                    className == ModuleImportActivity::class.java.name)
+            ) {
                 enterOwnApp()
             }
             return

@@ -177,6 +177,9 @@ internal fun iconDrawable(name: String): Int =
         "module" -> R.drawable.ic_extension
         "code" -> R.drawable.ic_code
         "info" -> R.drawable.ic_info
+        "link" -> R.drawable.ic_link
+        "swap" -> R.drawable.ic_swap
+        "pause" -> R.drawable.ic_pause
         "close" -> R.drawable.ic_close
         "family" -> R.drawable.ic_family
         "confirm" -> R.drawable.ic_confirm

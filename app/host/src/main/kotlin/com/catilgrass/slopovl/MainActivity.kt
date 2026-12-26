@@ -3,11 +3,11 @@ package com.catilgrass.slopovl
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.BitmapFactory
-import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -30,15 +30,14 @@ import android.widget.Toast
 import com.catilgrass.slopovl.engine.ActionStyle
 import com.catilgrass.slopovl.engine.ModuleDefinition
 import com.catilgrass.slopovl.engine.Step
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 
 class MainActivity : Activity() {
     companion object {
         internal var resumed = false
+        internal const val EXTRA_OPEN_IMPORT = "open_import"
         private const val REQUEST_OPEN_MODULE = 1001
         private const val REQUEST_EXPORT_FIXTURE = 1002
-        private const val MAX_DOCUMENT_BYTES = 1_048_576
         private val PHONE_PATTERN = Regex("^[0-9+\\- ]{3,32}$")
     }
 
@@ -78,6 +77,9 @@ class MainActivity : Activity() {
         )
         setContentView(scroll)
         applyEdgeToEdgeInsets()
+        if (savedInstanceState == null && intent.getBooleanExtra(EXTRA_OPEN_IMPORT, false)) {
+            openModulePicker()
+        }
     }
 
     // API 35 enforces edge-to-edge; API 30 to 34 still need the window to opt in.
@@ -470,6 +472,9 @@ class MainActivity : Activity() {
     private fun addModulesSection() {
         val box = addSection("模块", "module")
         addFullButton(box, "导入文件", primary = true, icon = "module") { openModulePicker() }
+        addFullButton(box, "从链接安装", primary = false, icon = "link") {
+            openLinkInstall()
+        }
         val installed = store.installed()
         if (installed.isEmpty()) {
             paragraph(box, "还没有模块。")
@@ -683,6 +688,82 @@ class MainActivity : Activity() {
         startActivityForResult(intent, REQUEST_OPEN_MODULE)
     }
 
+    private fun openLinkInstall() {
+        val input =
+            editText(
+                "https://...",
+                InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI,
+                "",
+            )
+        clipboardHttpsLink()?.let { link -> input.setText(link) }
+        val dialog =
+            AlertDialog.Builder(this)
+                .setTitle("从链接安装")
+                .setMessage("只支持 https 链接。下载后点开文件，选“帮我”。")
+                .setView(input)
+                .setPositiveButton("打开浏览器", null)
+                .setNegativeButton("取消", null)
+                .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val uri = httpsLink(input.text.toString())
+                if (uri == null) {
+                    input.error = "只支持 https 链接"
+                    Toast.makeText(this, "只支持 https 链接", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                } catch (error: RuntimeException) {
+                    input.error = "没有可用的浏览器"
+                    Toast.makeText(this, "没有可用的浏览器", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                Toast.makeText(
+                    this,
+                    "下载后点开文件，选“帮我”。",
+                    Toast.LENGTH_LONG,
+                ).show()
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun clipboardHttpsLink(): String? {
+        val clipboard = getSystemService(ClipboardManager::class.java) ?: return null
+        val clip =
+            try {
+                clipboard.primaryClip
+            } catch (error: RuntimeException) {
+                null
+            } ?: return null
+        if (clip.itemCount <= 0) return null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val sensitive =
+                clip.description.extras?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE) == true
+            if (sensitive) return null
+        }
+        val text = clip.getItemAt(0).text?.toString()?.trim() ?: return null
+        return text.takeIf { httpsLink(it) != null }
+    }
+
+    private fun httpsLink(text: String): Uri? {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty() || trimmed.length > 2048) return null
+        if (trimmed.any { it.isWhitespace() }) return null
+        val uri =
+            try {
+                Uri.parse(trimmed)
+            } catch (error: RuntimeException) {
+                return null
+            }
+        if (uri.scheme?.equals("https", ignoreCase = true) != true) return null
+        if (uri.host.isNullOrBlank()) return null
+        if (!uri.userInfo.isNullOrEmpty()) return null
+        return uri
+    }
+
     // AndroidX is not a dependency, so the platform result API is the only option.
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -706,106 +787,40 @@ class MainActivity : Activity() {
     }
 
     private fun importModule(uri: Uri) {
-        val bytes =
-            try {
-                readDocument(uri)
-            } catch (error: ModuleFileException) {
-                showError("不能导入", error.message ?: "不能打开这个文件。")
-                return
-            }
         val modulePackage =
             try {
-                SlopArchive.read(bytes)
+                ModuleImportReader.read(contentResolver, uri)
             } catch (error: ModuleFileException) {
                 showError("不能导入", error.message ?: "这个模块文件不能用。")
                 return
             }
-        val installed = store.installed()
-        val existing = installed.firstOrNull { it.definition?.id == modulePackage.definition.id }
-        val overlapping =
-            installed.filter { installedModule ->
-                installedModule.effectiveEnabled &&
-                    installedModule.definition?.id != modulePackage.definition.id &&
-                    installedModule.definition?.packages?.any { name ->
-                        name in modulePackage.definition.packages
-                    } == true
-            }
-        val summary = buildImportSummary(modulePackage, existing, overlapping)
-        AlertDialog.Builder(this)
-            .setTitle("导入模块")
-            .setMessage(summary)
-            .setPositiveButton("导入并启用") { _, _ -> installModule(modulePackage) }
-            .setNegativeButton("取消", null)
-            .show()
-    }
-
-    private fun readDocument(uri: Uri): ByteArray {
-        val input =
-            contentResolver.openInputStream(uri)
-                ?: throw ModuleFileException("不能打开这个文件。")
-        try {
-            return input.use { stream ->
-                val output = ByteArrayOutputStream()
-                val buffer = ByteArray(8192)
-                var total = 0
-                while (true) {
-                    val read = stream.read(buffer)
-                    if (read < 0) break
-                    total += read
-                    if (total > MAX_DOCUMENT_BYTES) throw ModuleFileException("文件太大了。")
-                    output.write(buffer, 0, read)
+        val review = ModuleImportReview.review(store, modulePackage)
+        val builder =
+            AlertDialog.Builder(this)
+                .setTitle("导入模块")
+                .setMessage(review.summaryText())
+        if (review.canInstall) {
+            val label = if (review.existing != null) "替换" else "导入并启用"
+            builder
+                .setPositiveButton(label) { _, _ ->
+                    installModule(modulePackage, review.enabledAfterInstall)
                 }
-                output.toByteArray()
-            }
-        } catch (error: IOException) {
-            throw ModuleFileException("不能读取这个文件。")
+                .setNegativeButton("取消", null)
+        } else {
+            builder.setPositiveButton("知道了", null)
         }
+        builder.show()
     }
 
-    private fun buildImportSummary(
-        modulePackage: ParsedModulePackage,
-        existing: InstalledModule?,
-        overlapping: List<InstalledModule>,
-    ): String {
-        val definition = modulePackage.definition
-        val actions = definition.screens.flatMap { screen -> screen.view?.actions ?: emptyList() }
-        val confirmCount = actions.count { action -> action.confirm != null }
-        val callCount = actions.count { action -> action.steps.any { it is Step.Call } }
-        val uriCount = actions.count { action -> action.steps.any { it is Step.OpenUri } }
-        return buildString {
-            if (existing != null) {
-                appendLine("将替换已安装的同一个模块。")
-                appendLine()
-            }
-            if (overlapping.isNotEmpty()) {
-                appendLine("注意：另一个已启用的模块也声明了这些包。")
-                appendLine()
-            }
-            appendLine("名称：${definition.name}")
-            appendLine("模块 ID：${definition.id}")
-            appendLine("版本：${definition.version}")
-            appendLine("作者：${definition.author}")
-            appendLine("许可证：${definition.license}")
-            appendLine("描述：${definition.description}")
-            appendLine("目标应用：${definition.packages.joinToString("，")}")
-            appendLine("屏幕 ${definition.screens.size} 个，动作 ${actions.size} 个")
-            appendLine(
-                "会用到的动作：需要确认 $confirmCount 个，打开拨号 $callCount 个，打开链接 $uriCount 个",
-            )
-            if (modulePackage.warnings.isNotEmpty()) {
-                appendLine()
-                appendLine(
-                    "校验提醒：${modulePackage.warnings.joinToString("；") { it.toString() }}",
-                )
-            }
-        }.trimEnd()
-    }
-
-    private fun installModule(modulePackage: ParsedModulePackage) {
+    private fun installModule(modulePackage: ParsedModulePackage, enabled: Boolean) {
         try {
-            store.install(modulePackage)
+            store.install(modulePackage, enabled)
             SlopAccessibilityService.instance?.onModulesChanged()
-            Toast.makeText(this, "已导入并启用。", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                if (enabled) "已导入并启用。" else "已导入，保持停用。",
+                Toast.LENGTH_SHORT,
+            ).show()
             render()
         } catch (error: ModuleFileException) {
             showError("导入失败", error.message ?: "不能保存这个模块。")
@@ -868,7 +883,7 @@ class MainActivity : Activity() {
     private fun showJsonDialog(json: String) {
         val text =
             TextView(this).apply {
-                typeface = Typeface.MONOSPACE
+                typeface = HostFonts.regular(this@MainActivity)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 setTextColor(Palette.FG)
                 this.text = json
