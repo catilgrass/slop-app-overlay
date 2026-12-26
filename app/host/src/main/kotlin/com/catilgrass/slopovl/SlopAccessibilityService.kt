@@ -22,6 +22,7 @@ import com.catilgrass.slopovl.engine.ProtocolException
 import com.catilgrass.slopovl.engine.RenderResult
 import com.catilgrass.slopovl.engine.RenderView
 import com.catilgrass.slopovl.engine.ScreenModel
+import com.catilgrass.slopovl.engine.Step
 import com.catilgrass.slopovl.engine.screenModelToJsonString
 import java.util.Calendar
 import java.util.concurrent.CountDownLatch
@@ -38,6 +39,7 @@ internal data class InspectorSnapshot(
 class SlopAccessibilityService : AccessibilityService() {
     private enum class Mode {
         AUTO,
+        OPENING,
         SUPPRESSED,
         CONFIRM,
         RUNNING,
@@ -66,6 +68,8 @@ class SlopAccessibilityService : AccessibilityService() {
         internal var instance: SlopAccessibilityService? = null
 
         private const val REFRESH_DELAY_MS = 100L
+        private const val RECOGNITION_DELAY_MS = 300L
+        private const val OPENING_DELAY_MS = 260L
         private const val LEAVING_FALLBACK_MS = 1500L
     }
 
@@ -86,6 +90,7 @@ class SlopAccessibilityService : AccessibilityService() {
     private var currentScreenId: String? = null
     private var pendingConfirm: PendingConfirm? = null
     private var activeRunner: AutomationRunner? = null
+    private var activeSteps: List<Step> = emptyList()
     private var leavingPackage: String? = null
     private var refreshRunnable: Runnable? = null
     private var leavingRunnable: Runnable? = null
@@ -117,6 +122,8 @@ class SlopAccessibilityService : AccessibilityService() {
                 service = this,
                 onBallTapped = { onBallTapped() },
                 onFamily = { openFamily() },
+                onBack = { backFromOverlay() },
+                onHome = { goHome() },
             )
         registerScreenReceiver()
         reloadModules()
@@ -166,8 +173,7 @@ class SlopAccessibilityService : AccessibilityService() {
                     clearCurrent()
                     mode = Mode.AUTO
                     activePackage = packageName
-                    overlays.showBallOnly()
-                    scheduleAutoRefresh(REFRESH_DELAY_MS)
+                    showRecognition(packageName)
                 }
                 return
             }
@@ -177,7 +183,7 @@ class SlopAccessibilityService : AccessibilityService() {
                     activePackage = packageName
                     clearState()
                     clearCurrent()
-                    scheduleAutoRefresh(REFRESH_DELAY_MS)
+                    showRecognition(packageName)
                 }
                 return
             }
@@ -203,20 +209,24 @@ class SlopAccessibilityService : AccessibilityService() {
                 clearCurrent()
                 activePackage = packageName
                 mode = Mode.AUTO
-                overlays.showBallOnly()
-                scheduleAutoRefresh(REFRESH_DELAY_MS)
+                showRecognition(packageName)
                 return
             }
             when (mode) {
-                Mode.AUTO -> scheduleAutoRefresh(REFRESH_DELAY_MS)
+                Mode.AUTO -> {
+                    if (overlays.isPageVisible()) {
+                        scheduleAutoRefresh(REFRESH_DELAY_MS)
+                    } else {
+                        showRecognition(packageName)
+                    }
+                }
                 Mode.SUPPRESSED -> {}
-                Mode.CONFIRM, Mode.ERROR, Mode.FAMILY, Mode.QUICK, Mode.COMPLETION -> {
+                Mode.OPENING, Mode.CONFIRM, Mode.ERROR, Mode.FAMILY, Mode.QUICK, Mode.COMPLETION -> {
                     pendingConfirm = null
                     clearState()
                     clearCurrent()
                     mode = Mode.AUTO
-                    overlays.showBallOnly()
-                    scheduleAutoRefresh(REFRESH_DELAY_MS)
+                    showRecognition(packageName)
                 }
                 else -> {}
             }
@@ -422,6 +432,16 @@ class SlopAccessibilityService : AccessibilityService() {
         refreshRunnable = null
     }
 
+    private fun showRecognition(packageName: String) {
+        if (hasModuleFor(packageName)) {
+            overlays.showStatusAndBall(OverlayStrip("正在识别页面"))
+            scheduleAutoRefresh(RECOGNITION_DELAY_MS)
+        } else {
+            overlays.showBallOnly()
+            scheduleAutoRefresh(REFRESH_DELAY_MS)
+        }
+    }
+
     private fun scheduleLeavingFallback() {
         removePendingLeaving()
         val runnable =
@@ -479,7 +499,13 @@ class SlopAccessibilityService : AccessibilityService() {
         if (match == null) {
             clearCurrent()
             if (hasModuleFor(screen.packageName)) {
-                overlays.showStripAndBall()
+                overlays.showStatusAndBall(
+                    OverlayStrip(
+                        message = "这个页面我还不认识",
+                        actionLabel = "叫家人",
+                        onAction = { openFamily() },
+                    ),
+                )
             } else {
                 overlays.showBallOnly()
             }
@@ -492,7 +518,15 @@ class SlopAccessibilityService : AccessibilityService() {
             return
         }
         if (match.result == currentRender && match.runner === currentRunner) return
-        displayModule(match.runner, match.result)
+        // A recognized screen must not open the panel on its own; only the help tap does.
+        if (overlays.isPageVisible()) {
+            displayModule(match.runner, match.result)
+        } else {
+            currentRunner = match.runner
+            currentRender = match.result
+            currentScreenId = match.result.matched
+            overlays.showStatusAndBall(OverlayStrip("已识别，点“帮我”"))
+        }
     }
 
     private fun matchModule(screen: ScreenModel): ModuleMatch? {
@@ -529,7 +563,6 @@ class SlopAccessibilityService : AccessibilityService() {
             title = view.title,
             subtitle = view.subtitle,
             greeting = greeting(),
-            onOriginal = { onOriginalPressed() },
             metrics = view.metrics,
             layout = view.layout,
             actions = actions,
@@ -539,8 +572,8 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun standardBottom(): List<OverlayButton> =
         listOf(
-            OverlayButton("回到桌面", "home", ActionStyle.Normal) { goHome() },
-            OverlayButton("叫家人", "family", ActionStyle.Normal) { openFamily() },
+            OverlayButton("看原页面", null, ActionStyle.Normal) { onOriginalPressed() },
+            OverlayButton("叫家人", null, ActionStyle.Normal) { openFamily() },
         )
 
     private fun greeting(): String {
@@ -569,6 +602,7 @@ class SlopAccessibilityService : AccessibilityService() {
             mode == Mode.OFF ||
                 mode == Mode.OWN_APP ||
                 mode == Mode.RUNNING ||
+                mode == Mode.OPENING ||
                 mode == Mode.CONFIRM ||
                 mode == Mode.ERROR ||
                 mode == Mode.FAMILY ||
@@ -584,8 +618,10 @@ class SlopAccessibilityService : AccessibilityService() {
             } else {
                 pendingConfirm = null
                 clearCurrent()
-                mode = Mode.QUICK
-                overlays.showPage(quickSpec())
+                openAfterOpeningDelay {
+                    mode = Mode.QUICK
+                    overlays.showPage(quickSpec())
+                }
             }
             return
         }
@@ -606,17 +642,35 @@ class SlopAccessibilityService : AccessibilityService() {
         }
         val match = matchModule(screen)
         if (match != null && match.result.view != null) {
-            mode = Mode.AUTO
-            displayModule(match.runner, match.result)
+            openAfterOpeningDelay {
+                mode = Mode.AUTO
+                displayModule(match.runner, match.result)
+            }
         } else if (match != null) {
             clearCurrent()
             mode = Mode.AUTO
             overlays.showBallOnly()
         } else {
             clearCurrent()
-            mode = Mode.QUICK
-            overlays.showPage(quickSpec())
+            openAfterOpeningDelay {
+                mode = Mode.QUICK
+                overlays.showPage(quickSpec())
+            }
         }
+    }
+
+    private fun openAfterOpeningDelay(open: () -> Unit) {
+        mode = Mode.OPENING
+        overlays.showStatusAndBall(OverlayStrip("正在打开"))
+        // Keep the opening state visible so the panel feels like a window the person opened.
+        handler.postDelayed(
+            {
+                if (mode == Mode.OPENING) {
+                    open()
+                }
+            },
+            OPENING_DELAY_MS,
+        )
     }
 
     private fun onActionPressed(runner: ModuleRunner, actionId: String) {
@@ -705,8 +759,8 @@ class SlopAccessibilityService : AccessibilityService() {
         overlays.showPage(
             OverlaySpec(
                 title = confirm.title,
+                subtitle = "需要你确认",
                 message = confirm.body,
-                onOriginal = { onOriginalPressed() },
                 contentButtons = buttons,
                 bottomButtons = standardBottom(),
             ),
@@ -770,6 +824,7 @@ class SlopAccessibilityService : AccessibilityService() {
     ) {
         clearCurrent()
         mode = Mode.RUNNING
+        activeSteps = result.steps
         val automation =
             AutomationRunner(
                 service = this,
@@ -790,11 +845,10 @@ class SlopAccessibilityService : AccessibilityService() {
             OverlayButton("停下", "close", ActionStyle.Danger) {
                 activeRunner?.cancel(AutomationFailure.STOPPED)
             }
-        val message = if (total > 0) "第 $index 步，共 $total 步" else "正在帮你操作"
+        val message = if (total > 0) "正在准备，共 $total 步" else "正在帮你操作"
         return OverlaySpec(
             title = "正在帮你操作",
             subtitle = actionLabel,
-            onOriginal = { onOriginalPressed() },
             message = message,
             progress = if (total > 0) index.toFloat() / total else null,
             contentButtons = listOf(stop),
@@ -804,9 +858,21 @@ class SlopAccessibilityService : AccessibilityService() {
 
     private fun onAutomationProgress(active: AutomationRunner, index: Int, total: Int) {
         if (activeRunner !== active || mode != Mode.RUNNING) return
-        overlays.updateRunningMessage("第 $index 步，共 $total 步")
+        val phase = activeSteps.getOrNull(index - 1)?.let { automationPhase(it) } ?: "正在识别页面"
+        overlays.updateRunningMessage("$phase，第 $index 步，共 $total 步")
         if (total > 0) overlays.updateRunningProgress(index.toFloat() / total)
     }
+
+    private fun automationPhase(step: Step): String =
+        when (step) {
+            is Step.Click, is Step.Tap -> "正在识别页面"
+            is Step.Wait -> "正在等待"
+            is Step.WaitFor -> "正在打开页面"
+            Step.Back -> "正在返回上一页"
+            is Step.Scroll -> "正在查找页面"
+            is Step.Call -> "正在打开拨号"
+            is Step.OpenUri -> "正在打开链接"
+        }
 
     private fun onAutomationSuccess(active: AutomationRunner, leftApp: Boolean) {
         if (activeRunner !== active) return
@@ -905,7 +971,6 @@ class SlopAccessibilityService : AccessibilityService() {
             subtitle = "已经帮你做完这一步",
             statusIcon = "confirm",
             statusColor = Palette.SUCCESS,
-            onOriginal = { onOriginalPressed() },
             bottomButtons = standardBottom(),
         )
 
@@ -915,16 +980,14 @@ class SlopAccessibilityService : AccessibilityService() {
             subtitle = message,
             statusIcon = "close",
             statusColor = Palette.WARN,
-            onOriginal = { onOriginalPressed() },
             bottomButtons = standardBottom(),
         )
 
     private fun quickSpec(): OverlaySpec =
         OverlaySpec(
             title = "这个页面我还不认识",
-            subtitle = "先回到桌面，或者叫家人",
+            subtitle = "先回到主页，或者叫家人",
             statusIcon = "help",
-            onOriginal = { onOriginalPressed() },
             bottomButtons = standardBottom(),
         )
 
@@ -940,7 +1003,13 @@ class SlopAccessibilityService : AccessibilityService() {
             Mode.ERROR, Mode.COMPLETION, Mode.QUICK -> {
                 clearState()
             }
-            Mode.AUTO, Mode.SUPPRESSED, Mode.FAMILY, Mode.LEAVING, Mode.OWN_APP, Mode.OFF -> {}
+            Mode.AUTO,
+            Mode.OPENING,
+            Mode.SUPPRESSED,
+            Mode.FAMILY,
+            Mode.LEAVING,
+            Mode.OWN_APP,
+            Mode.OFF -> {}
         }
         pendingConfirm = null
         clearCurrent()
@@ -948,9 +1017,24 @@ class SlopAccessibilityService : AccessibilityService() {
         overlays.showBallOnly()
     }
 
+    private fun backFromOverlay() {
+        cancelActiveRunner(AutomationFailure.LEFT_APP)
+        pendingConfirm = null
+        clearState()
+        clearCurrent()
+        mode = Mode.AUTO
+        overlays.showStatusAndBall(OverlayStrip("正在返回上一页"))
+        if (!performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)) {
+            overlays.showBallOnly()
+            scheduleAutoRefresh(0)
+            return
+        }
+        scheduleAutoRefresh(RECOGNITION_DELAY_MS)
+    }
+
     private fun goHome() {
         val from = activePackage
-        prepareLeaving(from)
+        prepareLeaving(from, "正在回到主页")
         val intent =
             Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME)
@@ -994,19 +1078,14 @@ class SlopAccessibilityService : AccessibilityService() {
             if (contacts.isEmpty()) {
                 listOf(
                     OverlayButton("去设置", "help", ActionStyle.Primary) { openSettings() },
-                    OverlayButton("返回", "back", ActionStyle.Normal) { backToAuto() },
                 )
             } else {
-                listOf(
-                    OverlayButton("返回", "back", ActionStyle.Normal) { backToAuto() },
-                    OverlayButton("回到桌面", "home", ActionStyle.Normal) { goHome() },
-                )
+                emptyList()
             }
         overlays.showPage(
             OverlaySpec(
                 title = "叫家人",
                 subtitle = "只会打开拨号，不会自己拨出去",
-                showOriginal = false,
                 message = message,
                 actions = actions,
                 bottomButtons = bottom,
@@ -1014,15 +1093,9 @@ class SlopAccessibilityService : AccessibilityService() {
         )
     }
 
-    private fun backToAuto() {
-        mode = Mode.AUTO
-        clearCurrent()
-        scheduleAutoRefresh(0)
-    }
-
     private fun dialContact(number: String) {
         val from = activePackage
-        prepareLeaving(from)
+        prepareLeaving(from, "正在打开拨号")
         val intent =
             Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -1049,14 +1122,14 @@ class SlopAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun prepareLeaving(fromPackage: String?) {
+    private fun prepareLeaving(fromPackage: String?, status: String) {
         cancelActiveRunner(AutomationFailure.LEFT_APP)
         pendingConfirm = null
         clearState()
         clearCurrent()
         mode = Mode.LEAVING
         leavingPackage = fromPackage ?: activePackage
-        overlays.showBallOnly()
+        overlays.showStatusAndBall(OverlayStrip(status))
         scheduleLeavingFallback()
     }
 

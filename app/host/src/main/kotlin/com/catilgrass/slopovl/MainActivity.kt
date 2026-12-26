@@ -17,7 +17,6 @@ import android.provider.Settings
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
 import android.widget.EditText
@@ -190,12 +189,42 @@ class MainActivity : Activity() {
         danger: Boolean,
         onClick: () -> Unit,
     ): TextView {
-        val (fill, pressed, textColor) =
-            when {
-                danger -> Triple(Palette.DANGER, Palette.DANGER_PRESSED, Palette.WHITE)
-                primary -> Triple(Palette.PRIMARY, Palette.PRIMARY_PRESSED, Palette.WHITE)
-                else -> Triple(Palette.CARD, Palette.NORMAL_PRESSED, Palette.FG)
+        val normalStart: Int
+        val normalEnd: Int
+        val pressedStart: Int
+        val pressedEnd: Int
+        val textColor: Int
+        val rippleColor: Int
+        val strokeColor: Int?
+        when {
+            danger -> {
+                normalStart = Palette.DANGER_GRADIENT_START
+                normalEnd = Palette.DANGER_GRADIENT_END
+                pressedStart = Palette.DANGER_PRESSED_START
+                pressedEnd = Palette.DANGER_PRESSED_END
+                textColor = Palette.WHITE
+                rippleColor = Palette.RIPPLE_LIGHT
+                strokeColor = null
             }
+            primary -> {
+                normalStart = Palette.PRIMARY_GRADIENT_START
+                normalEnd = Palette.PRIMARY_GRADIENT_END
+                pressedStart = Palette.PRIMARY_PRESSED_START
+                pressedEnd = Palette.PRIMARY_PRESSED_END
+                textColor = Palette.WHITE
+                rippleColor = Palette.RIPPLE_LIGHT
+                strokeColor = null
+            }
+            else -> {
+                normalStart = Palette.NORMAL_GRADIENT_START
+                normalEnd = Palette.NORMAL_GRADIENT_END
+                pressedStart = Palette.NORMAL_PRESSED_START
+                pressedEnd = Palette.NORMAL_PRESSED_END
+                textColor = Palette.FG
+                rippleColor = Palette.RIPPLE_DARK
+                strokeColor = Palette.BORDER
+            }
+        }
         return TextView(this).apply {
             text = label
             setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
@@ -206,24 +235,25 @@ class MainActivity : Activity() {
             minimumHeight =
                 dp(if (primary) UiTokens.PRIMARY_TOUCH_DP else UiTokens.TOUCH_DP)
             background =
-                if (danger || primary) {
-                    buttonDrawable(fill, pressed, UiTokens.BUTTON_RADIUS_DP)
-                } else {
-                    buttonDrawable(
-                        fill,
-                        pressed,
-                        UiTokens.BUTTON_RADIUS_DP,
-                        Palette.BORDER,
-                        1,
-                    )
-                }
+                buttonGradient(
+                    normalStart,
+                    normalEnd,
+                    pressedStart,
+                    pressedEnd,
+                    UiTokens.BUTTON_RADIUS_DP,
+                    strokeColor,
+                    if (strokeColor != null) 1 else 0,
+                )
+            foreground =
+                rippleForeground(
+                    UiTokens.BUTTON_RADIUS_DP,
+                    rippleColor,
+                )
             isClickable = true
             isFocusable = true
             applyButtonRole()
-            setOnClickListener {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                onClick()
-            }
+            installPressFeedback()
+            setOnClickListener { onClick() }
         }
     }
 

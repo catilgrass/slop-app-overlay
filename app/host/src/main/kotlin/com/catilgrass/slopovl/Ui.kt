@@ -1,12 +1,16 @@
 package com.catilgrass.slopovl
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
@@ -19,14 +23,25 @@ internal object Palette {
     const val FG = 0xFF1D1B18.toInt()
     const val MUTED = 0xFF645F55.toInt()
     const val PRIMARY = 0xFF1565C0.toInt()
-    const val PRIMARY_PRESSED = 0xFF0D47A1.toInt()
+    const val PRIMARY_GRADIENT_START = 0xFF1E6BC6.toInt()
+    const val PRIMARY_GRADIENT_END = 0xFF0D47A1.toInt()
+    const val PRIMARY_PRESSED_START = 0xFF0D47A1.toInt()
+    const val PRIMARY_PRESSED_END = 0xFF082F6B.toInt()
     const val DANGER = 0xFFC62828.toInt()
-    const val DANGER_PRESSED = 0xFF9B1F1F.toInt()
-    const val NORMAL_PRESSED = 0xFFE7E1D5.toInt()
+    const val DANGER_GRADIENT_START = 0xFFCC2B2B.toInt()
+    const val DANGER_GRADIENT_END = 0xFF9A1616.toInt()
+    const val DANGER_PRESSED_START = 0xFF9A1616.toInt()
+    const val DANGER_PRESSED_END = 0xFF6F0D0D.toInt()
+    const val NORMAL_GRADIENT_START = 0xFFFFFFFF.toInt()
+    const val NORMAL_GRADIENT_END = 0xFFF2ECE0.toInt()
+    const val NORMAL_PRESSED_START = 0xFFE7DFD2.toInt()
+    const val NORMAL_PRESSED_END = 0xFFD8CFC0.toInt()
     const val BORDER = 0xFF8A8375.toInt()
     const val SUCCESS = 0xFF176B3F.toInt()
     const val WARN = 0xFF8A5200.toInt()
     const val WHITE = 0xFFFFFFFF.toInt()
+    const val RIPPLE_LIGHT = 0x66FFFFFF.toInt()
+    const val RIPPLE_DARK = 0x331565C0.toInt()
 }
 
 internal object UiTokens {
@@ -39,8 +54,13 @@ internal object UiTokens {
     const val GAP_DP = 12
     const val PAGE_PADDING_DP = 16
     const val CARD_PADDING_DP = 16
-    const val BUTTON_RADIUS_DP = 16
+    const val BUTTON_RADIUS_DP = 20
     const val CARD_RADIUS_DP = 16
+    const val PANEL_RADIUS_DP = 24
+    const val PANEL_SIDE_MARGIN_DP = 16
+    const val PANEL_BOTTOM_MARGIN_DP = 16
+    const val PANEL_SHADOW_DP = 8
+    const val PANEL_MAX_HEIGHT_FRACTION = 0.76f
 }
 
 internal fun Context.dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -78,9 +98,26 @@ internal fun Context.roundedDrawable(
         }
     }
 
-internal fun Context.buttonDrawable(
-    fill: Int,
-    pressed: Int,
+internal fun Context.gradientDrawable(
+    start: Int,
+    end: Int,
+    radiusDp: Int,
+    strokeColor: Int? = null,
+    strokeWidthDp: Int = 0,
+): GradientDrawable =
+    GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(radiusDp).toFloat()
+        if (strokeColor != null && strokeWidthDp > 0) {
+            setStroke(dp(strokeWidthDp), strokeColor)
+        }
+    }
+
+internal fun Context.buttonGradient(
+    normalStart: Int,
+    normalEnd: Int,
+    pressedStart: Int,
+    pressedEnd: Int,
     radiusDp: Int,
     strokeColor: Int? = null,
     strokeWidthDp: Int = 0,
@@ -88,10 +125,47 @@ internal fun Context.buttonDrawable(
     StateListDrawable().apply {
         addState(
             intArrayOf(android.R.attr.state_pressed),
-            roundedDrawable(pressed, radiusDp, strokeColor, strokeWidthDp),
+            gradientDrawable(pressedStart, pressedEnd, radiusDp, strokeColor, strokeWidthDp),
         )
-        addState(intArrayOf(), roundedDrawable(fill, radiusDp, strokeColor, strokeWidthDp))
+        addState(
+            intArrayOf(),
+            gradientDrawable(normalStart, normalEnd, radiusDp, strokeColor, strokeWidthDp),
+        )
     }
+
+internal fun Context.rippleForeground(radiusDp: Int, color: Int): RippleDrawable =
+    RippleDrawable(
+        ColorStateList.valueOf(color),
+        null,
+        roundedDrawable(Palette.WHITE, radiusDp),
+    )
+
+internal fun View.installPressFeedback() {
+    setOnTouchListener { view, event ->
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                view.animate().cancel()
+                view.animate()
+                    .scaleX(0.93f)
+                    .scaleY(0.93f)
+                    .alpha(0.97f)
+                    .setDuration(90L)
+                    .start()
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                view.animate().cancel()
+                view.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .alpha(1f)
+                    .setDuration(240L)
+                    .start()
+            }
+        }
+        false
+    }
+}
 
 internal fun iconDrawable(name: String): Int =
     when (name) {
