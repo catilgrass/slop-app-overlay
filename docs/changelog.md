@@ -18,3 +18,4 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - Keep accessibility automation reliable across window transitions, selector taps, deeper trees and module imports
+- Serialize selector class fields as `cls` in fixture output
