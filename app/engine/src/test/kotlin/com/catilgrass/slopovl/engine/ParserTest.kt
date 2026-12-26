@@ -235,6 +235,14 @@ class ParserTest {
     }
 
     @Test
+    fun rejectsNamespaces() {
+        val xml =
+            """<ui xmlns="urn:test"><screen id="home"><header title="Home"/></screen></ui>"""
+        val result = parse(yamlHeader, xml)
+        assertFalse(result.isValid)
+    }
+
+    @Test
     fun rejectsUnknownUiScreen() {
         val yaml = yamlHeader.replace("ui: home", "ui: missing")
         val result = parse(yaml, ui())

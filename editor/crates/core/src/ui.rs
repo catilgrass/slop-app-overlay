@@ -104,6 +104,12 @@ impl Parser<'_> {
             self.error("ui.xml", "root element must be <ui>");
             return None;
         }
+        if root
+            .descendants()
+            .any(|node| node.is_element() && node.tag_name().namespace().is_some())
+        {
+            self.error("ui.xml", "XML namespaces are not allowed");
+        }
         self.check_attributes(root, &[], "ui.xml");
         let mut screens = Vec::new();
         let mut ids = HashSet::new();

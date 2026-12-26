@@ -57,6 +57,19 @@ fn rejects_unknown_ui_screen() {
 }
 
 #[test]
+fn rejects_namespaces() {
+    let ui = r#"<ui xmlns="urn:test"><screen id="home"><header title="Home"/></screen></ui>"#;
+    let result = parse_module(YAML, ui);
+    assert!(result.module.is_none());
+    assert!(
+        result
+            .errors
+            .iter()
+            .any(|error| error.message.contains("namespaces"))
+    );
+}
+
+#[test]
 fn rejects_unknown_data_and_action_references() {
     let ui = r#"
 <ui>
