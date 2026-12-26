@@ -60,10 +60,22 @@
               "text": "充值中心",
               "viewId": "title_name_txt"
             },
-            "timeout": 3000
+            "timeout": 8000
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "立即支付",
+              "notTextContains": "￥0.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 10000
           }
         ],
-        "state": {}
+        "state": {
+          "amount": 0
+        }
       }
     }
   ]

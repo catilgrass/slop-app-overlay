@@ -56,14 +56,162 @@ screens:
           label: 充话费
           icon: bolt
           style: primary
+          state: { amount: 0 }
           steps:
             - click: { viewId: new_code_table_btn_text1 }
-            - waitFor: { text: 充值中心, viewId: title_name_txt, timeout: 3000 }
+            - waitFor: { text: 充值中心, viewId: title_name_txt, timeout: 8000 }
+            - waitFor: { cls: Button, textContains: "立即支付", notTextContains: "￥0.00", clickable: true, timeout: 10000 }
+
+  - id: cmcc_recharge_10
+    whenState: { amount: 10 }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 已选 10 元
+      subtitle: 点上方看原页面完成支付
+      actions:
+        - id: choose_again
+          label: 重新选金额
+          icon: back
+          style: normal
+          state: { amount: 0 }
+
+  - id: cmcc_recharge_20
+    whenState: { amount: 20 }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 已选 20 元
+      subtitle: 点上方看原页面完成支付
+      actions:
+        - id: choose_again
+          label: 重新选金额
+          icon: back
+          style: normal
+          state: { amount: 0 }
+
+  - id: cmcc_recharge_50
+    whenState: { amount: 50 }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 已选 50 元
+      subtitle: 点上方看原页面完成支付
+      actions:
+        - id: choose_again
+          label: 重新选金额
+          icon: back
+          style: normal
+          state: { amount: 0 }
+
+  - id: cmcc_recharge_100
+    whenState: { amount: 100 }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 已选 100 元
+      subtitle: 点上方看原页面完成支付
+      actions:
+        - id: choose_again
+          label: 重新选金额
+          icon: back
+          style: normal
+          state: { amount: 0 }
+
+  - id: cmcc_recharge_300
+    whenState: { amount: 300 }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 已选 300 元
+      subtitle: 点上方看原页面完成支付
+      actions:
+        - id: choose_again
+          label: 重新选金额
+          icon: back
+          style: normal
+          state: { amount: 0 }
+
+  - id: cmcc_recharge_500
+    whenState: { amount: 500 }
+    match:
+      text: 充值中心
+      viewId: title_name_txt
+    view:
+      title: 已选 500 元
+      subtitle: 点上方看原页面完成支付
+      actions:
+        - id: choose_again
+          label: 重新选金额
+          icon: back
+          style: normal
+          state: { amount: 0 }
 
   - id: cmcc_recharge
     match:
       text: 充值中心
       viewId: title_name_txt
     view:
-      title: 请在原页面充值
-      subtitle: 点上方看原页面，自己核对金额
+      title: 选择充值金额
+      subtitle: 选好后点上方看原页面支付
+      layout: grid
+      actions:
+        - id: topup_10
+          label: 10 元
+          icon: bolt
+          style: normal
+          state: { amount: 10 }
+          steps:
+            - waitFor: { textContains: "10元", cls: RadioButton, clickable: true, timeout: 5000 }
+            - tap: { textContains: "10元", cls: RadioButton, clickable: true }
+            - waitFor: { cls: Button, textContains: "10.00", clickable: true, timeout: 3000 }
+        - id: topup_20
+          label: 20 元
+          icon: bolt
+          style: normal
+          state: { amount: 20 }
+          steps:
+            - waitFor: { textContains: "20元", cls: RadioButton, clickable: true, timeout: 5000 }
+            - tap: { textContains: "20元", cls: RadioButton, clickable: true }
+            - waitFor: { cls: Button, textContains: "20.00", clickable: true, timeout: 3000 }
+        - id: topup_50
+          label: 50 元
+          icon: bolt
+          style: normal
+          state: { amount: 50 }
+          steps:
+            - waitFor: { textContains: "50元", cls: RadioButton, clickable: true, timeout: 5000 }
+            - tap: { textContains: "50元", cls: RadioButton, clickable: true }
+            - waitFor: { cls: Button, textContains: "50.00", clickable: true, timeout: 3000 }
+        - id: topup_100
+          label: 100 元
+          icon: bolt
+          style: normal
+          state: { amount: 100 }
+          steps:
+            - waitFor: { textContains: "100元", cls: RadioButton, clickable: true, timeout: 5000 }
+            - tap: { textContains: "100元", cls: RadioButton, clickable: true }
+            - waitFor: { cls: Button, textContains: "100.00", clickable: true, timeout: 3000 }
+        - id: topup_300
+          label: 300 元
+          icon: bolt
+          style: normal
+          state: { amount: 300 }
+          steps:
+            - waitFor: { textContains: "300元", cls: RadioButton, clickable: true, timeout: 5000 }
+            - tap: { textContains: "300元", cls: RadioButton, clickable: true }
+            - waitFor: { cls: Button, textContains: "300.00", clickable: true, timeout: 3000 }
+        - id: topup_500
+          label: 500 元
+          icon: bolt
+          style: normal
+          state: { amount: 500 }
+          steps:
+            - waitFor: { textContains: "500元", cls: RadioButton, clickable: true, timeout: 5000 }
+            - tap: { textContains: "500元", cls: RadioButton, clickable: true }
+            - waitFor: { cls: Button, textContains: "500.00", clickable: true, timeout: 3000 }

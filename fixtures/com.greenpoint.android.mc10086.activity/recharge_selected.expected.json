@@ -1,0 +1,34 @@
+{
+  "module": "com.greenpoint.android.mc10086.activity",
+  "state": {
+    "amount": 10
+  },
+  "render": {
+    "matched": "cmcc_recharge_10",
+    "view": {
+      "title": "已选 10 元",
+      "subtitle": "点上方看原页面完成支付",
+      "layout": "list",
+      "metrics": [],
+      "actions": [
+        {
+          "id": "choose_again",
+          "label": "重新选金额",
+          "icon": "back",
+          "style": "normal"
+        }
+      ]
+    }
+  },
+  "acts": [
+    {
+      "action": "choose_again",
+      "result": {
+        "steps": [],
+        "state": {
+          "amount": 0
+        }
+      }
+    }
+  ]
+}

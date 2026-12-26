@@ -1,0 +1,1873 @@
+{
+  "api": 1,
+  "package": "com.greenpoint.android.mc10086.activity",
+  "activity": "com.mc10086.cmcc.paycenter.PayCenterActivity",
+  "windowTitle": "China Mobile",
+  "secure": false,
+  "width": 1080,
+  "height": 2344,
+  "nodes": [
+    {
+      "id": "n0",
+      "parentId": null,
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n1",
+      "parentId": "n0",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n2",
+      "parentId": "n1",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "android:id/content",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n3",
+      "parentId": "n2",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/lingxi_root",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n4",
+      "parentId": "n3",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/lingxi_sheet",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n5",
+      "parentId": "n4",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/h5_cons",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n6",
+      "parentId": "n5",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/base_h5_content",
+      "bounds": [
+        0,
+        0,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n7",
+      "parentId": "n6",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": null,
+      "bounds": [
+        0,
+        263,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n8",
+      "parentId": "n7",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "HorizontalScrollView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tabLayout",
+      "bounds": [
+        0,
+        263,
+        1080,
+        413
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n9",
+      "parentId": "n8",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayoutCompat",
+      "viewId": null,
+      "bounds": [
+        0,
+        263,
+        1080,
+        413
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n10",
+      "parentId": "n9",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayoutCompat",
+      "viewId": null,
+      "bounds": [
+        10,
+        294,
+        220,
+        382
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n11",
+      "parentId": "n10",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        10,
+        294,
+        220,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n12",
+      "parentId": "n11",
+      "text": "话费",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tvFavoriteTab",
+      "bounds": [
+        69,
+        328,
+        161,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n13",
+      "parentId": "n9",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayoutCompat",
+      "viewId": null,
+      "bounds": [
+        230,
+        294,
+        440,
+        382
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n14",
+      "parentId": "n13",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        230,
+        294,
+        440,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n15",
+      "parentId": "n14",
+      "text": "流量",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tvFavoriteTab",
+      "bounds": [
+        289,
+        328,
+        381,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n16",
+      "parentId": "n9",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayoutCompat",
+      "viewId": null,
+      "bounds": [
+        450,
+        294,
+        706,
+        382
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n17",
+      "parentId": "n16",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        450,
+        294,
+        706,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n18",
+      "parentId": "n17",
+      "text": "充值卡",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tvFavoriteTab",
+      "bounds": [
+        509,
+        328,
+        647,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n19",
+      "parentId": "n9",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayoutCompat",
+      "viewId": null,
+      "bounds": [
+        716,
+        294,
+        1018,
+        382
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n20",
+      "parentId": "n19",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        716,
+        294,
+        1018,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n21",
+      "parentId": "n20",
+      "text": "生活缴费",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/tvFavoriteTab",
+      "bounds": [
+        775,
+        328,
+        959,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n22",
+      "parentId": "n9",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayoutCompat",
+      "viewId": null,
+      "bounds": [
+        1028,
+        294,
+        1080,
+        382
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n23",
+      "parentId": "n22",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "ViewGroup",
+      "viewId": null,
+      "bounds": [
+        1028,
+        294,
+        1080,
+        382
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n24",
+      "parentId": "n7",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/pay_center_container",
+      "bounds": [
+        0,
+        453,
+        1080,
+        2344
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n25",
+      "parentId": "n24",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "FrameLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/pay_center_web",
+      "bounds": [
+        0,
+        453,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n26",
+      "parentId": "n25",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "WebView",
+      "viewId": null,
+      "bounds": [
+        0,
+        453,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n27",
+      "parentId": "n26",
+      "text": "充值中心",
+      "desc": null,
+      "hint": "",
+      "cls": "WebView",
+      "viewId": null,
+      "bounds": [
+        0,
+        453,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n28",
+      "parentId": "n27",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        453,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n29",
+      "parentId": "n28",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        453,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n30",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        478,
+        1080,
+        708
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n31",
+      "parentId": "n30",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        40,
+        498,
+        765,
+        659
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n32",
+      "parentId": "n31",
+      "text": "138 0000 0000",
+      "desc": null,
+      "hint": "请输入充值号码",
+      "cls": "EditText",
+      "viewId": null,
+      "bounds": [
+        33,
+        498,
+        757,
+        606
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": true,
+      "password": false
+    },
+    {
+      "id": "n33",
+      "parentId": "n31",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        464,
+        511,
+        548,
+        598
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n34",
+      "parentId": "n31",
+      "text": "示例移动",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        621,
+        196,
+        659
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n35",
+      "parentId": "n30",
+      "text": "家人充",
+      "desc": null,
+      "hint": "",
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        762,
+        504,
+        910,
+        659
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n36",
+      "parentId": "n30",
+      "text": "通讯录",
+      "desc": null,
+      "hint": "",
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        930,
+        504,
+        1037,
+        659
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n37",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        40,
+        730,
+        1037,
+        848
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n38",
+      "parentId": "n37",
+      "text": "充值优惠",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        145,
+        764,
+        308,
+        815
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n39",
+      "parentId": "n37",
+      "text": "无可用",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        861,
+        761,
+        1004,
+        817
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n40",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        40,
+        871,
+        1037,
+        1567
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n41",
+      "parentId": "n40",
+      "text": " 10元 售价10.00",
+      "desc": null,
+      "hint": "",
+      "cls": "RadioButton",
+      "viewId": null,
+      "bounds": [
+        40,
+        901,
+        357,
+        1093
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n42",
+      "parentId": "n41",
+      "text": "10",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        150,
+        952,
+        201,
+        1014
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n43",
+      "parentId": "n41",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        196,
+        955,
+        247,
+        1014
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n44",
+      "parentId": "n41",
+      "text": "售价 10.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        127,
+        1008,
+        270,
+        1052
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n45",
+      "parentId": "n40",
+      "text": " 20元 售价20.00",
+      "desc": null,
+      "hint": "",
+      "cls": "RadioButton",
+      "viewId": null,
+      "bounds": [
+        382,
+        901,
+        698,
+        1093
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n46",
+      "parentId": "n45",
+      "text": "20",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        487,
+        952,
+        545,
+        1014
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n47",
+      "parentId": "n45",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        543,
+        955,
+        591,
+        1014
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n48",
+      "parentId": "n45",
+      "text": "售价 20.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        464,
+        1008,
+        614,
+        1052
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n49",
+      "parentId": "n40",
+      "text": " 50元 售价50.00",
+      "desc": null,
+      "hint": "",
+      "cls": "RadioButton",
+      "viewId": null,
+      "bounds": [
+        724,
+        901,
+        1037,
+        1093
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n50",
+      "parentId": "n49",
+      "text": "50",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        828,
+        952,
+        887,
+        1014
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n51",
+      "parentId": "n49",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        884,
+        955,
+        933,
+        1014
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n52",
+      "parentId": "n49",
+      "text": "售价 50.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        805,
+        1008,
+        956,
+        1052
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n53",
+      "parentId": "n40",
+      "text": " 100元 售价100.00",
+      "desc": null,
+      "hint": "",
+      "cls": "RadioButton",
+      "viewId": null,
+      "bounds": [
+        40,
+        1118,
+        359,
+        1312
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n54",
+      "parentId": "n53",
+      "text": "100",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        137,
+        1172,
+        216,
+        1233
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n55",
+      "parentId": "n53",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        211,
+        1174,
+        262,
+        1233
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n56",
+      "parentId": "n53",
+      "text": "售价 100.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        119,
+        1228,
+        280,
+        1271
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n57",
+      "parentId": "n40",
+      "text": " 300元 售价300.00",
+      "desc": null,
+      "hint": "",
+      "cls": "RadioButton",
+      "viewId": null,
+      "bounds": [
+        382,
+        1118,
+        698,
+        1312
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n58",
+      "parentId": "n57",
+      "text": "300",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        476,
+        1172,
+        561,
+        1233
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n59",
+      "parentId": "n57",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        558,
+        1174,
+        606,
+        1233
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n60",
+      "parentId": "n57",
+      "text": "售价 300.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        456,
+        1228,
+        627,
+        1271
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n61",
+      "parentId": "n40",
+      "text": " 500元 售价500.00",
+      "desc": null,
+      "hint": "",
+      "cls": "RadioButton",
+      "viewId": null,
+      "bounds": [
+        724,
+        1118,
+        1037,
+        1312
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n62",
+      "parentId": "n61",
+      "text": "500",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        816,
+        1172,
+        900,
+        1233
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n63",
+      "parentId": "n61",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        897,
+        1174,
+        946,
+        1233
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n64",
+      "parentId": "n61",
+      "text": "售价 500.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        795,
+        1228,
+        966,
+        1271
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n65",
+      "parentId": "n40",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        40,
+        1337,
+        357,
+        1531
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n66",
+      "parentId": "n65",
+      "text": "自定义",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        89,
+        1406,
+        239,
+        1465
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n67",
+      "parentId": "n40",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": "operation0",
+      "bounds": [
+        382,
+        1337,
+        696,
+        1531
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n68",
+      "parentId": "n40",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": "operation1",
+      "bounds": [
+        724,
+        1337,
+        1037,
+        1531
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n69",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": "js-coupons",
+      "bounds": [
+        40,
+        1554,
+        1080,
+        1682
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n70",
+      "parentId": "n69",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        40,
+        1554,
+        1037,
+        1567
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n71",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        729,
+        1597,
+        1037,
+        1664
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n72",
+      "parentId": "n71",
+      "text": "到账金额: ",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        729,
+        1605,
+        915,
+        1654
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n73",
+      "parentId": "n71",
+      "text": "0.00",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": "amoMoney",
+      "bounds": [
+        912,
+        1605,
+        997,
+        1654
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n74",
+      "parentId": "n71",
+      "text": "元",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        994,
+        1605,
+        1037,
+        1654
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n75",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        1707,
+        1080,
+        2130
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n76",
+      "parentId": "n75",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        1758,
+        1080,
+        1888
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n77",
+      "parentId": "n76",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        0,
+        1758,
+        1080,
+        1937
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n78",
+      "parentId": "n76",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        33,
+        1758,
+        1030,
+        1888
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n79",
+      "parentId": "n78",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        693,
+        1717,
+        1030,
+        1786
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n80",
+      "parentId": "n79",
+      "text": "中移支付 券可叠加",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        693,
+        1717,
+        1030,
+        1786
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n81",
+      "parentId": "n78",
+      "text": "立享充值9.98折",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        33,
+        1786,
+        1030,
+        1860
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n82",
+      "parentId": "n75",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        33,
+        1942,
+        1030,
+        2072
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n83",
+      "parentId": "n82",
+      "text": "￥0.00立即支付",
+      "desc": null,
+      "hint": "",
+      "cls": "Button",
+      "viewId": null,
+      "bounds": [
+        35,
+        1975,
+        1030,
+        2046
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n84",
+      "parentId": "n29",
+      "text": "更多充值",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        0,
+        2128,
+        1080,
+        2220
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n85",
+      "parentId": "n29",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        2217,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n86",
+      "parentId": "n28",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        0,
+        2130,
+        1080,
+        2275
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n87",
+      "parentId": "n86",
+      "text": "",
+      "desc": null,
+      "hint": "",
+      "cls": "View",
+      "viewId": null,
+      "bounds": [
+        374,
+        2176,
+        566,
+        2230
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n88",
+      "parentId": "n87",
+      "text": "温馨提示",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        374,
+        2181,
+        515,
+        2225
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n89",
+      "parentId": "n87",
+      "text": "|",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        525,
+        2171,
+        553,
+        2227
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n90",
+      "parentId": "n86",
+      "text": "我的订单",
+      "desc": null,
+      "hint": "",
+      "cls": "TextView",
+      "viewId": null,
+      "bounds": [
+        563,
+        2176,
+        706,
+        2230
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n91",
+      "parentId": "n5",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/base_h5_title",
+      "bounds": [
+        0,
+        0,
+        1080,
+        263
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n92",
+      "parentId": "n91",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "RelativeLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/base_title_container",
+      "bounds": [
+        0,
+        120,
+        1080,
+        263
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n93",
+      "parentId": "n92",
+      "text": "充值中心",
+      "desc": null,
+      "hint": null,
+      "cls": "TextView",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/title_name_txt",
+      "bounds": [
+        0,
+        162,
+        1080,
+        221
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n94",
+      "parentId": "n92",
+      "text": null,
+      "desc": "返回",
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/title_back_btn",
+      "bounds": [
+        34,
+        156,
+        105,
+        227
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n95",
+      "parentId": "n92",
+      "text": null,
+      "desc": null,
+      "hint": null,
+      "cls": "LinearLayout",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/rl_basemodule_topright_parent",
+      "bounds": [
+        809,
+        120,
+        1037,
+        263
+      ],
+      "clickable": false,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n96",
+      "parentId": "n95",
+      "text": null,
+      "desc": "快捷方式",
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/title_quick_way",
+      "bounds": [
+        852,
+        156,
+        923,
+        227
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    },
+    {
+      "id": "n97",
+      "parentId": "n95",
+      "text": null,
+      "desc": "分享",
+      "hint": null,
+      "cls": "Button",
+      "viewId": "com.greenpoint.android.mc10086.activity:id/title_share_btn",
+      "bounds": [
+        966,
+        156,
+        1037,
+        227
+      ],
+      "clickable": true,
+      "enabled": true,
+      "editable": false,
+      "password": false
+    }
+  ]
+}

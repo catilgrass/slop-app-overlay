@@ -4,12 +4,266 @@
   "render": {
     "matched": "cmcc_recharge",
     "view": {
-      "title": "请在原页面充值",
-      "subtitle": "点上方看原页面，自己核对金额",
-      "layout": "list",
+      "title": "选择充值金额",
+      "subtitle": "选好后点上方看原页面支付",
+      "layout": "grid",
       "metrics": [],
-      "actions": []
+      "actions": [
+        {
+          "id": "topup_10",
+          "label": "10 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_20",
+          "label": "20 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_50",
+          "label": "50 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_100",
+          "label": "100 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_300",
+          "label": "300 元",
+          "icon": "bolt",
+          "style": "normal"
+        },
+        {
+          "id": "topup_500",
+          "label": "500 元",
+          "icon": "bolt",
+          "style": "normal"
+        }
+      ]
     }
   },
-  "acts": []
+  "acts": [
+    {
+      "action": "topup_10",
+      "result": {
+        "steps": [
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "10元",
+              "cls": "RadioButton",
+              "clickable": true
+            },
+            "timeout": 5000
+          },
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "10元",
+              "cls": "RadioButton",
+              "clickable": true
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "10.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "amount": 10
+        }
+      }
+    },
+    {
+      "action": "topup_20",
+      "result": {
+        "steps": [
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "20元",
+              "cls": "RadioButton",
+              "clickable": true
+            },
+            "timeout": 5000
+          },
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "20元",
+              "cls": "RadioButton",
+              "clickable": true
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "20.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "amount": 20
+        }
+      }
+    },
+    {
+      "action": "topup_50",
+      "result": {
+        "steps": [
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "50元",
+              "cls": "RadioButton",
+              "clickable": true
+            },
+            "timeout": 5000
+          },
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "50元",
+              "cls": "RadioButton",
+              "clickable": true
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "50.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "amount": 50
+        }
+      }
+    },
+    {
+      "action": "topup_100",
+      "result": {
+        "steps": [
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "100元",
+              "cls": "RadioButton",
+              "clickable": true
+            },
+            "timeout": 5000
+          },
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "100元",
+              "cls": "RadioButton",
+              "clickable": true
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "100.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "amount": 100
+        }
+      }
+    },
+    {
+      "action": "topup_300",
+      "result": {
+        "steps": [
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "300元",
+              "cls": "RadioButton",
+              "clickable": true
+            },
+            "timeout": 5000
+          },
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "300元",
+              "cls": "RadioButton",
+              "clickable": true
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "300.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "amount": 300
+        }
+      }
+    },
+    {
+      "action": "topup_500",
+      "result": {
+        "steps": [
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "500元",
+              "cls": "RadioButton",
+              "clickable": true
+            },
+            "timeout": 5000
+          },
+          {
+            "op": "tap",
+            "select": {
+              "textContains": "500元",
+              "cls": "RadioButton",
+              "clickable": true
+            }
+          },
+          {
+            "op": "waitFor",
+            "select": {
+              "textContains": "500.00",
+              "cls": "Button",
+              "clickable": true
+            },
+            "timeout": 3000
+          }
+        ],
+        "state": {
+          "amount": 500
+        }
+      }
+    }
+  ]
 }
