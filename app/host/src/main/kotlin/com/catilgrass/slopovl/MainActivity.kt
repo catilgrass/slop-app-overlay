@@ -17,6 +17,7 @@ import android.provider.Settings
 import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.WindowInsets
 import android.widget.EditText
@@ -62,7 +63,12 @@ class MainActivity : Activity() {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setBackgroundColor(Palette.BG)
-                setPadding(dp(20), dp(20), dp(20), dp(20))
+                setPadding(
+                    dp(UiTokens.PAGE_PADDING_DP),
+                    dp(UiTokens.PAGE_PADDING_DP),
+                    dp(UiTokens.PAGE_PADDING_DP),
+                    dp(UiTokens.PAGE_PADDING_DP),
+                )
             }
         scroll.addView(
             content,
@@ -108,18 +114,18 @@ class MainActivity : Activity() {
     private fun render() {
         content.removeAllViews()
         content.addView(
-            textView("帮我", 30f, Palette.FG, bold = true),
+            textView("帮我", UiTokens.PAGE_TITLE_SP, Palette.FG, bold = true),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ),
         )
         content.addView(
-            textView("把乱七八糟的页面收起来", 18f, Palette.MUTED),
+            textView("把乱七八糟的页面收起来", UiTokens.BODY_SP, Palette.MUTED),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(4) },
+            ).apply { topMargin = dp(8) },
         )
         addAccessibilitySection()
         addContactsSection()
@@ -143,22 +149,22 @@ class MainActivity : Activity() {
             ).apply { topMargin = dp(16) },
         )
         box.addView(
-            textView(title, 20f, Palette.FG, bold = true),
+            textView(title, UiTokens.SECTION_SP, Palette.FG, bold = true),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { bottomMargin = dp(6) },
+            ).apply { bottomMargin = dp(12) },
         )
         return box
     }
 
     private fun paragraph(box: LinearLayout, text: String, color: Int = Palette.MUTED) {
         box.addView(
-            textView(text, 16f, color),
+            textView(text, UiTokens.BODY_SP, color),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(8) },
+            ).apply { topMargin = dp(12) },
         )
     }
 
@@ -173,7 +179,7 @@ class MainActivity : Activity() {
             settingsButton(label, primary, danger, onClick),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(52),
+                LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(12) },
         )
     }
@@ -192,20 +198,32 @@ class MainActivity : Activity() {
             }
         return TextView(this).apply {
             text = label
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
             setTextColor(textColor)
             typeface = Typeface.create("sans-serif", Typeface.BOLD)
             gravity = Gravity.CENTER
             setPadding(dp(14), 0, dp(14), 0)
+            minimumHeight =
+                dp(if (primary) UiTokens.PRIMARY_TOUCH_DP else UiTokens.TOUCH_DP)
             background =
                 if (danger || primary) {
-                    buttonDrawable(fill, pressed, 14)
+                    buttonDrawable(fill, pressed, UiTokens.BUTTON_RADIUS_DP)
                 } else {
-                    buttonDrawable(fill, pressed, 14, Palette.BORDER, 1)
+                    buttonDrawable(
+                        fill,
+                        pressed,
+                        UiTokens.BUTTON_RADIUS_DP,
+                        Palette.BORDER,
+                        1,
+                    )
                 }
             isClickable = true
             isFocusable = true
-            setOnClickListener { onClick() }
+            applyButtonRole()
+            setOnClickListener {
+                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                onClick()
+            }
         }
     }
 
@@ -238,7 +256,7 @@ class MainActivity : Activity() {
                 else -> Palette.DANGER
             }
         box.addView(
-            textView(status, 18f, statusColor, bold = true),
+            textView(status, UiTokens.BODY_SP, statusColor, bold = true),
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -291,11 +309,15 @@ class MainActivity : Activity() {
         EditText(this).apply {
             this.hint = hint
             this.inputType = inputType
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
             setTextColor(Palette.FG)
             setHintTextColor(Palette.MUTED)
-            setBackground(roundedDrawable(Palette.CARD, 12, Palette.BORDER, 1))
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            minimumHeight = dp(UiTokens.TOUCH_DP)
+            setBackground(
+                roundedDrawable(Palette.CARD, UiTokens.BUTTON_RADIUS_DP, Palette.BORDER, 1),
+            )
+            setPadding(dp(12), 0, dp(12), 0)
+            gravity = Gravity.CENTER_VERTICAL
             isSingleLine = true
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
             if (value.isNotEmpty()) setText(value)
@@ -329,7 +351,7 @@ class MainActivity : Activity() {
             row.addView(
                 name,
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                    marginEnd = dp(8)
+                    marginEnd = dp(UiTokens.GAP_DP)
                 },
             )
             row.addView(
@@ -343,7 +365,7 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(10) },
+                ).apply { topMargin = dp(UiTokens.GAP_DP) },
             )
         }
         addFullButton(box, "保存联系人", primary = true) {
@@ -387,7 +409,7 @@ class MainActivity : Activity() {
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT,
-                ).apply { topMargin = dp(10) },
+                ).apply { topMargin = dp(UiTokens.GAP_DP) },
             )
         }
     }
@@ -404,6 +426,7 @@ class MainActivity : Activity() {
             LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = dp(UiTokens.TOUCH_DP)
             }
         val bitmap = module.iconFile?.let { file -> BitmapFactory.decodeFile(file.path) }
         if (bitmap != null) {
@@ -420,14 +443,16 @@ class MainActivity : Activity() {
         }
         val name = definition?.name ?: module.directoryName
         titleRow.addView(
-            textView(name, 18f, Palette.FG, bold = true),
+            textView(name, UiTokens.BODY_SP, Palette.FG, bold = true),
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
         )
         val toggle =
             Switch(this).apply {
                 text = "启用"
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
                 setTextColor(Palette.FG)
+                minimumHeight = dp(UiTokens.TOUCH_DP)
+                gravity = Gravity.CENTER_VERTICAL
                 isChecked = module.effectiveEnabled
                 isEnabled = definition != null
                 contentDescription = "启用 $name"
@@ -469,10 +494,7 @@ class MainActivity : Activity() {
         )
         box.addView(titleRow)
         if (definition != null) {
-            paragraph(box, "模块 ID：${definition.id}")
-            paragraph(box, "目标应用：${definition.packages.joinToString("，")}")
             paragraph(box, "屏幕 ${definition.screens.size} 个，动作 ${actionCount(definition)} 个")
-            paragraph(box, "作者：${definition.author}，许可证：${definition.license}")
         } else {
             paragraph(box, "这个模块不能用，需要更新。", Palette.DANGER)
             module.errors.firstOrNull()?.let { error ->
@@ -490,21 +512,25 @@ class MainActivity : Activity() {
                 }
             buttonRow.addView(
                 viewButton,
-                LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(6) },
+                LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f,
+                ).apply { marginEnd = dp(UiTokens.GAP_DP) },
             )
         }
         val deleteButton =
             settingsButton("删除", primary = false, danger = true) { confirmDeleteModule(module) }
         buttonRow.addView(
             deleteButton,
-            LinearLayout.LayoutParams(0, dp(48), 1f),
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
         )
         box.addView(
             buttonRow,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { topMargin = dp(10) },
+            ).apply { topMargin = dp(UiTokens.GAP_DP) },
         )
         return box
     }
@@ -718,8 +744,10 @@ class MainActivity : Activity() {
         val toggle =
             Switch(this).apply {
                 text = "开发模式"
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, UiTokens.BODY_SP)
                 setTextColor(Palette.FG)
+                minimumHeight = dp(UiTokens.TOUCH_DP)
+                gravity = Gravity.CENTER_VERTICAL
                 isChecked = devMode
                 contentDescription = "开发模式"
             }

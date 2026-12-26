@@ -760,7 +760,7 @@ class SlopAccessibilityService : AccessibilityService() {
         clearState()
         clearCurrent()
         mode = Mode.ERROR
-        overlays.showPage(errorSpec("这个页面变了，我先停手"))
+        overlays.showPage(errorSpec("页面变了，请检查后再继续"))
     }
 
     private fun startAutomation(
@@ -796,6 +796,7 @@ class SlopAccessibilityService : AccessibilityService() {
             subtitle = actionLabel,
             onOriginal = { onOriginalPressed() },
             message = message,
+            progress = if (total > 0) index.toFloat() / total else null,
             contentButtons = listOf(stop),
             bottomButtons = standardBottom(),
         )
@@ -804,6 +805,7 @@ class SlopAccessibilityService : AccessibilityService() {
     private fun onAutomationProgress(active: AutomationRunner, index: Int, total: Int) {
         if (activeRunner !== active || mode != Mode.RUNNING) return
         overlays.updateRunningMessage("第 $index 步，共 $total 步")
+        if (total > 0) overlays.updateRunningProgress(index.toFloat() / total)
     }
 
     private fun onAutomationSuccess(active: AutomationRunner, leftApp: Boolean) {
@@ -888,7 +890,7 @@ class SlopAccessibilityService : AccessibilityService() {
             }
             AutomationFailure.PAGE_CHANGED -> {
                 mode = Mode.ERROR
-                overlays.showPage(errorSpec("这个页面变了，我先停手"))
+                overlays.showPage(errorSpec("页面变了，请检查后再继续"))
             }
             AutomationFailure.STOPPED -> {
                 mode = Mode.ERROR
@@ -901,6 +903,8 @@ class SlopAccessibilityService : AccessibilityService() {
         OverlaySpec(
             title = "好了",
             subtitle = "已经帮你做完这一步",
+            statusIcon = "confirm",
+            statusColor = Palette.SUCCESS,
             onOriginal = { onOriginalPressed() },
             bottomButtons = standardBottom(),
         )
@@ -909,6 +913,8 @@ class SlopAccessibilityService : AccessibilityService() {
         OverlaySpec(
             title = "我先停手了",
             subtitle = message,
+            statusIcon = "close",
+            statusColor = Palette.WARN,
             onOriginal = { onOriginalPressed() },
             bottomButtons = standardBottom(),
         )
@@ -917,6 +923,7 @@ class SlopAccessibilityService : AccessibilityService() {
         OverlaySpec(
             title = "这个页面我还不认识",
             subtitle = "先回到桌面，或者叫家人",
+            statusIcon = "help",
             onOriginal = { onOriginalPressed() },
             bottomButtons = standardBottom(),
         )
