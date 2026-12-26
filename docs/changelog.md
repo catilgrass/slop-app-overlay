@@ -3,3 +3,7 @@
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
+
+### Added
+
+- Add the declarative module toolchain: engine, host, editor, CLI, schema and fixtures
