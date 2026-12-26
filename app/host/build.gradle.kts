@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.gradle.api.tasks.testing.Test
 
 plugins {
     id("com.android.application")
@@ -50,4 +51,10 @@ kotlin {
 
 dependencies {
     implementation(project(":engine"))
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20261213")
+}
+
+tasks.withType<Test>().configureEach {
+    workingDir = rootProject.projectDir.parentFile
 }
