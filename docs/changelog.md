@@ -21,6 +21,7 @@ All notable changes to this project will be documented in this file.
 - Trim the demo and China Mobile module screens to direct titles and necessary subtitles
 - Replace the bottom original-page control with 联系家人
 - Page China Mobile recharge functions and add green payment handoff buttons to China Mobile and the sample
+- Note that the China Mobile module targets the 2026-12-26 app state and is not adapted to later updates
 
 ### Fixed
 
