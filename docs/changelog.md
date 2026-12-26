@@ -16,6 +16,7 @@ All notable changes to this project will be documented in this file.
 - Add visual interface editing to the desktop editor, with fixture previews, visual mode by default and canonical `ui.xml` writes that drop comments
 - Add fixture-based fake runs with action traces to the desktop editor
 - Add YAML and XML syntax highlighting, keyboard shortcuts and an icon command bar to the desktop editor
+- Add a persistent project list to the desktop editor
 
 ### Changed
 
