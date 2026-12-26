@@ -24,6 +24,7 @@ editor/target/
 
 # Generated release artifacts
 dist/
+/build/
 
 # Editors and operating systems
 .idea/
