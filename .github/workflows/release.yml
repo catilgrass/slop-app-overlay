@@ -1,0 +1,240 @@
+name: Release
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # The tag gate is the CI workflow. It declares a pages deploy job, so this
+  # caller grants those permissions even though the job skips on a tag.
+  gate:
+    name: Gate
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+  package-android:
+    name: Package (android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Use the tree's own line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Export the signed APK
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in \
+            ANDROID_KEYSTORE_BASE64 \
+            ANDROID_KEYSTORE_PASSWORD \
+            ANDROID_KEY_ALIAS \
+            ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::release signing secret ${name} is not configured"
+              exit 1
+            fi
+          done
+
+          keystore="$RUNNER_TEMP/release.keystore"
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$keystore"
+          export ANDROID_KEYSTORE_FILE="$keystore"
+          ./run.sh export android
+
+      - name: Verify the APK signature
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose build/slop-host.apk
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: slop-android
+          path: build/slop-host.apk
+          if-no-files-found: error
+
+  package-linux:
+    name: Package (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Use the tree's own line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # The editor links fontconfig and xkbcommon, whose development packages
+      # the runner image does not ship.
+      - name: Install Linux GUI libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            pkg-config \
+            libfontconfig-dev \
+            libwayland-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libxcb1-dev \
+            libx11-xcb-dev \
+            libvulkan1
+
+      - name: Set up Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          cache: true
+          cache-workspaces: editor
+
+      - name: Export the Linux editor package
+        run: ./run.sh export editor
+
+      - name: Upload the Linux editor package
+        uses: actions/upload-artifact@v7
+        with:
+          name: slop-editor-linux
+          path: build/slop-editor-linux.tar.gz
+          if-no-files-found: error
+
+  package-windows:
+    name: Package (windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Use the tree's own line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          cache: true
+          cache-workspaces: editor
+
+      - name: Export the Windows editor package
+        run: .\run.ps1 export editor
+
+      - name: Upload the Windows editor package
+        uses: actions/upload-artifact@v7
+        with:
+          name: slop-editor-windows
+          path: build/slop-editor-windows.zip
+          if-no-files-found: error
+
+  release:
+    name: Release
+    needs: [gate, package-android, package-linux, package-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Use the tree's own line endings
+        shell: bash
+        run: git config --global core.autocrlf false
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download the release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: slop-*
+          merge-multiple: true
+
+      - name: Verify the release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asset in slop-host.apk slop-editor-windows.zip slop-editor-linux.tar.gz; do
+            if [ ! -s "dist/${asset}" ]; then
+              echo "::error::missing release asset dist/${asset}"
+              exit 1
+            fi
+          done
+          ls -lh dist
+
+      - name: Write the release body
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          short="$(git rev-parse --short=7 "${tag}^{commit}")"
+          date="$(git log -1 --format=%cd --date=format:%Y-%m-%d "${tag}")"
+
+          previous="$(git describe --tags --abbrev=0 "${tag}^" 2>/dev/null || true)"
+          range="${tag}"
+          if [ -n "$previous" ]; then
+            range="${previous}..${tag}"
+          fi
+          co="$(git log "$range" --format=%an | sort -u | paste -sd ', ' -)"
+
+          fragment="$(awk -v heading="## [${version}]" '
+            index($0, heading) == 1 { printing = 1 }
+            printing && /^## / && index($0, heading) != 1 { exit }
+            printing { print }
+          ' docs/changelog.md)"
+
+          if [ -z "$fragment" ]; then
+            echo "::error::docs/changelog.md has no section for ${version}"
+            exit 1
+          fi
+
+          {
+            echo "Release ${tag} - (${date}-${short})"
+            echo
+            printf '%s\n' "$fragment"
+            echo
+            echo "Co: ${co}"
+          } > release.md
+          cat release.md
+
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          body_path: release.md
+          files: dist/*
+          make_latest: true
+          draft: false
+          prerelease: false
