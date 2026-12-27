@@ -1090,8 +1090,24 @@ mod tests {
             found,
             fs::canonicalize(&project).expect("canonical project")
         );
-        // UNWRAP: a directory outside any project must be rejected.
-        assert!(resolve_import_root(root.path()).is_err());
+        // A temporary directory may live inside a checkout. Import should then
+        // resolve the nearest enclosing project instead of rejecting the path.
+        let outside = root.path();
+        match outside
+            .ancestors()
+            .find(|directory| directory.join("modules").is_dir())
+        {
+            Some(enclosing) => {
+                // UNWRAP: an enclosing project is a valid import root.
+                let found = resolve_import_root(outside).expect("resolves enclosing project");
+                // UNWRAP: the enclosing directory exists for this assertion.
+                assert_eq!(
+                    found,
+                    fs::canonicalize(enclosing).expect("canonical enclosing project")
+                );
+            }
+            None => assert!(resolve_import_root(outside).is_err()),
+        }
     }
 
     #[test]
