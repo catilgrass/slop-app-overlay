@@ -1,5 +1,7 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(unix)]
+use std::path::PathBuf;
 use std::process::{Command, Output};
 
 use serde_json::Value;
@@ -39,6 +41,8 @@ fn initialized_project() -> tempfile::TempDir {
     directory
 }
 
+// Device selection tests need a shell script that stands in for adb.
+#[cfg(unix)]
 fn fake_adb(directory: &Path, devices: Option<&str>) -> PathBuf {
     let bin = directory.join("fake-bin");
     fs::create_dir_all(&bin).expect("fake bin directory");
@@ -64,6 +68,7 @@ fn fake_adb(directory: &Path, devices: Option<&str>) -> PathBuf {
     bin
 }
 
+#[cfg(unix)]
 fn with_fake_adb<'a>(command: &'a mut Command, bin: &Path, log: &Path) -> &'a mut Command {
     let path = std::env::var("PATH").unwrap_or_default();
     command
@@ -180,6 +185,7 @@ fn run_reports_action_errors_without_touching_a_device() {
     assert_eq!(value["code"], Value::from(1));
 }
 
+#[cfg(unix)]
 #[test]
 fn install_reports_a_missing_phone_without_touching_adb_devices() {
     let directory = initialized_project();
