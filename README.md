@@ -11,6 +11,9 @@
     <img alt="平台 Android" src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Android-2b6f8c?style=for-the-badge&logo=android&logoColor=white">
 </p>
 
+> [!Warning]
+>
+> 项目已经归档，它作为原型项目，其正式项目将会转移到 [Auntie Auntie](https://github.com/catilgrass/auntie-auntie) 来开发！
 
 > [!Important]
 >
