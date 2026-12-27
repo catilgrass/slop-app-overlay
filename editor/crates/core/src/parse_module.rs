@@ -548,53 +548,50 @@ impl Parser<'_> {
                 },
                 |entry| entry.value.clone(),
             );
-            let progress: Option<ProgressDefinition> = metric.progress.as_ref().map_or_else(
-                || None,
-                |progress| {
-                    used_data.insert(progress.current_ref.as_str());
-                    used_data.insert(progress.total_ref.as_str());
-                    let current = data_by_id.get(progress.current_ref.as_str()).copied();
-                    let total = data_by_id.get(progress.total_ref.as_str()).copied();
-                    if current.is_none() {
-                        self.error(
-                            format!("{base}.metrics[{index}].progress.currentRef"),
-                            format!("unknown data id `{}`", progress.current_ref),
-                        );
-                    }
-                    if total.is_none() {
-                        self.error(
-                            format!("{base}.metrics[{index}].progress.totalRef"),
-                            format!("unknown data id `{}`", progress.total_ref),
-                        );
-                    }
-                    if let Some(entry) = current
-                        && !is_numeric_source(&entry.value)
-                    {
-                        self.error(
-                            format!("{}.value", entry.path),
-                            "must be a number or a number extract",
-                        );
-                    }
-                    if let Some(entry) = total
-                        && !is_numeric_source(&entry.value)
-                    {
-                        self.error(
-                            format!("{}.value", entry.path),
-                            "must be a number or a number extract",
-                        );
-                    }
-                    Some(ProgressDefinition {
-                        current: current.map_or_else(
-                            || ValueSource::Literal(LiteralValue::Text(String::new())),
-                            |entry| entry.value.clone(),
-                        ),
-                        total: total.map_or_else(
-                            || ValueSource::Literal(LiteralValue::Text(String::new())),
-                            |entry| entry.value.clone(),
-                        ),
-                    })
-                },
-            );
+            let progress = metric.progress.as_ref().map(|progress| {
+                used_data.insert(progress.current_ref.as_str());
+                used_data.insert(progress.total_ref.as_str());
+                let current = data_by_id.get(progress.current_ref.as_str()).copied();
+                let total = data_by_id.get(progress.total_ref.as_str()).copied();
+                if current.is_none() {
+                    self.error(
+                        format!("{base}.metrics[{index}].progress.currentRef"),
+                        format!("unknown data id `{}`", progress.current_ref),
+                    );
+                }
+                if total.is_none() {
+                    self.error(
+                        format!("{base}.metrics[{index}].progress.totalRef"),
+                        format!("unknown data id `{}`", progress.total_ref),
+                    );
+                }
+                if let Some(entry) = current
+                    && !is_numeric_source(&entry.value)
+                {
+                    self.error(
+                        format!("{}.value", entry.path),
+                        "must be a number or a number extract",
+                    );
+                }
+                if let Some(entry) = total
+                    && !is_numeric_source(&entry.value)
+                {
+                    self.error(
+                        format!("{}.value", entry.path),
+                        "must be a number or a number extract",
+                    );
+                }
+                ProgressDefinition {
+                    current: current.map_or_else(
+                        || ValueSource::Literal(LiteralValue::Text(String::new())),
+                        |entry| entry.value.clone(),
+                    ),
+                    total: total.map_or_else(
+                        || ValueSource::Literal(LiteralValue::Text(String::new())),
+                        |entry| entry.value.clone(),
+                    ),
+                }
+            });
             metrics.push(MetricDefinition {
                 id: metric.id.clone(),
                 label: metric.label.clone(),
