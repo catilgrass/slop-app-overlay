@@ -3,21 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f8f5">
-  <meta name="description" content="用无障碍覆盖层降低手机软件的复杂度。">
-  <title>SLOP App Overlay</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f1e9">
+  <meta name="description" content="帮我：用无障碍覆盖层降低手机软件的复杂度。">
+  <title>帮我 - Slop App Overlay</title>
   <link rel="icon" href="../res/ico.png">
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('js');
+    }
+  </script>
   <style>
     :root {
-      --bg: #f4f8f5;
-      --surface: #ffffff;
-      --ink: #18251f;
-      --muted: #5f6f67;
-      --line: #dce7e0;
-      --accent: #26845f;
-      --accent-ink: #1b6a4a;
-      --accent-soft: #e4f2ea;
-      --shadow: 0 24px 60px -30px rgba(24, 60, 43, .45);
+      --paper: #f4f1e9;
+      --ink: #23261f;
+      --text: #3a3d34;
+      --muted: #656256;
+      --line: rgba(35, 38, 31, .15);
+      --accent: #4f7a63;
+      --accent-ink: #3d614d;
+      --accent-soft: rgba(79, 122, 99, .12);
+      --seal: #a33f2e;
+      --gold: #c9a86e;
+      --grid-size: 72px;
+      --grid-line: rgba(35, 38, 31, .045);
+      --grid-line-soft: rgba(35, 38, 31, .022);
+      --shadow: 0 28px 60px -32px rgba(30, 32, 25, .45);
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "DejaVu Serif", "Liberation Serif", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", SimSun, serif;
+      --header-height: 74px;
+      --shot-host-width: 320px;
+      --shot-framework-width: 560px;
+      --shot-editor-width: 560px;
     }
 
     * { box-sizing: border-box; }
@@ -26,51 +42,139 @@
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      * { transition: none !important; }
     }
 
     body {
       margin: 0;
-      color: var(--ink);
-      background:
-        radial-gradient(900px 480px at 85% -10%, #e2f2e9 0%, rgba(226, 242, 233, 0) 70%),
-        var(--bg);
-      font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-      line-height: 1.75;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-line-soft) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-soft) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+      background-position: 0 0, 0 0, calc(var(--grid-size) / 2) 0, 0 calc(var(--grid-size) / 2);
+      font-family: var(--serif);
+      line-height: 1.85;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      opacity: .045;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.8'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='saturate'%20values='0'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'%20opacity='0.55'/%3E%3C/svg%3E");
     }
 
     a { color: inherit; }
     img { display: block; max-width: 100%; }
 
+    ::selection { background: rgba(79, 122, 99, .25); color: var(--ink); }
+
+    code {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: .9em;
+      white-space: nowrap;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
     .wrap { width: min(1080px, 100% - 48px); margin-inline: auto; }
 
-    .site { padding: 22px 0; }
+    .site { padding: 20px 0; }
+
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; }
 
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      letter-spacing: .01em;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: .02em;
       text-decoration: none;
     }
 
     .brand img {
-      width: 42px;
-      height: 42px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: #fff;
-      object-fit: cover;
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
     }
+
+    .motion {
+      display: none;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background .2s, border-color .2s, color .2s, transform .2s;
+    }
+
+    .js .motion { display: grid; }
+    .motion:hover { border-color: var(--accent); background: rgba(255, 255, 255, .7); color: var(--ink); }
+    .motion:active { transform: scale(.94); }
+    .motion svg { width: 12px; height: 12px; fill: currentColor; }
+    .motion .icon-play { display: none; }
+    .motion[aria-pressed="true"] .icon-pause { display: none; }
+    .motion[aria-pressed="true"] .icon-play { display: block; }
+
+    main { flex: 1; }
 
     .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-      gap: 64px;
+      grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+      gap: clamp(40px, 6vw, 88px);
       align-items: center;
-      padding: 64px 0 96px;
+      align-content: center;
+      min-height: calc(100vh - var(--header-height));
+      min-height: calc(100svh - var(--header-height));
+      padding: 32px 0;
+    }
+
+    .hero-art {
+      position: relative;
+      order: -1;
+      display: grid;
+      place-items: center;
+    }
+
+    .hero-art::before {
+      content: "";
+      position: absolute;
+      width: clamp(280px, 38vw, 450px);
+      aspect-ratio: 1;
+      border-radius: 54% 46% 52% 48% / 48% 52% 46% 54%;
+      background:
+        radial-gradient(circle at 45% 42%, rgba(52, 70, 57, .2), rgba(52, 70, 57, 0) 62%),
+        radial-gradient(circle at 62% 58%, rgba(52, 70, 57, .11), rgba(52, 70, 57, 0) 58%);
+      filter: blur(10px);
+    }
+
+    .hero-art img {
+      position: relative;
+      width: clamp(220px, 32vw, 380px);
+      height: auto;
+      animation: float 8s ease-in-out infinite;
     }
 
     .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
@@ -83,8 +187,8 @@
       padding: 6px 14px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: rgba(255, 255, 255, .7);
-      color: var(--accent-ink);
+      background: rgba(255, 255, 255, .32);
+      color: var(--ink);
       font-size: 13px;
       font-weight: 600;
     }
@@ -97,28 +201,34 @@
       background: var(--accent);
     }
 
+    .tags .tag:nth-child(2)::before { background: var(--seal); }
+
     h1 {
-      margin: 22px 0;
-      font-size: clamp(2.1rem, 4.6vw, 3.5rem);
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: -.025em;
+      margin: 18px 0 0;
+      color: var(--ink);
+      font-size: clamp(2rem, 4.6vw, 3.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -.02em;
     }
 
-    h1 em { font-style: normal; color: var(--accent-ink); }
-
-    .lead { margin: 0; max-width: 32em; color: var(--muted); font-size: 1.1rem; }
+    .tagline {
+      margin: 14px 0 0;
+      max-width: 26em;
+      color: var(--ink);
+      font-size: clamp(1.15rem, 2.1vw, 1.4rem);
+      line-height: 1.6;
+    }
 
     .motto {
-      margin: 18px 0 0;
+      margin: 16px 0 0;
       max-width: 24em;
       color: var(--accent-ink);
-      font-family: "Noto Serif CJK SC", "Noto Serif SC", "Songti SC", "STSong", SimSun, serif;
       font-size: clamp(1rem, 1.8vw, 1.15rem);
       line-height: 1.7;
     }
 
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
     .btn {
       display: inline-flex;
@@ -133,306 +243,437 @@
       transition: background .15s, border-color .15s;
     }
 
-    .btn.primary { background: var(--accent); color: #fff; }
+    .btn.primary { background: var(--ink); color: var(--paper); }
     .btn.primary:hover { background: var(--accent-ink); }
-    .btn.ghost { border-color: var(--line); background: rgba(255, 255, 255, .6); }
-    .btn.ghost:hover { border-color: var(--accent); }
+    .btn.ghost { border-color: var(--line); background: transparent; color: var(--ink); }
+    .btn.ghost:hover { border-color: var(--accent); background: rgba(255, 255, 255, .35); }
 
-    .preview { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 0; }
+    .btn,
+    .related-links a,
+    .motion,
+    .brand,
+    .foot a {
+      position: relative;
+      overflow: hidden;
+    }
 
-    .stage {
-      width: min(340px, 100%);
-      padding: 26px;
-      border-radius: 36px;
-      background: linear-gradient(160deg, #e6f3ec, #ffffff 70%);
+    .btn.primary { --ripple: rgba(244, 241, 233, .5); }
+    .btn.ghost, .related-links a, .motion, .brand, .foot a { --ripple: rgba(35, 38, 31, .22); }
+
+    .ripple {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--ripple, rgba(35, 38, 31, .16)) 0%, transparent 70%);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: .9;
+      pointer-events: none;
+      animation: ripple .65s ease-out forwards;
+    }
+
+    @keyframes ripple {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: .9; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    .ambient-ripple {
+      position: fixed;
+      left: var(--x);
+      top: var(--y);
+      z-index: 15;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--ambient, rgba(35, 38, 31, .16)) 0%, transparent 68%);
+      transform: translate(-50%, -50%) scale(0);
+      opacity: .85;
+      pointer-events: none;
+      animation: ambient-ripple 1.1s ease-out forwards;
+    }
+
+    @keyframes ambient-ripple {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: .85; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+
+    .feature {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      gap: clamp(40px, 6vw, 88px);
+      align-items: center;
+      padding: clamp(72px, 9vw, 120px) 0;
+    }
+
+    .feature + .feature { border-top: 1px solid var(--line); }
+    .feature.media-left { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+    .feature.media-left .feature-media { order: -1; }
+    .feature.media-left .feature-copy { order: 2; }
+
+    .kicker {
+      margin: 0 0 12px;
+      color: var(--seal);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .16em;
+    }
+
+    .feature h2 {
+      margin: 0 0 14px;
+      color: var(--ink);
+      font-size: clamp(2rem, 3.6vw, 2.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0;
+    }
+
+    .feature-copy p:not(.kicker) {
+      margin: 0;
+      max-width: 24em;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.9;
+    }
+
+    .feature-media { display: flex; justify-content: center; min-width: 0; }
+
+    .shot { margin: 0; width: min(100%, var(--shot-width, 560px)); }
+    #host .shot { --shot-width: var(--shot-host-width); }
+    #framework .shot { --shot-width: var(--shot-framework-width); }
+    #editor .shot { --shot-width: var(--shot-editor-width); }
+    .shot { position: relative; --ripple: rgba(244, 241, 233, .45); }
+
+    .ripple-clip {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    .shot-phone .ripple-clip { border-radius: 34px; }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
       box-shadow: var(--shadow);
     }
 
-    .phone {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 9 / 17.5;
-      border: 9px solid #1c2b24;
-      border-radius: 42px;
-      overflow: hidden;
-      background: #edf2ef;
+    .shot-phone img {
+      border: 6px solid var(--ink);
+      border-radius: 34px;
+      background: var(--ink);
+      animation: float 9s ease-in-out infinite;
     }
 
-    .backdrop { position: absolute; inset: 0; padding: 14px 12px; background: #f3f6f4; }
-
-    .backdrop div { border-radius: 999px; background: #e0e8e3; margin-bottom: 8px; }
-    .backdrop .row { height: 9px; }
-    .backdrop .short { width: 45%; }
-    .backdrop .mid { width: 70%; }
-    .backdrop .block { height: 64px; margin: 12px 0; border-radius: 14px; background: #e6ede9; }
-    .backdrop .small { height: 40px; }
-
-    .board {
-      position: absolute;
-      left: 10px;
-      right: 10px;
-      bottom: 12px;
-      padding: 16px 14px 12px;
-      border-radius: 24px;
-      background: #fff;
-      box-shadow: 0 18px 36px -18px rgba(16, 44, 31, .45);
+    #editor {
+      margin-bottom: clamp(24px, 4vw, 48px);
+      border-top: 0;
+      border-radius: 28px;
+      padding: clamp(56px, 7vw, 88px) clamp(20px, 3.5vw, 40px);
+      color: var(--paper);
+      background:
+        radial-gradient(900px 500px at 85% 0%, rgba(79, 122, 99, .16), transparent 68%),
+        #1d211c;
     }
 
-    .board-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
-    .board-title { font-size: 16px; font-weight: 800; }
-    .board-account { color: #8a9a92; font-size: 10px; }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      padding: 10px 0 12px;
-      border-block: 1px solid #eef3f0;
+    #editor .kicker { color: var(--gold); }
+    #editor h2 { color: var(--paper); }
+    #editor .feature-copy p:not(.kicker) { color: rgba(244, 241, 233, .72); }
+    #editor .shot img {
+      border-color: rgba(244, 241, 233, .18);
+      box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .85);
     }
 
-    .metric span { display: block; color: #81928a; font-size: 9.5px; line-height: 1.4; }
-    .metric strong { display: block; margin-top: 2px; font-size: 14px; letter-spacing: -.02em; }
-    .metric small { color: #81928a; font-size: 9px; font-weight: 500; }
-
-    .board-actions { display: grid; gap: 8px; padding: 12px 0 2px; }
-
-    .chip { padding: 9px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; text-align: center; }
-    .chip.main { background: var(--accent); color: #fff; }
-    .chip.soft { background: var(--accent-soft); color: var(--accent-ink); }
-
-    .family {
-      margin-top: 10px;
-      padding-top: 9px;
-      border-top: 1px solid #eef3f0;
-      color: #8a9a92;
-      font-size: 10px;
-      text-align: center;
+    /* Continuous G2 corners where supported; other browsers keep the circular fallback. */
+    .tag,
+    .btn,
+    .shot img,
+    code,
+    .ripple-clip,
+    #editor {
+      corner-shape: squircle;
     }
 
-    .preview figcaption { color: var(--muted); font-size: 13px; text-align: center; }
+    .related { padding: clamp(64px, 8vw, 100px) 0; border-top: 1px solid var(--line); }
 
-    .section { padding-top: 76px; }
-
-    .section-head { max-width: 34em; margin-bottom: 32px; }
-    .section-head p { margin: 0; color: var(--muted); }
-
-    .kicker {
-      margin: 0 0 8px;
-      color: var(--accent-ink);
-      font-size: 13px;
+    .related h2 {
+      margin: 0 0 28px;
+      color: var(--ink);
+      font-size: clamp(1.6rem, 2.6vw, 2rem);
       font-weight: 700;
-      letter-spacing: .08em;
+      line-height: 1.2;
+      letter-spacing: 0;
     }
 
-    h2 {
-      margin: 0 0 12px;
-      font-size: clamp(1.5rem, 2.8vw, 2rem);
-      line-height: 1.3;
-      letter-spacing: -.015em;
-    }
-
-    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-
-    .card {
-      padding: 24px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: var(--surface);
-    }
-
-    .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
-    .card p { margin: 0; color: var(--muted); font-size: .95rem; }
-
-    .num {
-      display: block;
-      margin-bottom: 10px;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .examples { display: grid; gap: 14px; margin-top: 18px; }
-
-    .example {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 14px;
-      align-items: baseline;
-      padding: 16px 20px;
-      border-left: 3px solid var(--accent);
-      border-radius: 0 12px 12px 0;
-      background: rgba(255, 255, 255, .66);
-    }
-
-    .example strong { font-size: .95rem; }
-    .example span { color: var(--muted); font-size: .95rem; }
-
-    .note {
+    .related-links {
       display: grid;
-      grid-template-columns: 1.05fr .95fr;
-      gap: 24px;
-      padding: 30px;
-      border-radius: 24px;
-      background: #17352a;
-      color: #e7f2ec;
-    }
-
-    .note .kicker { color: #8ed3b3; }
-    .note h2 { color: #fff; }
-    .note p { margin: 0; color: #bfd6ca; }
-
-    .quote {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(24px, 4vw, 56px);
       margin: 0;
-      padding-left: 20px;
-      border-left: 2px solid rgba(255, 255, 255, .22);
-      color: #d6e8de;
-      font-size: .95rem;
+      padding: 0;
+      list-style: none;
     }
 
-    .quote p { margin: 0; color: inherit; }
-    .quote p + p { margin-top: 10px; }
+    .related-links a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 6px 16px 0;
+      border-top: 1px solid var(--line);
+      color: var(--ink);
+      font-size: .98rem;
+      text-decoration: none;
+      transition: color .2s;
+    }
 
-    footer { padding: 40px 0 28px; color: var(--muted); font-size: 13px; }
-    footer a { color: var(--accent-ink); text-underline-offset: 3px; }
+    .related-links a::after {
+      content: "";
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-top: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      opacity: .45;
+      transform: rotate(45deg);
+      transition: transform .2s, opacity .2s;
+    }
+
+    .related-links a:hover { color: var(--accent-ink); }
+    .related-links a:hover::after { opacity: 1; transform: translate(2px, -2px) rotate(45deg); }
+
+    footer { padding: 0 0 20px; color: var(--muted); font-size: 12px; }
 
     .foot {
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-top: 20px;
-      border-top: 1px solid var(--line);
+      letter-spacing: .06em;
     }
 
+    .foot a { text-decoration: none; }
+    .foot a:hover { color: var(--accent-ink); }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .9s cubic-bezier(.22, .7, .2, 1), transform .9s cubic-bezier(.22, .7, .2, 1);
+      transition-delay: var(--d, 0ms);
+    }
+
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    html[data-motion="paused"] *,
+    html[data-motion="paused"] *::before,
+    html[data-motion="paused"] *::after {
+      animation-play-state: paused !important;
+    }
+
+    html[data-motion="paused"] .ripple,
+    html[data-motion="paused"] .ambient-ripple { animation-play-state: running !important; }
+
     @media (max-width: 860px) {
-      .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 36px; }
-      .cards { grid-template-columns: 1fr; }
-      .note { grid-template-columns: 1fr; }
+      .hero { grid-template-columns: 1fr; padding: 24px 0 40px; }
+      .hero-art { order: 0; }
+      .feature, .feature.media-left { grid-template-columns: 1fr; gap: 40px; padding: 64px 0; }
+      .feature.media-left .feature-media, .feature.media-left .feature-copy { order: 0; }
     }
 
     @media (max-width: 620px) {
       .wrap { width: min(1080px, 100% - 32px); }
-      .hero { padding-bottom: 64px; }
-      .stage { padding: 20px; border-radius: 30px; }
-      .section { padding-top: 56px; }
+      .hero { padding: 20px 0 32px; }
+      .hero-art img { width: min(64vw, 260px); }
+      .feature, .feature.media-left { gap: 32px; padding: 56px 0; }
+      .related-links { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .js .reveal { opacity: 1; transform: none; }
+      .js .motion { display: none; }
     }
   </style>
 </head>
 <body>
   <header class="site" id="top">
-    <div class="wrap">
+    <div class="wrap bar">
       <a class="brand" href="#top">
-        <img src="../res/ico.png" alt="SLOP App Overlay 图标" width="42" height="42">
-        <span>SLOP App Overlay</span>
+        <img src="../res/ico.png" alt="" width="34" height="34">
+        <span>Slop App Overlay</span>
       </a>
+      <button class="motion" type="button" aria-label="暂停动画" title="暂停动画" aria-pressed="false">
+        <svg class="icon-pause" viewBox="0 0 12 12" aria-hidden="true">
+          <rect x="2" y="1.5" width="2.6" height="9" rx="1.3"></rect>
+          <rect x="7.4" y="1.5" width="2.6" height="9" rx="1.3"></rect>
+        </svg>
+        <svg class="icon-play" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3.6 2 L10 6 L3.6 10 Z"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
   <main>
     <div class="wrap">
-      <section class="hero">
-        <div>
-          <div class="tags">
+      <section class="hero" id="hero">
+        <div class="hero-copy">
+          <div class="tags reveal">
             <span class="tag">微派 π客松 2026 作品</span>
             <span class="tag">主题 我爱你</span>
           </div>
-          <h1>用<em>无障碍覆盖层</em><br>降低手机软件的复杂度</h1>
-          <p class="lead">“帮我”会在适配过的 App 上方放一个简单的页面，原应用不用改。</p>
-          <p class="motto">“我受够了繁杂的页面，它们本该更简单”</p>
-          <div class="cta">
-            <a class="btn primary" href="#docs">文档</a>
-            <a class="btn ghost" href="#about">关于</a>
+          <h1 class="reveal" style="--d: 80ms">Slop App Overlay</h1>
+          <p class="tagline reveal" style="--d: 140ms">用无障碍覆盖层降低手机软件的复杂度</p>
+          <p class="motto reveal" style="--d: 200ms">“我受够了繁杂的页面，它们本该更简单”</p>
+          <div class="cta reveal" style="--d: 260ms">
+            <a class="btn primary" href="https://github.com/catilgrass/slop-app-overlay" target="_blank" rel="noopener">文档</a>
+            <a class="btn ghost" href="https://github.com/catilgrass/slop-app-overlay#关于" target="_blank" rel="noopener">关于</a>
           </div>
         </div>
-
-        <figure class="preview">
-          <div class="stage">
-            <div class="phone">
-              <div class="backdrop" aria-hidden="true">
-                <div class="row short"></div>
-                <div class="row mid"></div>
-                <div class="block"></div>
-                <div class="block"></div>
-                <div class="block small"></div>
-              </div>
-              <div class="board">
-                <div class="board-head">
-                  <span class="board-title">中国移动</span>
-                  <span class="board-account">138****0000</span>
-                </div>
-                <div class="metrics">
-                  <div class="metric"><span>话费余额</span><strong>36.50<small> 元</small></strong></div>
-                  <div class="metric"><span>通用流量剩余</span><strong>12.30<small> GB</small></strong></div>
-                  <div class="metric"><span>通用通话剩余</span><strong>186<small> 分钟</small></strong></div>
-                </div>
-                <div class="board-actions">
-                  <div class="chip main">充话费</div>
-                  <div class="chip soft">充流量</div>
-                </div>
-                <div class="family">联系家人</div>
-              </div>
-            </div>
-          </div>
-          <figcaption>“帮我”在中国移动 App 上显示的简版页面，数值为示意。</figcaption>
-        </figure>
-      </section>
-
-      <section class="section" id="docs">
-        <div class="section-head">
-          <p class="kicker">文档</p>
-          <h2>三步用上简单页面</h2>
-        </div>
-        <div class="cards">
-          <article class="card">
-            <span class="num">01</span>
-            <h3>安装“帮我”</h3>
-            <p>在 Android 手机上安装“帮我” App。</p>
-          </article>
-          <article class="card">
-            <span class="num">02</span>
-            <h3>开启无障碍</h3>
-            <p>在系统设置里找到“帮我”，打开无障碍服务。</p>
-          </article>
-          <article class="card">
-            <span class="num">03</span>
-            <h3>打开适配的应用</h3>
-            <p>悬浮窗会出现，点开就是简单版页面。</p>
-          </article>
-        </div>
-        <div class="examples">
-          <div class="example">
-            <strong>中国移动</strong>
-            <span>话费、通用流量和通话余量，直接充话费或充流量。</span>
-          </div>
-          <div class="example">
-            <strong>示例页面</strong>
-            <span>只有“交这个月的电费”和“给女儿打电话”两个选择。</span>
-          </div>
+        <div class="hero-art reveal" style="--d: 120ms" aria-hidden="true">
+          <img src="../res/ico.png" alt="" width="380" height="380">
         </div>
       </section>
 
-      <section class="section" id="about">
-        <div class="note">
-          <div>
-            <p class="kicker">关于</p>
-            <h2>这是一个原型项目</h2>
-            <p>它目前是一个不稳定的 Demo，仅用于参考和学习，适配的应用也还很少。中国移动的简版页面按 2026-12-26 的 App 状态适配，之后的更新可能需要重新适配。</p>
-          </div>
-          <blockquote class="quote">
-            <p>我们想验证的其实只是一个假设：如果每个 App 都有人提供一个可选的简版界面，打开臃肿的软件时能不能直接看到那几个常用功能，而不必在首页、弹窗和活动页之间绕来绕去。</p>
-            <p>所以最先要照顾的是年长用户。他们对字号、层级和误触最敏感，也最容易因为找不到入口就放弃。先把他们服务好，再谈所有人。</p>
-          </blockquote>
+      <section class="feature" id="host">
+        <div class="feature-copy reveal">
+          <p class="kicker">宿主</p>
+          <h2>帮我</h2>
+          <p>打开无障碍，适配过的 App 会多出一份简单版页面。</p>
         </div>
+        <div class="feature-media reveal" style="--d: 120ms">
+          <figure class="shot shot-phone">
+            <img src="screenshots/host.png" width="1080" height="2344" alt="“帮我”在手机上显示的简单版页面" loading="lazy" decoding="async">
+            <span class="ripple-clip" aria-hidden="true"></span>
+          </figure>
+        </div>
+      </section>
+
+      <section class="feature media-left" id="framework">
+        <div class="feature-copy reveal">
+          <p class="kicker">框架</p>
+          <h2>slop-ovl</h2>
+          <p>模块用 <code>module.yaml</code> 和 <code>ui.xml</code> 写成，<code>slop-ovl</code> 负责校验、打包和安装。</p>
+        </div>
+        <div class="feature-media reveal" style="--d: 120ms">
+          <figure class="shot shot-wide">
+            <img src="screenshots/framework.png" width="1440" height="900" alt="slop-ovl 的模块与命令" loading="lazy" decoding="async">
+            <span class="ripple-clip" aria-hidden="true"></span>
+          </figure>
+        </div>
+      </section>
+
+      <section class="feature" id="editor">
+        <div class="feature-copy reveal">
+          <p class="kicker">桌面</p>
+          <h2>编辑器</h2>
+          <p>看着界面改模块，改完直接试跑。</p>
+        </div>
+        <div class="feature-media reveal" style="--d: 120ms">
+          <figure class="shot shot-wide">
+            <img src="screenshots/editor.png" width="1440" height="900" alt="桌面编辑器" loading="lazy" decoding="async">
+            <span class="ripple-clip" aria-hidden="true"></span>
+          </figure>
+        </div>
+      </section>
+
+      <section class="related reveal" id="related">
+        <h2>相关页面</h2>
+        <ul class="related-links">
+          <li><a href="https://github.com/catilgrass/slop-app-overlay" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://github.com/catilgrass/slop-app-overlay/blob/main/README.md" target="_blank" rel="noopener">README</a></li>
+          <li><a href="https://github.com/catilgrass/slop-app-overlay/blob/main/docs/module-authoring.md" target="_blank" rel="noopener">模块文档</a></li>
+          <li><a href="https://github.com/catilgrass/slop-app-overlay/blob/main/docs/changelog.md" target="_blank" rel="noopener">更新日志</a></li>
+        </ul>
       </section>
     </div>
   </main>
 
   <footer>
     <div class="wrap foot">
-      <span>SLOP App Overlay</span>
-      <span>MIT 协议，<a href="../LICENSE">查看 LICENSE</a></span>
+      <a href="https://github.com/catilgrass/slop-app-overlay/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>
+      <span>v0.1.0</span>
     </div>
   </footer>
+
+  <script>
+    const revealItems = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      }, { threshold: 0.12 });
+      revealItems.forEach((item) => observer.observe(item));
+    } else {
+      revealItems.forEach((item) => item.classList.add('in'));
+    }
+
+    const motion = document.querySelector('.motion');
+    if (motion) {
+      motion.addEventListener('click', () => {
+        const paused = motion.getAttribute('aria-pressed') !== 'true';
+        if (paused) {
+          document.documentElement.dataset.motion = 'paused';
+        } else {
+          delete document.documentElement.dataset.motion;
+        }
+        const label = paused ? '播放动画' : '暂停动画';
+        motion.setAttribute('aria-pressed', String(paused));
+        motion.setAttribute('aria-label', label);
+        motion.title = label;
+      });
+    }
+
+    const rippleTargets = document.querySelectorAll('.btn, .related-links a, .motion, .brand, .shot, .foot a');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    rippleTargets.forEach((target) => {
+      target.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || reducedMotion.matches) return;
+        const rect = target.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        const size = Math.ceil(Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y)) * 2);
+        const ripple = document.createElement('span');
+        const host = target.classList.contains('shot') ? target.querySelector('.ripple-clip') : target;
+        if (!host) return;
+        ripple.className = 'ripple';
+        ripple.style.setProperty('--x', `${x}px`);
+        ripple.style.setProperty('--y', `${y}px`);
+        ripple.style.setProperty('--size', `${size}px`);
+        host.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+      });
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || reducedMotion.matches) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest('a, button, input, select, textarea, label, summary, .shot')) return;
+      const size = Math.max(window.innerWidth, window.innerHeight) * 0.55;
+      const ripple = document.createElement('span');
+      ripple.className = 'ambient-ripple';
+      ripple.style.setProperty('--x', `${event.clientX}px`);
+      ripple.style.setProperty('--y', `${event.clientY}px`);
+      ripple.style.setProperty('--size', `${size}px`);
+      ripple.style.setProperty('--ambient', target?.closest('#editor') ? 'rgba(244, 241, 233, .18)' : 'rgba(35, 38, 31, .16)');
+      document.body.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    });
+  </script>
 </body>
 </html>
